@@ -98,9 +98,10 @@ footer{border-top:1px solid var(--line);padding:28px 0 50px;color:var(--dim);fon
       </div>
       <div class="row">
         <label>本人與配偶中，滿 70 歲的人數<select name="old70"><option>0</option><option>1</option><option>2</option></select></label>
-        <label>扶養親屬人數（未滿 70 歲）<input name="dep" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
+        <label>扶養親屬人數（未滿 70 歲，含子女）<input name="dep" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
+        <label>其中未滿 18 歲子女人數<input name="minors" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">115 年度起每人免稅額 151,500</span></label>
         <label>扶養直系尊親屬滿 70 歲人數<input name="depOld" type="number" min="0" max="10" value="0" inputmode="numeric"></label>
-        <label>6 歲以下子女人數<input name="kids" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">也要算進扶養人數</span></label>
+        <label>6 歲以下子女人數<input name="kids" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">也要算進扶養與未成年子女人數</span></label>
       </div>
     </fieldset>
 
@@ -124,7 +125,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 50px;color:var(--dim);fon
       <details>
         <summary>更多特別扣除額</summary>
         <div class="row" style="margin-top:10px">
-          <label>房屋租金支出<input name="rent" type="text" inputmode="numeric" placeholder="0"><span class="hint">上限 180,000，與房貸利息擇一</span></label>
+          <label>房屋租金支出<input name="rent" type="text" inputmode="numeric" placeholder="0"><span class="hint">每戶上限 180,000；全戶在國內有自有房屋者原則上不能扣</span></label>
           <label>大專學費人數<input name="edu" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">每人 25,000</span></label>
           <label>長期照顧人數<input name="ltc" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">每人 180,000</span></label>
         </div>
@@ -144,7 +145,8 @@ footer{border-top:1px solid var(--line);padding:28px 0 50px;color:var(--dim);fon
     </div>
     <div class="brk"><div class="bar" id="bar" role="img" aria-label="所得淨額落在各稅率級距的金額"></div><div class="legend" id="leg"></div></div>
     <table><tbody id="detail"></tbody></table>
-    <p class="note">簡化估算，未計入基本生活費差額、股利可抵減稅額、分開計稅、最低稅負制與已扣繳稅款，實際以財政部報稅系統及核定結果為準。115 年度金額依財政部 114 年 11 月 27 日台財稅字第 11404664070 號公告；幼兒學前、長照、租金等特別扣除額沿用 114 年度金額。</p>
+    <p class="note" id="rich" hidden></p>
+    <p class="note">已計入基本生活費差額，以及幼兒學前、長期照顧、房屋租金特別扣除額的排富規定（扣除後適用稅率 20% 以上即不適用）。未計入股利可抵減稅額、分開計稅、最低稅負制與已扣繳稅款，實際以財政部報稅系統及核定結果為準。<br>依據：115 年度免稅額、扣除額與級距依財政部 114.11.27 台財稅字第 11404664070 號公告；未成年子女免稅額依 115.9.11 修正公布之所得稅法第 17 條（115 年度起適用）；基本生活費 115 年度 220,000、114 年度 213,000 依財政部公告。</p>
     <div class="cta"><a class="btn p" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">帶著結果跟小漆聊聊</a><button class="btn" type="button" id="copy">複製試算結果</button></div>
   </section>
 </div></main>
@@ -154,8 +156,8 @@ footer{border-top:1px solid var(--line);padding:28px 0 50px;color:var(--dim);fon
 <script>
 {
 const Y = {
-  114: {ex: 97000, ex70: 145500, std: 131000, sal: 218000, dis: 218000, br: [[590000, .05, 0], [1330000, .12, 41300], [2660000, .20, 147700], [4980000, .30, 413700], [Infinity, .40, 911700]]},
-  115: {ex: 101000, ex70: 151500, std: 136000, sal: 227000, dis: 227000, br: [[610000, .05, 0], [1380000, .12, 42700], [2770000, .20, 153100], [5190000, .30, 430100], [Infinity, .40, 949100]]}
+  114: {ex: 97000, ex70: 145500, exMinor: 97000, basic: 213000, std: 131000, sal: 218000, dis: 218000, br: [[590000, .05, 0], [1330000, .12, 41300], [2660000, .20, 147700], [4980000, .30, 413700], [Infinity, .40, 911700]]},
+  115: {ex: 101000, ex70: 151500, exMinor: 151500, basic: 220000, std: 136000, sal: 227000, dis: 227000, br: [[610000, .05, 0], [1380000, .12, 42700], [2770000, .20, 153100], [5190000, .30, 430100], [Infinity, .40, 949100]]}
 };
 const SP = {save: 270000, rent: 180000, edu: 25000, ltc: 180000, kid1: 150000, kidN: 225000};
 const COL = ['#3ecf8e', '#b5d1e4', '#e3c58a', '#f5a35c', '#ff6b6b'];
@@ -170,21 +172,31 @@ function calc() {
   const y = Y[v.yr], mar = v.mar === '1';
   $('w2l').hidden = !mar;
   const people = (mar ? 2 : 1), old = Math.min(+v.old70 || 0, people);
-  const dep = num(v.dep), depOld = num(v.depOld), kids = Math.min(num(v.kids), dep);
+  const dep = num(v.dep), depOld = num(v.depOld), minors = Math.min(num(v.minors), dep), kids = Math.min(num(v.kids), dep);
   const w1 = num(v.w1), w2 = mar ? num(v.w2) : 0, w3 = num(v.w3), it = num(v.int), oth = num(v.oth);
   const gross = w1 + w2 + w3 + it + oth;
 
-  const exempt = (people - old + dep) * y.ex + (old + depOld) * y.ex70;
+  const exempt = (people - old + dep - minors) * y.ex + minors * y.exMinor + (old + depOld) * y.ex70;
   const std = mar ? y.std * 2 : y.std, item = num(v.item);
   const general = Math.max(std, item), useItem = item > std;
   const sal = Math.min(w1, y.sal) + Math.min(w2, y.sal) + Math.min(w3, y.sal);
   const save = Math.min(it, SP.save);
   const dis = num(v.dis) * y.dis;
-  const kid = kids > 0 ? SP.kid1 + (kids - 1) * SP.kidN : 0;
-  const rent = useItem ? 0 : Math.min(num(v.rent), SP.rent);
-  const edu = num(v.edu) * SP.edu, ltc = num(v.ltc) * SP.ltc;
-  const special = sal + save + dis + kid + rent + edu + ltc;
-  const net = Math.max(0, gross - exempt - general - special);
+  const edu = num(v.edu) * SP.edu;
+  const kid0 = kids > 0 ? SP.kid1 + (kids - 1) * SP.kidN : 0;
+  const rent0 = Math.min(num(v.rent), SP.rent), ltc0 = num(v.ltc) * SP.ltc;
+  // 基本生活費差額：基本生活費總額 − (免稅額＋一般扣除額＋儲蓄投資＋身障＋教育學費＋幼兒學前＋長照＋房屋租金)，不含薪資特別扣除額
+  const run = (kid, rent, ltc) => {
+    const basicDiff = Math.max(0, (people + dep + depOld) * y.basic - (exempt + general + save + dis + edu + kid + rent + ltc));
+    const net = Math.max(0, gross - exempt - general - sal - save - dis - edu - kid - rent - ltc - basicDiff);
+    return {kid, rent, ltc, basicDiff, net};
+  };
+  // 排富：幼兒學前、長期照顧、房屋租金特別扣除額，減除後適用稅率仍在 20% 以上者不適用
+  let r = run(kid0, rent0, ltc0), rich = false;
+  if (r.net > y.br[1][0] && (kid0 || rent0 || ltc0)) { r = run(0, 0, 0); rich = true; }
+  const {kid, rent, ltc, basicDiff, net} = r;
+  $('rich').hidden = !rich;
+  $('rich').textContent = rich ? '扣除後適用稅率仍在 20% 以上，依排富規定不能減除幼兒學前、長期照顧、房屋租金特別扣除額，已從計算中移除。' : '';
 
   const b = y.br.find(r => net <= r[0]);
   const tax = Math.max(0, net * b[1] - b[2]);
@@ -207,7 +219,7 @@ function calc() {
   const rows = [
     ['所得總額', gross], ['－ 免稅額', -exempt], [useItem ? '－ 列舉扣除額' : '－ 標準扣除額', -general],
     ['－ 薪資所得特別扣除額', -sal], ['－ 儲蓄投資特別扣除額', -save], ['－ 身心障礙特別扣除額', -dis],
-    ['－ 幼兒學前特別扣除額', -kid], ['－ 房屋租金支出特別扣除額', -rent], ['－ 教育學費特別扣除額', -edu], ['－ 長期照顧特別扣除額', -ltc],
+    ['－ 幼兒學前特別扣除額', -kid], ['－ 房屋租金支出特別扣除額', -rent], ['－ 教育學費特別扣除額', -edu], ['－ 長期照顧特別扣除額', -ltc], ['－ 基本生活費差額', -basicDiff],
     ['＝ 綜合所得淨額', net], [`× ${b[1] * 100}% － 累進差額 ${fmt(b[2])}`, null], ['＝ 應納稅額', tax]
   ].filter(r => r[1] !== 0 || r[0].startsWith('＝'));
   const tb = $('detail'); tb.replaceChildren();
