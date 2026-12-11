@@ -242,6 +242,9 @@ footer .links{margin-top:18px;display:flex;gap:18px}
 .gate .chk{text-align:left}
 .gate .btn{width:100%;justify-content:center}
 .gate[hidden]{display:none}
+/* 手機版修正：grid 子元素不被內容撐寬 */
+.about .wrap>*,.contact .wrap>*,.hero .wrap>*{min-width:0}
+@media (max-width:760px){.stat-row{flex-direction:column;align-items:flex-start}.stat-row .st{width:56px;height:56px;order:-1;margin-bottom:8px}}
 .fund-link{color:var(--fg);text-decoration:none;border-bottom:1px dashed rgba(181,209,228,.4)}
 .fund-link:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
