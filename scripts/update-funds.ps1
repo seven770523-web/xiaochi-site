@@ -1,4 +1,4 @@
-# 用法：powershell -File scripts\update-funds.ps1 -Source <新的 funds.json 路徑>
+﻿# 用法：powershell -File scripts\update-funds.ps1 -Source <新的 funds.json 路徑>
 # 驗證 JSON → 覆蓋網站的 funds.json → commit → push（有設定 GitHub 遠端時），Netlify 會自動重新上線。
 param([Parameter(Mandatory = $true)][string]$Source)
 $ErrorActionPreference = 'Stop'
