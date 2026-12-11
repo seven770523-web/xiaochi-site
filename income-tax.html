@@ -47,7 +47,16 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .step b{display:block}
 .step small{color:var(--muted)}
 @media (max-width:880px){.hero{padding:40px 0 26px}.hero .wrap{grid-template-columns:1fr}.portrait{width:min(260px,80%)}}
-@media (max-width:560px){.steps{gap:8px}.step{padding:10px}.step b{font-size:14px}.step small{display:none}}
+/* 常見情境：可點的三格，手機改成一列一個 */
+.case{display:block;text-decoration:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.case:hover,.case:focus-visible{transform:translateY(-3px);border-color:var(--accent);background:rgba(181,209,228,.08)}
+.case .go{display:block;margin-top:8px;color:var(--accent);font-size:13px}
+@media (max-width:560px){
+  .steps.cases{grid-template-columns:1fr;gap:10px}
+  .case{display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:center;padding:14px 16px;width:100%}
+  .case .k{grid-row:span 2;font-size:15px}.case b{grid-column:2;font-size:16px}.case small{display:block;grid-column:2}
+  .case .go{grid-column:3;grid-row:1/span 2;margin:0}
+}
 .eyebrow{font-family:var(--num);font-size:12px;letter-spacing:.2em;color:var(--gold);font-weight:700}
 h1{font-family:var(--serif);font-size:clamp(34px,5.4vw,56px);line-height:1.35;margin:14px 0 16px}
 .lead{color:var(--muted);margin:0;max-width:560px}
@@ -83,6 +92,7 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}
 .demo-tip{color:var(--muted);font-size:14px}
 .demo-tag{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid rgba(227,197,138,.5);background:rgba(227,197,138,.08);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--muted)}
 .demo-tag[hidden]{display:none}
+.demo-tag a{color:var(--accent)}
 .demo-tag b{color:var(--gold);font-size:15px;font-family:var(--serif)}
 .settle{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}
 .settle b{font-family:var(--num);font-size:20px}
@@ -135,10 +145,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <img class="st" src="assets/st/idea.webp" alt="">
     <div class="badge"><b>小漆學長</b><small>特許財務規劃師 FChFP</small></div>
   </div>
-  <div class="steps">
-    <div class="step"><span class="k">01</span><b>填入收入</b><small>薪資、佣金等</small></div>
-    <div class="step"><span class="k">02</span><b>加上扣除額</b><small>扶養、捐贈等</small></div>
-    <div class="step"><span class="k">03</span><b>看懂結果</b><small>稅額與補退稅</small></div>
+  <div class="steps cases" role="group" aria-label="選一個跟你最像的情況">
+    <button class="step case" type="button" data-case="work"><span class="k">01</span><b>我是上班族</b><small>年薪多少要繳稅？</small><span class="go">試算 →</span></button>
+    <button class="step case" type="button" data-case="family"><span class="k">02</span><b>我要養家</b><small>扶養能省多少稅？</small><span class="go">試算 →</span></button>
+    <button class="step case" type="button" data-case="rent"><span class="k">03</span><b>我在外租房</b><small>房租能少繳多少？</small><span class="go">試算 →</span></button>
   </div>
 </div></header>
 
@@ -207,6 +217,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   </form>
 
   <section class="card result" aria-live="polite">
+    <div class="demo-tag" id="case-tag" style="margin-bottom:16px" hidden><b></b><span></span><a href="#f">改成我的數字</a></div>
     <h2>預估應納稅額</h2>
     <div class="big" id="tax">0 元</div>
     <div class="sub" id="sum">輸入薪資後會自動計算</div>
@@ -376,22 +387,40 @@ $('send').addEventListener('submit', async (e) => {
   location.href = 'mailto:seven770523@gmail.com?subject=' + encodeURIComponent('【網站】所得稅試算結果') + '&body=' + encodeURIComponent(body);
   msg.textContent = '已開啟你的寄信程式，按「傳送」就會寄給小漆（seven770523@gmail.com）。';
 });
-$('hero-demo').addEventListener('click', () => $('demo').click());
-// 小漆學長範例：保險業務主管（數字為小漆學長 2026 年度預估）
-f.addEventListener('input', () => { $('demo-tag').hidden = true; });
-f.addEventListener('reset', () => { $('demo-tag').hidden = true; });
-$('demo').addEventListener('click', () => {
+// 範例：三個常見情境（示意數字）＋小漆學長自己的 2026 年度預估
+const CASES = {
+  work: {t: '上班族範例', d: '單身｜年薪 60 萬', v: {w1: '600,000'}},
+  family: {t: '養家範例', d: '夫妻合併申報｜年薪 80 萬＋60 萬｜扶養 2 個未成年子女', v: {mar: '1', dep: '2', minors: '2', w1: '800,000', w2: '600,000'}},
+  rent: {t: '租屋族範例', d: '單身｜年薪 80 萬｜房租每月 1.5 萬（全年 18 萬）', v: {w1: '800,000', rent: '180,000'}},
+  demo: {t: '小漆學長範例', d: '保險業務主管｜9A 執行業務所得 5,694,691｜費用率 20%｜單身、扶養父母 2 人｜捐款 100 萬｜已預扣 569,469', v: {dep: '2', biz: '5,694,691', bizRate: '20', don: '1,000,000', wh: '569,469'}},
+};
+const tags = [$('demo-tag'), $('case-tag')];
+const hideTags = () => tags.forEach(t => { t.hidden = true; });
+f.addEventListener('input', hideTags);
+f.addEventListener('reset', hideTags);
+function applyCase(key) {
+  const c = CASES[key]; if (!c) return;
   f.reset();
-  setTimeout(() => { $('demo-tag').hidden = false; });
-  const set = (n, val) => { const e = f.elements[n]; if (e instanceof RadioNodeList) [...e].forEach(x => x.checked = x.value === val); else e.value = val; };
-  set('yr', '115'); set('mar', '0'); set('dep', '2'); set('biz', '5,694,691'); set('bizRate', '20'); set('don', '1,000,000'); set('wh', '569,469');
+  for (const [n, val] of Object.entries({yr: '115', mar: '0', ...c.v})) {
+    const e = f.elements[n];
+    if (e instanceof RadioNodeList) [...e].forEach(x => { x.checked = x.value === val; }); else e.value = val;
+  }
+  f.querySelector('details').open = !!c.v.rent;
+  tags.forEach(t => { t.querySelector('b').textContent = c.t; t.querySelector('span').textContent = c.d; t.hidden = false; });
   calc(); document.querySelector('.result').scrollIntoView({behavior: 'smooth', block: 'start'});
-});
+}
+$('demo').addEventListener('click', () => applyCase('demo'));
+$('hero-demo').addEventListener('click', () => applyCase('demo'));
+document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => applyCase(b.dataset.case)));
+// 從首頁點情境進來：income-tax.html#work／#family／#rent
+const fromHash = () => applyCase(location.hash.slice(1));
+addEventListener('hashchange', fromHash);
 f.addEventListener('input', calc);
 f.addEventListener('reset', () => setTimeout(calc));
 f.querySelectorAll('input[inputmode=numeric][type=text]').forEach(i => i.addEventListener('blur', () => { const n = num(i.value); i.value = n ? fmt(n) : ''; }));
 $('copy').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText(lastText); e.target.textContent = '已複製'; } catch { e.target.textContent = '請手動複製'; } setTimeout(() => e.target.textContent = '複製試算結果', 1800); });
 calc();
+fromHash();
 }
 </script>
 </body>

@@ -196,6 +196,16 @@ dialog img{max-height:86vh;border-radius:10px}
 .step b{display:block}
 .step small{color:var(--muted)}
 @media (max-width:560px){.steps{grid-template-columns:1fr}}
+/* 常見情境：可點的三格，手機改成一列一個 */
+.case{display:block;text-decoration:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.case:hover,.case:focus-visible{transform:translateY(-3px);border-color:var(--accent);background:rgba(181,209,228,.08)}
+.case .go{display:block;margin-top:8px;color:var(--accent);font-size:13px}
+@media (max-width:560px){
+  .steps.cases{grid-template-columns:1fr;gap:10px}
+  .case{display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:center;padding:14px 16px;width:100%}
+  .case .k{grid-row:span 2;font-size:15px}.case b{grid-column:2;font-size:16px}.case small{display:block;grid-column:2}
+  .case .go{grid-column:3;grid-row:1/span 2;margin:0}
+}
 
 /* contact */
 .contact .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px}
@@ -492,11 +502,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="card reveal">
         <div class="eyebrow" style="color:var(--accent)">所得稅試算</div>
         <h3 style="font-size:28px;margin-top:8px">看懂你的所得稅</h3>
-        <p style="color:var(--muted)">讓收入與稅額一目了然。薪資、保險佣金（9A）、扶養與捐贈放在一起算，看清楚每一步怎麼來。支援民國 114、115 年度。</p>
-        <div class="steps">
-          <div class="step"><span class="k">01</span><b>填入收入</b><small>薪資、佣金等</small></div>
-          <div class="step"><span class="k">02</span><b>加上扣除額</b><small>扶養、捐贈等</small></div>
-          <div class="step"><span class="k">03</span><b>看懂結果</b><small>稅額與補退稅</small></div>
+        <p style="color:var(--muted)">讓收入與稅額一目了然。先選一個跟你最像的情況，再改成自己的數字。支援民國 114、115 年度。</p>
+        <div class="steps cases">
+          <a class="step case" href="income-tax.html#work"><span class="k">01</span><b>我是上班族</b><small>年薪多少要繳稅？</small><span class="go">試算 →</span></a>
+          <a class="step case" href="income-tax.html#family"><span class="k">02</span><b>我要養家</b><small>扶養能省多少稅？</small><span class="go">試算 →</span></a>
+          <a class="step case" href="income-tax.html#rent"><span class="k">03</span><b>我在外租房</b><small>房租能少繳多少？</small><span class="go">試算 →</span></a>
         </div>
         <a class="btn btn-primary" href="income-tax.html">進入所得稅試算 →</a>
         <p class="fine">實際申報請以官方系統及核定結果為準。</p>
