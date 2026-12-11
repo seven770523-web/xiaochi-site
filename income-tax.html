@@ -47,6 +47,10 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 details{margin-top:6px}
 summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}
 .result{position:sticky;top:78px}
+.send{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.consent{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;line-height:1.6}
+.consent input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--accent)}
+.consent a{color:var(--accent)}
 .demo,.demo-tag{grid-column:1/-1}
 .demo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .demo .btn{background:var(--gold);border-color:var(--gold);color:#2a1f08;font-weight:700}
@@ -175,7 +179,20 @@ footer{border-top:1px solid var(--line);padding:28px 0 50px;color:var(--dim);fon
     <div id="cmpw" hidden><h2 style="margin-top:22px">捐款情境比較</h2><div style="overflow-x:auto"><table class="cmp"><thead><tr><th>捐款</th><th>可扣捐贈</th><th>應納稅額</th><th>省稅</th><th>補繳／退稅</th></tr></thead><tbody id="cmp"></tbody></table></div></div>
     <p class="note" id="rich" hidden></p>
     <p class="note">已計入基本生活費差額，以及幼兒學前、長期照顧、房屋租金特別扣除額的排富規定（扣除後適用稅率 20% 以上即不適用）。未計入股利可抵減稅額、分開計稅與最低稅負制，實際以財政部報稅系統及核定結果為準。<br>依據：115 年度免稅額、扣除額與級距依財政部 114.11.27 台財稅字第 11404664070 號公告；未成年子女免稅額依 115.9.11 修正公布之所得稅法第 17 條（115 年度起適用）；基本生活費 115 年度 220,000、114 年度 213,000 依財政部公告；執行業務必要費用率依財政部 115.3.27 台財稅字第 11404667891 號令「114 年度執行業務者費用標準」（保險經紀人 26%、一般經紀人 20%；保險業務員佣金依國稅局說明適用一般經紀人費用率），115 年度標準公布後以新標準為準；捐贈依所得稅法第 17 條，以綜合所得總額 20% 為限。</p>
-    <div class="cta"><a class="btn p" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">帶著結果跟小漆聊聊</a><button class="btn" type="button" id="copy">複製試算結果</button></div>
+    <form class="send" id="send" name="tax-result" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
+      <h2>把試算結果寄給小漆</h2>
+      <p class="sub" style="margin:0 0 12px">留下 Email，小漆會看過你的試算，再回信跟你聊聊節稅與規劃方向。</p>
+      <input type="hidden" name="form-name" value="tax-result">
+      <input type="hidden" name="result" id="send-result">
+      <p hidden><label>公司<input name="company" tabindex="-1" autocomplete="off"></label></p>
+      <div class="row">
+        <label>你的 Email<input name="email" id="send-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>怎麼稱呼你（選填）<input name="name" autocomplete="name" placeholder="例如：王先生"></label>
+      </div>
+      <label class="consent"><input type="checkbox" name="consent" id="send-ok" value="同意"> 我同意小漆學長依<a href="./#privacy-notice">個人資料蒐集告知</a>使用我的 Email 與試算內容回覆我</label>
+      <div class="cta" style="margin-top:12px"><button class="btn p" type="submit">寄給小漆</button><a class="btn" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">加 LINE 聊聊</a><button class="btn" type="button" id="copy">複製試算結果</button></div>
+      <p class="sub" id="send-msg" role="status" style="margin:10px 0 0"></p>
+    </form>
   </section>
 </div></main>
 
@@ -293,6 +310,30 @@ function calc() {
 
   lastText = `【所得稅試算 ${v.yr} 年度】\n` + rows.map(([k, val]) => k + (val === null ? '' : '：' + fmt(Math.abs(val)))).join('\n') + `\n適用稅率 ${b[1] * 100}%，有效稅率 ${$('eff').textContent}（簡化估算，僅供參考）`;
 }
+// 表單後端：'netlify' = 送進 Netlify Forms；'mailto' = 沒有後端的主機，直接開寄信程式
+const FORM_BACKEND = 'netlify';
+// 把試算結果寄給小漆：Netlify 上直接送進表單後台並寄通知信；沒有表單後端的主機（例如預覽）改開寄信程式
+$('send').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const sf = e.target, em = $('send-email').value.trim(), msg = $('send-msg');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { msg.textContent = '請輸入正確的 Email'; return; }
+  if (!$('send-ok').checked) { msg.textContent = '請勾選同意後再寄出'; return; }
+  calc(); $('send-result').value = lastText;
+  const btn = sf.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '寄送中⋯';
+  let ok = false;
+  if (FORM_BACKEND === 'netlify' && location.protocol.startsWith('http')) {
+    try {
+      const r = await fetch('/', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams(new FormData(sf)).toString()});
+      ok = r.ok;
+    } catch {}
+  }
+  btn.disabled = false;
+  if (ok) { msg.textContent = '已寄給小漆！會盡快回信給你。'; sf.reset(); return; }
+  const name = sf.elements.name.value.trim();
+  const body = `小漆你好，這是我的所得稅試算結果，想請你幫我看看。\n稱呼：${name || '（未填）'}\nEmail：${em}\n\n${lastText}`;
+  location.href = 'mailto:seven770523@gmail.com?subject=' + encodeURIComponent('【網站】所得稅試算結果') + '&body=' + encodeURIComponent(body);
+  msg.textContent = '已開啟你的寄信程式，按「傳送」就會寄給小漆（seven770523@gmail.com）。';
+});
 // 小漆學長範例：保險業務主管（數字為小漆學長 2026 年度預估）
 f.addEventListener('input', () => { $('demo-tag').hidden = true; });
 f.addEventListener('reset', () => { $('demo-tag').hidden = true; });
