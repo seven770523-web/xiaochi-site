@@ -114,7 +114,7 @@ body{overflow-x:hidden}
 .svc p{color:var(--muted);margin:0}
 
 /* fund watch */
-.fund{background:linear-gradient(180deg,var(--bg),var(--bg2) 30%,var(--bg))}
+.fund{background:linear-gradient(180deg,transparent,rgba(12,27,44,.6) 30%,transparent)}
 .fw-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
 .fw-date{font-family:var(--num);font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
 .fw-summary{font-size:18px;margin:0 0 22px}
@@ -263,6 +263,8 @@ footer .links{margin-top:18px;display:flex;gap:18px}
 .fund-link:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
+/* 全站淡浮水印：在內容後面，不蓋到照片與文字 */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'420'%20height%3D'300'%3E%3Cg%20fill%3D'%23b5d1e4'%20fill-opacity%3D'.05'%20font-family%3D'Noto%20Serif%20TC%2CPMingLiU%2CSongti%20TC%2Cserif'%20font-size%3D'24'%20letter-spacing%3D'8'%20text-anchor%3D'middle'%3E%3Ctext%20transform%3D'translate(105%2080)%20rotate(-20)'%3E%E5%B0%8F%E6%BC%86%E5%AD%B8%E9%95%B7%3C%2Ftext%3E%3Ctext%20transform%3D'translate(315%20230)%20rotate(-20)'%3E%E5%B0%8F%E6%BC%86%E5%AD%B8%E9%95%B7%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0/420px 300px}
 </style>
 </head>
 <body>

@@ -70,7 +70,5 @@ def save(img, dst):
 
 
 if __name__ == "__main__":
-    for p in sorted((SRC / "me").glob("*.webp")):
-        mark_cutout(p, DST / "me" / p.name)
-    mark_cutout(SRC / "portrait-retouched-transparent.png", DST / "portrait-retouched-transparent.png")
+    # 人像照不加浮水印（改由網頁背景的全站淡浮水印負責），只處理證書
     mark_flat(SRC / "fchfp-chi-visible.png", DST / "fchfp-chi-visible.png")
