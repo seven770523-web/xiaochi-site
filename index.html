@@ -51,6 +51,7 @@ section{padding:96px 0;position:relative}
 .nav ul a{text-decoration:none;font-size:14px;color:var(--muted);transition:color .2s}
 .nav ul a:hover,.nav ul a.on{color:var(--fg)}
 .nav .cta{padding:8px 18px;font-size:14px}
+.nav ul a.cta,.nav ul a.cta:hover{color:var(--accent-ink)}
 .burger{display:none;background:none;border:1px solid var(--line);color:var(--fg);border-radius:10px;width:42px;height:38px;cursor:pointer}
 @media (max-width:900px){
   .burger{display:block}
@@ -88,7 +89,7 @@ body{overflow-x:hidden}
 .look-tabs{justify-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:-8px}
 @media (max-width:420px){.hero .look-tabs{gap:5px}.hero .look-tabs button{padding:4px 9px;font-size:12px}}
 .look-tabs button{font:inherit;font-size:13px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;transition:all .2s}
-.look-tabs button[aria-pressed="true"]{color:var(--ink);background:var(--accent);border-color:var(--accent)}
+.look-tabs button[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.portrait .looks img.look{transition:none}}
 
 /* stats */
@@ -185,7 +186,9 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
 dialog img{max-height:86vh;border-radius:10px}
 
 /* tools */
-.tools{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tools .card{display:flex;flex-direction:column;align-items:flex-start}
+.tools .steps{width:100%}.tools .btn{margin-top:auto}
 @media (max-width:900px){.tools{grid-template-columns:1fr}}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
 .step{border:1px solid var(--line);border-radius:12px;padding:14px}
@@ -488,9 +491,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       </div>
       <div class="card reveal">
         <div class="eyebrow" style="color:var(--accent)">所得稅試算</div>
-        <h3 style="font-size:24px;margin-top:8px">讓收入與稅額一目了然</h3>
-        <p style="color:var(--muted)">輸入全年薪資、扶養資料與扣除額，查看預估應納稅額和計算明細。提供民國 114、115 年度的簡化估算，輸入資料不會儲存。</p>
-        <a class="btn btn-ghost" href="income-tax.html">開始所得稅試算</a>
+        <h3 style="font-size:28px;margin-top:8px">看懂你的所得稅</h3>
+        <p style="color:var(--muted)">讓收入與稅額一目了然。薪資、保險佣金（9A）、扶養與捐贈放在一起算，看清楚每一步怎麼來。支援民國 114、115 年度。</p>
+        <div class="steps">
+          <div class="step"><span class="k">01</span><b>填入收入</b><small>薪資、佣金等</small></div>
+          <div class="step"><span class="k">02</span><b>加上扣除額</b><small>扶養、捐贈等</small></div>
+          <div class="step"><span class="k">03</span><b>看懂結果</b><small>稅額與補退稅</small></div>
+        </div>
+        <a class="btn btn-primary" href="income-tax.html">進入所得稅試算 →</a>
         <p class="fine">實際申報請以官方系統及核定結果為準。</p>
       </div>
     </div>
