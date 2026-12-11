@@ -78,6 +78,18 @@ body{overflow-x:hidden}
 .badge small{color:var(--muted)}
 .badge .tag{font-family:var(--num);color:var(--gold);font-size:12px;letter-spacing:.15em}
 @media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.portrait{width:min(340px,90%)}}
+/* 不同的小漆：去背照片輪播 */
+.hero .wrap>.portrait,.hero .wrap>.look-tabs{grid-column:2}
+@media (max-width:900px){.hero .wrap>.portrait,.hero .wrap>.look-tabs{grid-column:1}}
+@media (min-width:901px){.hero .wrap>div:first-child{grid-row:span 2}}
+.looks{position:absolute;inset:0}
+.portrait .looks img.look{position:absolute;inset:0;left:0;transform:translateY(10px) scale(.98);width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0;transition:opacity .8s ease,transform .8s ease;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.portrait .looks img.look.on{opacity:1;transform:none}
+.look-tabs{justify-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:-8px}
+@media (max-width:420px){.look-tabs button{padding:5px 10px;font-size:12.5px}}
+.look-tabs button{font:inherit;font-size:13px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;transition:all .2s}
+.look-tabs button[aria-pressed="true"]{color:var(--ink);background:var(--accent);border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.portrait .looks img.look{transition:none}}
 
 /* stats */
 .stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;align-items:stretch}
@@ -287,8 +299,17 @@ footer .links{margin-top:18px;display:flex;gap:18px}
         <img class="st st-md breathe" id="hero-st" src="assets/st/wink.webp" alt="小漆學長貼圖">
         <span class="bubble" id="hero-bubble">嗨，我是小漆！點我換個表情</span>
       </button>
-      <img src="assets/portrait-retouched-transparent.png" alt="小漆學長個人形象照">
-      <div class="badge"><b>小漆學長</b><small>特許財務規劃師</small><div class="tag">FChFP</div></div>
+      <div class="looks" id="looks">
+        <img class="look on" src="assets/portrait-retouched-transparent.png" alt="小漆學長形象照：專業">
+        <img class="look" src="assets/me/me-suit.webp" alt="小漆學長形象照：西裝">
+        <img class="look" src="assets/me/me-cafe.webp" alt="小漆學長形象照：咖啡廳工作">
+        <img class="look" src="assets/me/me-travel.webp" alt="小漆學長形象照：旅行">
+        <img class="look" src="assets/me/me-street.webp" alt="小漆學長形象照：日常">
+      </div>
+      <div class="badge"><b>小漆學長</b><small id="look-sub">特許財務規劃師</small><div class="tag">FChFP</div></div>
+    </div>
+    <div class="look-tabs" role="group" aria-label="切換不同的小漆">
+      <button type="button" aria-pressed="true">專業</button><button type="button" aria-pressed="false">西裝</button><button type="button" aria-pressed="false">日常</button><button type="button" aria-pressed="false">旅行</button><button type="button" aria-pressed="false">休閒</button>
     </div>
   </div>
 </header>
@@ -698,6 +719,16 @@ let FUND_DATA = [
   // 首頁小漆：點一下換表情
   const faces = [['wink', '嗨，我是小漆！點我換個表情'], ['laugh', '哈哈，被你發現了'], ['cool', '專業模式開啟'], ['stars', '今天也一起把財務整理清楚'], ['heart', '謝謝你來看我的網站'], ['shy', '被一直點有點害羞⋯'], ['jump', '有問題都可以問我！']];
   let fi = 0;
+  // 不同的小漆：自動輪播，點按鈕切換
+  {
+    const looks = [...document.querySelectorAll('#looks .look')], tabs = [...document.querySelectorAll('.look-tabs button')];
+    const subs = ['特許財務規劃師', '把每一份規劃當正事', '咖啡廳裡整理保單', '旅行也是生活的一部分', '下班後的小漆'];
+    let li = 0, timer;
+    const show = (i) => { li = i; looks.forEach((im, k) => im.classList.toggle('on', k === i)); tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#look-sub').textContent = subs[i]; };
+    const auto = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if (!document.hidden) show((li + 1) % looks.length); }, 3800); };
+    tabs.forEach((b, k) => b.addEventListener('click', () => { show(k); auto(); }));
+    auto();
+  }
   $('#hero-mascot').addEventListener('click', () => { fi = (fi + 1) % faces.length; swap($('#hero-st'), faces[fi][0]); $('#hero-bubble').textContent = faces[fi][1]; });
 
   // 右下角小幫手：依目前區塊換表情與一句話
