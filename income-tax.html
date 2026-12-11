@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>所得稅試算｜小漆學長</title>
+<meta name="description" content="綜合所得稅簡易試算：輸入薪資、扶養人數與扣除額，立即看到預估應納稅額、適用稅率與計算明細。支援民國 114、115 年度。">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08131f;--bg2:#0c1b2c;--panel:#10233a;--line:rgba(173,205,232,.14);--fg:#edf3fa;--muted:#9db1c6;--dim:#6f849b;--accent:#b5d1e4;--ink:#0f2a40;--gold:#e3c58a;--ok:#3ecf8e;--r:16px;
+  --sans:"Noto Sans TC",system-ui,sans-serif;--serif:"Noto Serif TC",serif;--num:"Inter","Noto Sans TC",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(8,19,31,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+.brand{text-decoration:none;font-family:var(--serif);font-size:18px}
+.back{text-decoration:none;color:var(--muted);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+header{padding:48px 0 24px;position:relative;overflow:hidden}
+header .wrap{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.eyebrow{font-family:var(--num);font-size:12px;letter-spacing:.2em;color:var(--gold);font-weight:700}
+h1{font-family:var(--serif);font-size:clamp(28px,6vw,46px);line-height:1.2;margin:8px 0}
+.lead{color:var(--muted);margin:0;max-width:560px}
+.st{width:104px;height:104px;border-radius:22%;box-shadow:0 0 0 1px rgba(227,197,138,.35),0 10px 30px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:no-preference){.st{animation:b 3.6s ease-in-out infinite}@keyframes b{50%{transform:translateY(-5px)}}}
+main .wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-bottom:60px;align-items:start}
+@media (max-width:880px){main .wrap{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:24px}
+@media (max-width:420px){.card{padding:18px}}
+h2{font-size:18px;margin:0 0 14px;font-weight:700}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;margin-bottom:10px;color:var(--gold);font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+label{display:grid;gap:5px;font-size:14px;color:var(--muted)}
+input,select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;font-variant-numeric:tabular-nums}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--fg);min-height:44px}
+.seg input{width:auto;accent-color:var(--accent)}
+.hint{font-size:12px;color:var(--dim)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}
+.result{position:sticky;top:78px}
+@media (max-width:880px){.result{position:static}}
+.big{font-family:var(--num);font-size:clamp(36px,8vw,52px);font-weight:700;line-height:1.1;margin:6px 0}
+.sub{color:var(--muted);font-size:14px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+@media (max-width:420px){.kp{grid-template-columns:1fr 1fr}}
+.kp div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kp b{display:block;font-family:var(--num);font-size:18px}
+.kp span{font-size:12px;color:var(--muted)}
+.brk{margin:18px 0}
+.brk .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.05)}
+.brk .bar i{display:block;height:100%}
+.brk .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--muted)}
+.brk .legend em{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;white-space:nowrap;font-family:var(--num)}
+tr.minus td:last-child{color:var(--ok)}
+tr.total td{font-weight:700;border-bottom:0;color:var(--fg)}
+.note{font-size:12px;color:var(--dim);margin-top:14px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:500;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer;font:inherit}
+.btn.p{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+footer{border-top:1px solid var(--line);padding:28px 0 50px;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="brand" href="./">小漆學長</a><a class="back" href="./#calculators">← 回首頁</a></div></nav>
+
+<header><div class="wrap">
+  <div>
+    <div class="eyebrow">INCOME TAX</div>
+    <h1>所得稅試算</h1>
+    <p class="lead">輸入全年薪資、扶養人數與扣除額，馬上看到預估應納稅額和每一步怎麼算。資料只在你的瀏覽器計算，不會送出或儲存。</p>
+  </div>
+  <img class="st" src="assets/st/idea.webp" alt="小漆學長貼圖">
+</div></header>
+
+<main><div class="wrap">
+  <form class="card" id="f" autocomplete="off">
+    <fieldset>
+      <legend>申報年度與家庭</legend>
+      <div class="seg" style="margin-bottom:12px">
+        <label><input type="radio" name="yr" value="115" checked>115 年度（116 年報稅）</label>
+        <label><input type="radio" name="yr" value="114">114 年度（115 年報稅）</label>
+      </div>
+      <div class="seg" style="margin-bottom:12px">
+        <label><input type="radio" name="mar" value="0" checked>單身</label>
+        <label><input type="radio" name="mar" value="1">有配偶（合併申報）</label>
+      </div>
+      <div class="row">
+        <label>本人與配偶中，滿 70 歲的人數<select name="old70"><option>0</option><option>1</option><option>2</option></select></label>
+        <label>扶養親屬人數（未滿 70 歲）<input name="dep" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
+        <label>扶養直系尊親屬滿 70 歲人數<input name="depOld" type="number" min="0" max="10" value="0" inputmode="numeric"></label>
+        <label>6 歲以下子女人數<input name="kids" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">也要算進扶養人數</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>全年所得（元）</legend>
+      <div class="row">
+        <label>本人薪資所得<input name="w1" type="text" inputmode="numeric" placeholder="例如 720,000"></label>
+        <label id="w2l">配偶薪資所得<input name="w2" type="text" inputmode="numeric" placeholder="0"></label>
+        <label>受扶養親屬薪資合計<input name="w3" type="text" inputmode="numeric" placeholder="0"><span class="hint">每人各自有薪資扣除額，這裡以 1 人估算</span></label>
+        <label>利息所得<input name="int" type="text" inputmode="numeric" placeholder="0"></label>
+        <label>其他綜合所得<input name="oth" type="text" inputmode="numeric" placeholder="0"><span class="hint">租賃、執行業務、併入計稅的股利等</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>扣除額</legend>
+      <div class="row">
+        <label>列舉扣除額合計<input name="item" type="text" inputmode="numeric" placeholder="0"><span class="hint">保險費、醫藥、捐贈、房貸利息等；會自動與標準扣除額取高</span></label>
+        <label>身心障礙人數<input name="dis" type="number" min="0" max="10" value="0" inputmode="numeric"></label>
+      </div>
+      <details>
+        <summary>更多特別扣除額</summary>
+        <div class="row" style="margin-top:10px">
+          <label>房屋租金支出<input name="rent" type="text" inputmode="numeric" placeholder="0"><span class="hint">上限 180,000，與房貸利息擇一</span></label>
+          <label>大專學費人數<input name="edu" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">每人 25,000</span></label>
+          <label>長期照顧人數<input name="ltc" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">每人 180,000</span></label>
+        </div>
+      </details>
+    </fieldset>
+    <button class="btn" type="reset">清除重填</button>
+  </form>
+
+  <section class="card result" aria-live="polite">
+    <h2>預估應納稅額</h2>
+    <div class="big" id="tax">0 元</div>
+    <div class="sub" id="sum">輸入薪資後會自動計算</div>
+    <div class="kp">
+      <div><b id="rate">0%</b><span>適用稅率</span></div>
+      <div><b id="eff">0%</b><span>有效稅率</span></div>
+      <div><b id="net">0</b><span>綜合所得淨額</span></div>
+    </div>
+    <div class="brk"><div class="bar" id="bar" role="img" aria-label="所得淨額落在各稅率級距的金額"></div><div class="legend" id="leg"></div></div>
+    <table><tbody id="detail"></tbody></table>
+    <p class="note">簡化估算，未計入基本生活費差額、股利可抵減稅額、分開計稅、最低稅負制與已扣繳稅款，實際以財政部報稅系統及核定結果為準。115 年度金額依財政部 114 年 11 月 27 日台財稅字第 11404664070 號公告；幼兒學前、長照、租金等特別扣除額沿用 114 年度金額。</p>
+    <div class="cta"><a class="btn p" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">帶著結果跟小漆聊聊</a><button class="btn" type="button" id="copy">複製試算結果</button></div>
+  </section>
+</div></main>
+
+<footer><div class="wrap">本工具提供一般稅務知識與情境試算，不構成稅務或投資建議。© 小漆學長 Financial Planning</div></footer>
+
+<script>
+{
+const Y = {
+  114: {ex: 97000, ex70: 145500, std: 131000, sal: 218000, dis: 218000, br: [[590000, .05, 0], [1330000, .12, 41300], [2660000, .20, 147700], [4980000, .30, 413700], [Infinity, .40, 911700]]},
+  115: {ex: 101000, ex70: 151500, std: 136000, sal: 227000, dis: 227000, br: [[610000, .05, 0], [1380000, .12, 42700], [2770000, .20, 153100], [5190000, .30, 430100], [Infinity, .40, 949100]]}
+};
+const SP = {save: 270000, rent: 180000, edu: 25000, ltc: 180000, kid1: 150000, kidN: 225000};
+const COL = ['#3ecf8e', '#b5d1e4', '#e3c58a', '#f5a35c', '#ff6b6b'];
+const f = document.getElementById('f');
+const $ = (id) => document.getElementById(id);
+const num = (v) => Math.max(0, Math.round(+String(v || '').replace(/[^\d.]/g, '') || 0));
+const fmt = (n) => Math.round(n).toLocaleString('zh-TW');
+let lastText = '';
+
+function calc() {
+  const v = Object.fromEntries(new FormData(f));
+  const y = Y[v.yr], mar = v.mar === '1';
+  $('w2l').hidden = !mar;
+  const people = (mar ? 2 : 1), old = Math.min(+v.old70 || 0, people);
+  const dep = num(v.dep), depOld = num(v.depOld), kids = Math.min(num(v.kids), dep);
+  const w1 = num(v.w1), w2 = mar ? num(v.w2) : 0, w3 = num(v.w3), it = num(v.int), oth = num(v.oth);
+  const gross = w1 + w2 + w3 + it + oth;
+
+  const exempt = (people - old + dep) * y.ex + (old + depOld) * y.ex70;
+  const std = mar ? y.std * 2 : y.std, item = num(v.item);
+  const general = Math.max(std, item), useItem = item > std;
+  const sal = Math.min(w1, y.sal) + Math.min(w2, y.sal) + Math.min(w3, y.sal);
+  const save = Math.min(it, SP.save);
+  const dis = num(v.dis) * y.dis;
+  const kid = kids > 0 ? SP.kid1 + (kids - 1) * SP.kidN : 0;
+  const rent = useItem ? 0 : Math.min(num(v.rent), SP.rent);
+  const edu = num(v.edu) * SP.edu, ltc = num(v.ltc) * SP.ltc;
+  const special = sal + save + dis + kid + rent + edu + ltc;
+  const net = Math.max(0, gross - exempt - general - special);
+
+  const b = y.br.find(r => net <= r[0]);
+  const tax = Math.max(0, net * b[1] - b[2]);
+  $('tax').textContent = fmt(tax) + ' 元';
+  $('rate').textContent = (b[1] * 100) + '%';
+  $('eff').textContent = gross ? (tax / gross * 100).toFixed(1) + '%' : '0%';
+  $('net').textContent = fmt(net);
+  $('sum').textContent = gross ? `${v.yr} 年度・所得總額 ${fmt(gross)} 元，${tax === 0 ? '在免稅門檻內' : '適用 ' + b[1] * 100 + '% 級距'}` : '輸入薪資後會自動計算';
+
+  // 級距長條：所得淨額落在各級距的金額
+  const bar = $('bar'), leg = $('leg'); bar.replaceChildren(); leg.replaceChildren();
+  let prev = 0;
+  y.br.forEach((r, i) => {
+    const part = Math.max(0, Math.min(net, r[0]) - prev); prev = r[0];
+    if (part > 0) { const s = document.createElement('i'); s.style.width = (part / net * 100) + '%'; s.style.background = COL[i]; bar.append(s); }
+    const l = document.createElement('span'); const e = document.createElement('em'); e.style.background = COL[i];
+    l.append(e, `${r[1] * 100}%${part ? '：' + fmt(part) : ''}`); leg.append(l);
+  });
+
+  const rows = [
+    ['所得總額', gross], ['－ 免稅額', -exempt], [useItem ? '－ 列舉扣除額' : '－ 標準扣除額', -general],
+    ['－ 薪資所得特別扣除額', -sal], ['－ 儲蓄投資特別扣除額', -save], ['－ 身心障礙特別扣除額', -dis],
+    ['－ 幼兒學前特別扣除額', -kid], ['－ 房屋租金支出特別扣除額', -rent], ['－ 教育學費特別扣除額', -edu], ['－ 長期照顧特別扣除額', -ltc],
+    ['＝ 綜合所得淨額', net], [`× ${b[1] * 100}% － 累進差額 ${fmt(b[2])}`, null], ['＝ 應納稅額', tax]
+  ].filter(r => r[1] !== 0 || r[0].startsWith('＝'));
+  const tb = $('detail'); tb.replaceChildren();
+  for (const [k, val] of rows) {
+    const tr = document.createElement('tr'); if (val < 0) tr.className = 'minus'; if (k === '＝ 應納稅額') tr.className = 'total';
+    const a = document.createElement('td'); a.textContent = k; const c = document.createElement('td'); c.textContent = val === null ? '' : fmt(Math.abs(val));
+    tr.append(a, c); tb.append(tr);
+  }
+  lastText = `【所得稅試算 ${v.yr} 年度】\n` + rows.map(([k, val]) => k + (val === null ? '' : '：' + fmt(Math.abs(val)))).join('\n') + `\n適用稅率 ${b[1] * 100}%（簡化估算，僅供參考）`;
+}
+f.addEventListener('input', calc);
+f.addEventListener('reset', () => setTimeout(calc));
+f.querySelectorAll('input[inputmode=numeric][type=text]').forEach(i => i.addEventListener('blur', () => { const n = num(i.value); i.value = n ? fmt(n) : ''; }));
+$('copy').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText(lastText); e.target.textContent = '已複製'; } catch { e.target.textContent = '請手動複製'; } setTimeout(() => e.target.textContent = '複製試算結果', 1800); });
+calc();
+}
+</script>
+</body>
+</html>
