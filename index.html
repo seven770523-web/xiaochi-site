@@ -665,6 +665,7 @@ let FUND_DATA = [
   }).catch(() => {});
 
   // 基金區塊解鎖：留下 Email 或電話
+  const OWNER_EMAILS = ['seven770523@gmail.com'];
   const body = $('#fw-body'), gate = $('#gate'), gv = $('#gate-v'), gm = $('#gate-msg');
   const unlock = () => { body.classList.remove('locked'); body.removeAttribute('inert'); body.removeAttribute('aria-hidden'); gate.hidden = true; };
   try { if (localStorage.getItem('fw-unlocked') === '1') unlock(); } catch {}
@@ -685,6 +686,13 @@ let FUND_DATA = [
     const kind = gate.querySelector('input[name=gk]:checked').value, v = gv.value.trim();
     const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), okPhone = /^\+?[\d\s-]{8,15}$/.test(v);
     if (kind === 'email' ? !okEmail : !okPhone) { gm.textContent = kind === 'email' ? '請輸入正確的 Email' : '請輸入正確的電話號碼'; return; }
+    // 站主自己的 Email：直接解鎖，不用勾選、不送出表單
+    if (kind === 'email' && OWNER_EMAILS.includes(v.toLowerCase())) {
+      try { localStorage.setItem('fw-unlocked', '1'); } catch {}
+      unlock(); gm.textContent = '';
+      const n = document.createElement('p'); n.className = 'fine'; n.textContent = '歡迎回來，小漆！（站主 Email，直接解鎖，不會送出表單）';
+      $('#fund-watch .disc').before(n); swap(bst, 'thumbs'); return;
+    }
     if (!$('#gate-ok').checked) { gm.textContent = '請勾選同意後再解鎖'; return; }
     const btn = gate.querySelector('button[type=submit]'); btn.disabled = true; gm.textContent = '解鎖中⋯';
     const ok = await sendForm(gate);
