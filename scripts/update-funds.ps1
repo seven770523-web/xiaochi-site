@@ -8,10 +8,13 @@ Set-Location $repo
 $json = Get-Content -Raw -Encoding UTF8 $Source | ConvertFrom-Json
 if (-not $json.rows -or $json.rows.Count -lt 11) { throw "funds.json 的 rows 太少（$($json.rows.Count) 筆），不更新網站。" }
 foreach ($r in $json.rows) {
-  foreach ($k in 'group', 'code', 'name', 'currency', 'nav', 'date', 'change_pct', 'ytd_pct') {
+  foreach ($k in 'group', 'code', 'name', 'currency', 'nav', 'date', 'change_pct') {
     if ($null -eq $r.$k) { throw "基金 $($r.code) 缺少欄位 $k" }
   }
 }
+
+# 只接受官方開放資料：必須帶來源與授權標示
+if (-not (($json.meta | ForEach-Object { $_.value }) -match 'data\.gov\.tw/license')) { throw '缺少政府開放資料的來源與授權標示，不更新網站。' }
 
 Copy-Item -Force $Source (Join-Path $repo 'funds.json')
 git add funds.json

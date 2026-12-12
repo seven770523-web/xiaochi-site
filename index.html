@@ -135,8 +135,8 @@ body{overflow-x:hidden}
 .fw-date{font-family:var(--num);font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
 .fw-summary{font-size:18px;margin:0 0 22px}
 .fw-summary b{font-family:var(--num)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpis>:last-child{grid-column:1/-1}}
 .kpi{padding:20px}
 .kpi .l{font-size:13px;color:var(--muted)}
 .kpi .v{font-family:var(--num);font-size:30px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -393,7 +393,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="fw-top">
       <div><div class="eyebrow">Fund watch</div><h2>基金觀察紀錄</h2><p class="lead" style="margin:8px 0 0">我自己也在追蹤的基金，淨值和漲跌整理成一頁。這是我的觀察筆記，不是推薦名單。</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <a class="fw-date" href="https://www.anuefund.com/" target="_blank" rel="noopener" style="text-decoration:none">資料來源：鉅亨網 ↗</a>
+        <a class="fw-date" href="https://data.gov.tw/dataset/11641" target="_blank" rel="noopener" style="text-decoration:none">資料來源：政府開放資料 ↗</a>
         <div class="fw-date" id="fw-date">資料日期 —</div>
       </div>
     </div>
@@ -404,7 +404,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="card kpi"><div class="l">觀察檔數</div><div class="v" id="k-count">—</div></div>
       <div class="card kpi"><div class="l">上漲／下跌</div><div class="v"><span class="up" id="k-up">—</span> / <span class="down" id="k-down">—</span></div></div>
       <div class="card kpi"><div class="l">平均日漲跌</div><div class="v" id="k-avg">—</div></div>
-      <div class="card kpi"><div class="l">今年以來 平均</div><div class="v" id="k-ytd">—</div></div>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-g="" aria-selected="true">全部</button>
@@ -413,9 +412,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     </div>
     <div class="fw-grid">
       <div class="card"><h3>最新一日漲跌幅（%）</h3><div class="bars" id="bars" role="img" aria-label="各基金最新一日漲跌幅橫條圖"></div></div>
-      <div class="card"><h3>明細（點欄位可排序，點基金名稱到鉅亨網查看）</h3>
+      <div class="card"><h3>明細（點欄位可排序）</h3>
         <div class="tw"><table><thead><tr>
-          <th data-k="code">代碼</th><th data-k="name">基金</th><th data-k="currency">幣別</th><th data-k="nav">淨值</th><th data-k="date">日期</th><th data-k="change_pct">日漲跌</th><th data-k="ytd_pct">今年以來</th>
+          <th data-k="code">代碼</th><th data-k="name">基金</th><th data-k="currency">幣別</th><th data-k="nav">淨值</th><th data-k="date">日期</th><th data-k="change_pct">日漲跌</th>
         </tr></thead><tbody id="rows"></tbody></table></div>
       </div>
     </div>
@@ -436,7 +435,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div id="gate-msg" class="fine" aria-live="polite"></div>
     </form>
     </div>
-    <div class="disc"><b>重要說明</b>　以上為個人追蹤的公開淨值資料整理，資料來源為鉅亨網（鉅亨買基金 anuefund.com，淨值資料由 Lipper／投信投顧公會提供）；基金名稱連結僅方便查閱原始資料，非申購推介，僅供市場觀察與學習紀錄，不構成任何證券、基金之買賣建議或推介，亦不代表未來績效。基金投資有風險，過去績效不代表未來表現，配息可能來自本金，投資前請詳閱公開說明書，並洽詢具合法資格之專業人員。本人非證券投資顧問。</div>
+    <div class="disc"><b>重要說明</b>　以上為個人追蹤的公開淨值資料整理，資料來源為金融監督管理委員會證券期貨局於政府資料開放平臺提供的<a href="https://data.gov.tw/dataset/11641" target="_blank" rel="noopener" style="color:inherit">境外基金淨值</a>與<a href="https://data.gov.tw/dataset/11109" target="_blank" rel="noopener" style="color:inherit">證券投資信託基金每日淨值</a>，更新時間可能比基金公司公告晚 1 至 2 個營業日。境外基金日漲跌由本站依前後兩筆淨值計算，未計入配息。非申購推介，僅供市場觀察與學習紀錄，不構成任何證券、基金之買賣建議或推介，亦不代表未來績效。基金投資有風險，過去績效不代表未來表現，配息可能來自本金，投資前請詳閱公開說明書，並洽詢具合法資格之專業人員。本人非證券投資顧問。</div>
   </div>
 </section>
 
@@ -568,7 +567,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     </ul>
     <h4 style="margin-top:22px">資料來源</h4>
     <ul>
-      <li>基金淨值、漲跌幅與績效：<a href="https://www.anuefund.com/" target="_blank" rel="noopener" style="color:var(--muted)">鉅亨買基金（anuefund.com）</a>，原始資料由 Lipper、投信投顧公會、台灣集中保管結算所提供。實際淨值以基金公司公告為準。</li>
+      <li>基金淨值：金融監督管理委員會證券期貨局 2026 年「<a href="https://data.gov.tw/dataset/11641" target="_blank" rel="noopener" style="color:var(--muted)">境外基金淨值</a>」（臺灣集中保管結算所彙整）、「<a href="https://data.gov.tw/dataset/11109" target="_blank" rel="noopener" style="color:var(--muted)">證券投資信託基金每日淨值</a>」。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。<a href="https://data.gov.tw/license" target="_blank" rel="noopener" style="color:var(--muted)">政府資料開放授權條款</a>：https://data.gov.tw/license。實際淨值以基金公司公告為準。</li>
       <li>所得稅試算的免稅額、扣除額與稅率級距：<a href="https://www.mof.gov.tw/" target="_blank" rel="noopener" style="color:var(--muted)">財政部</a>公告，詳細依據列於<a href="income-tax.html" style="color:var(--muted)">試算頁</a>。</li>
     </ul>
     <details id="privacy-notice" style="margin-top:18px">
@@ -750,33 +749,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </div>
 
 <script>
-/* ===== 基金資料：每天只要替換這一段 ===== */
-/* 備援資料：網站會優先讀取每天早上更新的 funds.json，讀不到才用這份 */
-let FUND_DATA = [
-{"group":"配息型","code":"B08291","name":"摩根基金-JPM多重收益美元對沖A穩定月配","currency":"美元","nav":68.93,"date":"2026-12-11","change_pct":-1.09,"ytd_pct":2.8},
-{"group":"配息型","code":"A37170","name":"國泰台灣高股息基金B","currency":"台幣","nav":39.39,"date":"2026-12-11","change_pct":-7.34,"ytd_pct":35.35},
-{"group":"配息型","code":"B09463","name":"貝萊德世界黃金A10美元總報酬穩定配息","currency":"美元","nav":25.04,"date":"2026-12-11","change_pct":-3.43,"ytd_pct":-7.78},
-{"group":"配息型","code":"B09460","name":"貝萊德世界科技A10美元總報酬穩定配息","currency":"美元","nav":16.3,"date":"2026-12-11","change_pct":-5.34,"ytd_pct":4.78},
-{"group":"配息型","code":"B20186","name":"安聯收益成長AMg7月收總收益美元","currency":"美元","nav":7.8932,"date":"2026-12-11","change_pct":-1.38,"ytd_pct":-1.29},
-{"group":"配息型","code":"B20073","name":"安聯收益成長AM穩定月收美元","currency":"美元","nav":7.7847,"date":"2026-12-11","change_pct":-1.38,"ytd_pct":-1.29},
-{"group":"配息型","code":"A49015","name":"路博邁台灣5G股票基金T月配級別(台幣)","currency":"台幣","nav":40.52,"date":"2026-12-11","change_pct":-7.45,"ytd_pct":32.81},
-{"group":"配息型","code":"A23929","name":"復華台灣科技高股息基金-B","currency":"台幣","nav":12.03,"date":"2026-12-11","change_pct":-5.42,"ytd_pct":17.18},
-{"group":"配息型","code":"B09325","name":"貝萊德全球智慧數據股票入息A6美元穩定配息","currency":"美元","nav":9.28,"date":"2026-12-11","change_pct":-1.9,"ytd_pct":7.73},
-{"group":"配息型","code":"A36129","name":"安聯AI收益成長多重資產基金-B(月配)台幣","currency":"台幣","nav":11.13,"date":"2026-12-10","change_pct":-2.37,"ytd_pct":8.69},
-{"group":"配息型","code":"A06128","name":"景順全球科技基金-M8月配息台幣","currency":"台幣","nav":15.13,"date":"2026-12-10","change_pct":-2.89,"ytd_pct":5.26},
-{"group":"配息型","code":"A09064","name":"統一台灣高息優選基金-月配","currency":"台幣","nav":17.39,"date":"2026-12-11","change_pct":-7.55,"ytd_pct":19.42},
-{"group":"配息型","code":"B03870","name":"聯博-美國成長基金AP總報酬月配美元","currency":"美元","nav":64.31,"date":"2026-12-11","change_pct":1.5,"ytd_pct":-4.79},
-{"group":"指數型","code":"A36004","name":"安聯台灣科技基金","currency":"台幣","nav":516.31,"date":"2026-12-11","change_pct":-8.23,"ytd_pct":33.23},
-{"group":"指數型","code":"A05143","name":"元大台灣卓越50ETF(0050)連結基金-台幣A不配息","currency":"台幣","nav":52.76,"date":"2026-12-11","change_pct":-5.35,"ytd_pct":33.0},
-{"group":"指數型","code":"B23554","name":"施羅德環球-環球黃金美元A累積","currency":"美元","nav":372.468,"date":"2026-12-11","change_pct":-2.62,"ytd_pct":-7.72},
-{"group":"指數型","code":"B08006","name":"摩根太平洋科技基金","currency":"美元","nav":144.08,"date":"2026-12-10","change_pct":0.52,"ytd_pct":17.79},
-{"group":"指數型","code":"B23633","name":"施羅德環球-環球黃金歐元避險A累積","currency":"歐元","nav":277.3054,"date":"2026-12-11","change_pct":-2.63,"ytd_pct":-10.12},
-{"group":"指數型","code":"B09006","name":"貝萊德世界黃金A2美元","currency":"美元","nav":92.63,"date":"2026-12-11","change_pct":-3.43,"ytd_pct":-7.8},
-{"group":"指數型","code":"A05646","name":"元大標普500 ETF(00646)連結基金","currency":"台幣","nav":11.56,"date":"2026-12-10","change_pct":-2.86,"ytd_pct":8.04},
-{"group":"指數型","code":"B09005","name":"貝萊德世界科技A2美元","currency":"美元","nav":117.64,"date":"2026-12-11","change_pct":-5.32,"ytd_pct":4.81},
-{"group":"指數型","code":"A32001","name":"野村優質基金","currency":"台幣","nav":327.81,"date":"2026-12-11","change_pct":-7.71,"ytd_pct":42.25}
-];
-/* ===== 資料結束 ===== */
+/* 基金資料：讀取每天更新的 funds.json（政府資料開放平臺） */
+let FUND_DATA = [];
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -786,15 +760,15 @@ let FUND_DATA = [
   let group = '', sortK = 'change_pct', sortDir = 1;
 
   function render() {
+    if (!FUND_DATA.length) { $('#fw-summary').textContent = '資料讀取中，請稍候。'; return; }
     const latest = FUND_DATA.reduce((m, d) => d.date > m ? d.date : m, '');
     $('#fw-date').textContent = '資料日期 ' + latest;
     const rows = FUND_DATA.filter(d => !group || d.group === group);
     const up = rows.filter(d => d.change_pct > 0).length, down = rows.filter(d => d.change_pct < 0).length;
-    const a = avg(rows, 'change_pct'), y = avg(rows, 'ytd_pct');
+    const a = avg(rows, 'change_pct');
     $('#k-count').textContent = rows.length + ' 檔';
     $('#k-up').textContent = up; $('#k-down').textContent = down;
     const ka = $('#k-avg'); ka.textContent = pct(a); ka.className = 'v ' + cls(a);
-    const ky = $('#k-ytd'); ky.textContent = pct(y); ky.className = 'v ' + cls(y);
     const s = $('#fw-summary'); s.replaceChildren();
     const add = (t, c) => { const e = document.createElement(c ? 'b' : 'span'); e.textContent = t; if (c) e.className = c; s.append(e); };
     add(`最新一日${group ? '「' + group + '」' : ''} ${rows.length} 檔中 `); add(up + ' 檔上漲', 'up'); add('、'); add(down + ' 檔下跌', 'down'); add('，平均 '); add(pct(a), cls(a)); add('。');
@@ -822,13 +796,10 @@ let FUND_DATA = [
     const tr0 = rows.slice().sort((p, q) => (p[sortK] > q[sortK] ? 1 : p[sortK] < q[sortK] ? -1 : 0) * sortDir);
     for (const d of tr0) {
       const tr = document.createElement('tr');
-      [d.code, d.name, d.currency, d.nav.toLocaleString('zh-TW', {maximumFractionDigits: 4}), d.date, pct(d.change_pct), pct(d.ytd_pct)].forEach((c, i) => {
+      [d.code, d.name, d.currency, d.nav.toLocaleString('zh-TW', {maximumFractionDigits: 4}), d.date, pct(d.change_pct)].forEach((c, i) => {
         const td = document.createElement('td');
-        if (i === 1 && /^[A-Z0-9]+$/.test(d.code)) {
-          const a = document.createElement('a'); a.href = 'https://www.anuefund.com/fund/detail/' + d.code; a.target = '_blank'; a.rel = 'noopener';
-          a.textContent = c + ' ↗'; a.className = 'fund-link'; a.title = '到鉅亨網看 ' + c; td.append(a);
-        } else td.textContent = c;
-        if (i === 5) td.className = cls(d.change_pct); if (i === 6) td.className = cls(d.ytd_pct);
+        td.textContent = c;
+        if (i === 5) td.className = cls(d.change_pct);
         tr.append(td);
       });
       tb.append(tr);
@@ -857,10 +828,10 @@ let FUND_DATA = [
   fetch('funds.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     const rows = j && Array.isArray(j.rows) ? j.rows : Array.isArray(j) ? j : null;
     if (rows && rows.length) {
-      FUND_DATA = rows.map(d => ({group: String(d.group), code: String(d.code), name: String(d.name), currency: String(d.currency), nav: +d.nav, date: String(d.date), change_pct: +d.change_pct, ytd_pct: +d.ytd_pct}));
+      FUND_DATA = rows.map(d => ({group: String(d.group), code: String(d.code), name: String(d.name), currency: String(d.currency), nav: +d.nav, date: String(d.date), change_pct: +d.change_pct}));
       render();
     }
-  }).catch(() => {});
+  }).catch(() => {}).finally(() => { if (!FUND_DATA.length) $('#fw-summary').textContent = '暫時讀不到資料，請稍後再試。'; });
 
   // 基金區塊解鎖：留下 Email 或電話
   const OWNER_EMAILS = ['seven770523@gmail.com'];
