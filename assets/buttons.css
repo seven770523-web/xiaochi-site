@@ -63,7 +63,6 @@
 .buddy .x{border-color:rgba(111,227,255,.6);color:#d8f3ff}
 
 /* 手機 */
-@media (max-width:900px){.nav ul .cta{margin-top:12px}}
 @media (max-width:400px){.hero .actions .btn{padding-left:17px;padding-right:17px}}
 
 /* 互動 */
