@@ -595,6 +595,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .rk-tow::before,.rk-tow::after{content:"";position:absolute;top:0;width:2px;height:92px;background:var(--gold)}
 .rk-tow::before{left:12px}.rk-tow::after{right:12px}
 .rk-tow svg{position:absolute;left:0;top:56px;width:84px;height:118px;overflow:visible;transform:rotate(180deg)}
+/* 服務卡片的 Q 版小漆：各有各的小動作 */
+.svc .st{transform-origin:50% 100%;cursor:pointer}
+.card.svc.reveal.in .st{animation:slidein .7s ease both,qthink 3.6s ease-in-out .7s infinite}
+.card.svc.reveal.in:nth-child(2) .st{animation:slidein .7s ease both,qsip 4s ease-in-out 1.2s infinite}
+.card.svc.reveal.in:nth-child(3) .st{animation:slidein .7s ease both,qhike 3.2s ease-in-out 1.7s infinite}
+@keyframes qthink{0%,45%,100%{transform:none}55%,70%{transform:rotate(-7deg)}82%{transform:rotate(6deg)}}
+@keyframes qsip{0%,40%,100%{transform:none}52%,68%{transform:translateY(-6px) rotate(5deg) scale(1.04)}82%{transform:translateY(0) scale(1.03,.97)}}
+@keyframes qhike{0%,40%,100%{transform:none}48%{transform:translate(4px,-10px) rotate(5deg)}56%{transform:translate(8px,0) scale(1.04,.95)}66%{transform:translate(4px,-10px) rotate(-5deg)}76%{transform:scale(1.04,.95)}}
 </style>
 <button class="rk-top" id="rk-top" type="button" aria-label="回到頁面頂端"></button>
 <script>
@@ -664,6 +672,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     if (!document.getElementById(id)) return;
     e.preventDefault();
     if (!towing) tow(id, id === 'top' ? '回到首頁' : a.textContent.trim());
+  });
+
+  // 點服務卡片：小漆跳一下、換個表情，再變回來
+  document.querySelectorAll('.svc').forEach((card, i) => {
+    const img = card.querySelector('.st'), was = img.getAttribute('src'), next = new Image();
+    next.src = 'assets/st/' + ['idea', 'laugh', 'jump'][i % 3] + '.webp';
+    let back;
+    card.addEventListener('click', () => {
+      clearTimeout(back); img.src = next.src;
+      img.animate([{transform: 'none'}, {transform: 'scale(1.12,.86)', offset: .15}, {transform: 'translateY(-26px) rotate(-8deg) scale(.96,1.06)', offset: .42}, {transform: 'translateY(0) scale(1.1,.9)', offset: .7}, {transform: 'none'}], {duration: 620, easing: 'ease-out'});
+      back = setTimeout(() => { img.src = was; }, 1600);
+    });
   });
 
   // 點主要按鈕：一支小火箭升空
