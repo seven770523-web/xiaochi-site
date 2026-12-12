@@ -588,6 +588,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .rk-top .rk-fire{display:none}
 .rk-top:hover .rk-fire{display:block}
 @keyframes rkshake{25%{transform:translate(-1px,1px)}75%{transform:translate(1px,-1px)}}
+.rk-cur{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;transform:translateY(-140%);visibility:hidden;will-change:transform;border-bottom:4px solid var(--gold);background:radial-gradient(2px 2px at 18% 24%,#fff,transparent),radial-gradient(2px 2px at 72% 16%,#fff,transparent),radial-gradient(3px 3px at 84% 58%,#e3c58a,transparent),radial-gradient(2px 2px at 32% 72%,#b5d1e4,transparent),radial-gradient(3px 3px at 10% 52%,#e3c58a,transparent),radial-gradient(2px 2px at 60% 84%,#fff,transparent),linear-gradient(180deg,#08131f,#17344f)}
+.rk-cur small{display:block;color:var(--gold);font-size:14px;letter-spacing:.3em;margin-bottom:8px}
+.rk-cur b{font-family:var(--serif);font-size:clamp(32px,7vw,56px);color:#fff}
+.rk-tow{position:absolute;left:50%;top:100%;width:84px;height:190px;margin-left:-42px}
+.rk-tow::before,.rk-tow::after{content:"";position:absolute;top:0;width:2px;height:92px;background:var(--gold)}
+.rk-tow::before{left:12px}.rk-tow::after{right:12px}
+.rk-tow svg{position:absolute;left:0;top:56px;width:84px;height:118px;overflow:visible;transform:rotate(180deg)}
 </style>
 <button class="rk-top" id="rk-top" type="button" aria-label="回到頁面頂端"></button>
 <script>
@@ -624,7 +631,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   }
 
   // 回頂端
-  const see = () => top.classList.toggle('on', scrollY > innerHeight * .9);
+  const forms = ['gate', 'cform'].map(i => document.getElementById(i)).filter(Boolean);
+  const overForm = () => forms.some(f => { const r = f.getBoundingClientRect(); return r.height && r.top < innerHeight - 10 && r.bottom > innerHeight - 90; });
+  const see = () => top.classList.toggle('on', scrollY > innerHeight * .9 && !overForm());
   addEventListener('scroll', see, {passive: true}); see();
   top.addEventListener('click', () => {
     const b = top.getBoundingClientRect();
@@ -632,6 +641,30 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     scrollTo({top: 0, behavior: calm ? 'auto' : 'smooth'});
   });
   if (calm) return;
+
+  // 點選單：火箭把畫面往下拉，換到那一區
+  const cur = document.createElement('div'); cur.className = 'rk-cur'; cur.setAttribute('aria-hidden', 'true');
+  cur.innerHTML = '<div><small>下一站</small><b></b></div><div class="rk-tow">' + ART.replace('<circle cx="23.8"', '<g transform="rotate(180 27 33)"><circle cx="23.8"').replace('</svg>', '</g></svg>') + '</div>';
+  document.body.append(cur);
+  let towing = false;
+  async function tow(id, name) {
+    towing = true; cur.querySelector('b').textContent = name; cur.style.visibility = 'visible';
+    const off = innerHeight + 200, root = document.documentElement;
+    try {
+      await cur.animate([{transform: `translateY(${-off}px)`}, {transform: 'translateY(0)'}], {duration: 620, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards'}).finished;
+      root.style.scrollBehavior = 'auto'; location.hash = id; document.getElementById(id).scrollIntoView(); root.style.scrollBehavior = '';
+      await new Promise(r => setTimeout(r, 280));
+      await cur.animate([{transform: 'translateY(0)'}, {transform: `translateY(${off}px)`}], {duration: 560, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards'}).finished;
+    } finally { cur.getAnimations().forEach(a => a.cancel()); cur.style.visibility = ''; towing = false; }
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('.nav a[href^="#"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const id = a.getAttribute('href').slice(1);
+    if (!document.getElementById(id)) return;
+    e.preventDefault();
+    if (!towing) tow(id, id === 'top' ? '回到首頁' : a.textContent.trim());
+  });
 
   // 點主要按鈕：一支小火箭升空
   document.addEventListener('click', (e) => {
