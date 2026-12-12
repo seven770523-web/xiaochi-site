@@ -40,8 +40,6 @@
 :is(.tab[aria-selected=true],.look-tabs button[aria-pressed="true"],.seg label:has(input:checked)){
   --edge:#c8f6ff;--fill:var(--tk-fill-on);background:var(--edge);color:var(--tk-ink);font-weight:700;
 }
-.seg input{accent-color:#0b3a5c}
-.burger{color:var(--tk);font-size:17px}
 
 /* 範例按鈕維持金色，用同一種外型 */
 .demo #demo{--edge:#fff1cf;--fill:linear-gradient(100deg,#f6dfa9,#e3c58a);background:var(--edge);color:#2a1f08}
@@ -115,3 +113,27 @@
 @keyframes q-think{0%,40%,100%{transform:none}52%,68%{transform:rotate(-7deg)}82%{transform:rotate(6deg)}}
 @keyframes q-wink{0%,50%,100%{transform:none}60%{transform:rotate(8deg) scale(1.06)}70%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
 @keyframes q-shake{0%,45%,100%{transform:none}52%,68%{transform:translateY(5px)}60%,76%{transform:translateY(-5px)}}
+
+/* 導覽列：底色加深，不透出後面按鈕的顏色；漢堡選單不加框和底，直接融入 */
+.nav{background:rgba(8,19,31,.96)}
+.burger.burger{background:none;clip-path:none;color:var(--fg);font-size:22px;width:44px;height:44px;margin-left:-11px}
+.burger::before,.burger::after{display:none}
+.burger.burger:focus-visible{background:none;outline:2px solid var(--tk);outline-offset:-4px}
+
+/* 選項按鈕：藏起各家手機大小不一的圓點，整顆按鈕就是選項，同一排平均分寬 */
+.seg label{flex:1 1 0;min-width:max-content;justify-content:center;min-height:46px;padding:8px 12px;font-size:15px;font-weight:700;white-space:nowrap}
+.seg input{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none}
+
+/* 勾選框：固定大小，不受手機預設樣式影響 */
+:is(.chk,.consent) input[type=checkbox]{
+  -webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;min-width:22px;margin:2px 0 0;padding:0;
+  border:1.5px solid rgba(111,227,255,.7);border-radius:5px;background:#0a1b2d center/15px no-repeat;cursor:pointer;
+}
+:is(.chk,.consent) input[type=checkbox]:checked{
+  border-color:#c8f6ff;background-color:#7fd6ff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.500 8.500l3.500 3.500 7.500-8' fill='none' stroke='%2304121f' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* 同意文字含連結時不要被拆成多欄 */
+.consent{display:block;position:relative;padding-left:32px}
+.consent.consent input[type=checkbox]{position:absolute;left:0;top:0}
+form .btn{justify-content:center}
