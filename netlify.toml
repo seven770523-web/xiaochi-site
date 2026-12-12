@@ -13,6 +13,27 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+# 圖片很少更動，讓回訪的人直接用快取，減少請求與流量
+[[headers]]
+  for = "/assets/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/assets/*.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/assets/st/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/assets/me/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
 # 不對外提供維護用檔案
 [[redirects]]
   from = "/scripts/*"

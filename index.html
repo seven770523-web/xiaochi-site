@@ -139,8 +139,8 @@ body{overflow-x:hidden}
 .fw-date{font-family:var(--num);font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
 .fw-summary{font-size:18px;margin:0 0 22px}
 .fw-summary b{font-family:var(--num)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpis>:last-child{grid-column:1/-1}}
 .kpi{padding:20px}
 .kpi .l{font-size:13px;color:var(--muted)}
 .kpi .v{font-family:var(--num);font-size:30px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -334,7 +334,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <span class="bubble" id="hero-bubble">嗨，我是小漆！點我換個表情</span>
       </button>
       <div class="looks" id="looks">
-        <img class="look on" src="assets/portrait-retouched-transparent.png" alt="小漆學長形象照：專業">
+        <img class="look on" src="assets/portrait.webp" alt="小漆學長形象照：專業">
         <img class="look" src="assets/me/me-mdrt.webp" alt="小漆學長形象照：2026 MDRT">
         <img class="look" src="assets/me/me-suit.webp" alt="小漆學長形象照：西裝">
         <img class="look" src="assets/me/me-cafe.webp" alt="小漆學長形象照：咖啡廳工作">
@@ -357,8 +357,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <h2 style="font-size:26px">慢慢累積的信任</h2>
         <p style="color:var(--muted);margin:10px 0 0">這些年，我和客戶一起把保單攤開、分類、逐條說明。接下來，也想聽聽你的故事。</p>
       </div>
-      <div class="card stat reveal"><div class="stat-row"><div><div class="n" data-count="100">0</div><p>位服務過的客戶</p></div><img class="st st-sm" src="assets/st/heart.webp" alt=""></div></div>
-      <div class="card stat reveal"><div class="stat-row"><div><div class="n" data-count="400">0</div><p>張整理過的保單</p></div><img class="st st-sm" src="assets/st/study.webp" alt=""></div></div>
+      <div class="card stat reveal"><div class="stat-row"><div><div class="n" data-count="100">0</div><p>位服務過的客戶</p></div><img class="st st-sm" src="assets/st/heart.webp" alt="" loading="lazy"></div></div>
+      <div class="card stat reveal"><div class="stat-row"><div><div class="n" data-count="400">0</div><p>張整理過的保單</p></div><img class="st st-sm" src="assets/st/study.webp" alt="" loading="lazy"></div></div>
     </div>
     <p class="fine">以上為本人提供的約略服務數量，未經獨立查核，不代表商品績效或服務成果保證。</p>
     <div class="card strip reveal">
@@ -373,17 +373,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="sec-head"><div class="eyebrow">What I do</div><h2>這些問題<br>你是不是也想過？</h2></div>
     <div class="grid3">
       <article class="card svc reveal">
-        <img class="st st-md" src="assets/st/think.webp" alt="">
+        <img class="st st-md" src="assets/st/think.webp" alt="" loading="lazy">
         <h3>保單整理</h3><div class="q">繳了好幾年，到底保了什麼？</div>
         <p>把保單依保障類型整理成看得懂的樣子，讓你知道哪些已經有了、哪些地方值得再討論。</p>
       </article>
       <article class="card svc reveal">
-        <img class="st st-md" src="assets/st/coffee.webp" alt="">
+        <img class="st st-md" src="assets/st/coffee.webp" alt="" loading="lazy">
         <h3>家庭收支</h3><div class="q">薪水有進來，怎麼月底又見底？</div>
         <p>先分出固定支出和日常花費，看清楚錢的去向，再找出你過得舒服、也做得到的安排。</p>
       </article>
       <article class="card svc reveal">
-        <img class="st st-md" src="assets/st/hike.webp" alt="">
+        <img class="st st-md" src="assets/st/hike.webp" alt="" loading="lazy">
         <h3>退休準備</h3><div class="q">想過的退休生活，現在該準備多少？</div>
         <p>先聊你想過什麼樣的日子，再盤點手上有的，看看還差多少、可以從哪裡開始。</p>
       </article>
@@ -402,12 +402,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     </div>
     <div class="fw-lockwrap">
     <div id="fw-body" class="locked" aria-hidden="true" inert>
-    <div class="fw-mascot"><img class="st st-md pop" id="fw-st" src="assets/st/study.webp" alt="小漆學長貼圖"><div><p class="fw-summary" id="fw-summary" style="margin:0">—</p><span class="bubble" id="fw-bubble" style="display:inline-block;margin-top:8px;max-width:none">一起看看今天的淨值變化</span></div></div>
+    <div class="fw-mascot"><img class="st st-md pop" id="fw-st" src="assets/st/study.webp" alt="小漆學長貼圖" loading="lazy"><div><p class="fw-summary" id="fw-summary" style="margin:0">—</p><span class="bubble" id="fw-bubble" style="display:inline-block;margin-top:8px;max-width:none">一起看看今天的淨值變化</span></div></div>
     <div class="kpis">
       <div class="card kpi"><div class="l">觀察檔數</div><div class="v" id="k-count">—</div></div>
       <div class="card kpi"><div class="l">上漲／下跌</div><div class="v"><span class="up" id="k-up">—</span> / <span class="down" id="k-down">—</span></div></div>
       <div class="card kpi"><div class="l">平均日漲跌</div><div class="v" id="k-avg">—</div></div>
-      <div class="card kpi"><div class="l">今年以來 平均（<span id="k-ytd-n">0</span> 檔累積型）</div><div class="v" id="k-ytd">—</div></div>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-g="" aria-selected="true">全部</button>
@@ -426,7 +425,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <form class="card gate" id="gate" name="fund-unlock" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
       <input type="hidden" name="form-name" value="fund-unlock">
       <p hidden><label>請勿填寫<input name="company" tabindex="-1" autocomplete="off"></label></p>
-      <img class="st st-md breathe" src="assets/st/study.webp" alt="">
+      <img class="st st-md breathe" src="assets/st/study.webp" alt="" loading="lazy">
       <h3>每天的淨值變化，一頁看完</h3>
       <p>留下 Email 或電話就能查看，資料每天早上更新。小漆之後可能會跟你聯繫交流。</p>
       <div class="seg" role="radiogroup" aria-label="聯絡方式">
@@ -452,12 +451,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <p class="lead">我習慣先聽、再整理，把專有名詞換成日常的話，後續也會持續追蹤。決定權在你手上，我想做的，是讓你看見每個選項的差別。這些方法，我也樂於分享給同業夥伴。</p>
       <div class="eyebrow" style="margin-top:30px">工作之外的小漆</div>
       <div class="daily">
-        <figure><img class="st" src="assets/st/coffee.webp" alt=""><figcaption>先來杯咖啡</figcaption></figure>
-        <figure><img class="st" src="assets/st/hike.webp" alt=""><figcaption>假日爬山</figcaption></figure>
-        <figure><img class="st" src="assets/st/travel.webp" alt=""><figcaption>出國充電</figcaption></figure>
-        <figure><img class="st" src="assets/st/dog.webp" alt=""><figcaption>毛孩時間</figcaption></figure>
-        <figure><img class="st" src="assets/st/study.webp" alt=""><figcaption>持續學習</figcaption></figure>
-        <figure><img class="st" src="assets/st/video.webp" alt=""><figcaption>拍短影片</figcaption></figure>
+        <figure><img class="st" src="assets/st/coffee.webp" alt="" loading="lazy"><figcaption>先來杯咖啡</figcaption></figure>
+        <figure><img class="st" src="assets/st/hike.webp" alt="" loading="lazy"><figcaption>假日爬山</figcaption></figure>
+        <figure><img class="st" src="assets/st/travel.webp" alt="" loading="lazy"><figcaption>出國充電</figcaption></figure>
+        <figure><img class="st" src="assets/st/dog.webp" alt="" loading="lazy"><figcaption>毛孩時間</figcaption></figure>
+        <figure><img class="st" src="assets/st/study.webp" alt="" loading="lazy"><figcaption>持續學習</figcaption></figure>
+        <figure><img class="st" src="assets/st/video.webp" alt="" loading="lazy"><figcaption>拍短影片</figcaption></figure>
       </div>
     </div>
     <ol class="tl">
@@ -472,7 +471,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 <section id="reels" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head with-st"><div><div class="eyebrow">Short videos</div><h2>錢的事，用短影片說給你聽</h2></div><img class="st st-md" src="assets/st/video.webp" alt=""></div>
+    <div class="sec-head with-st"><div><div class="eyebrow">Short videos</div><h2>錢的事，用短影片說給你聽</h2></div><img class="st st-md" src="assets/st/video.webp" alt="" loading="lazy"></div>
     <div class="reels">
       <a class="reel reveal" href="https://www.instagram.com/reel/DTnDdtEkoIy/" target="_blank" rel="noopener">
         <img src="assets/reel-DTnDdtEkoIy-cover.jpg" alt="" loading="lazy">
@@ -496,15 +495,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <p style="color:var(--muted);margin:0">Fellow Chartered Financial Practitioner。證書所載日期為 2026 年 8 月 22 日。</p>
         <p class="fine">隱私保護版本：英文姓名僅保留 Chi，證書編號保留。資格與獎項依本人提供的資料列示，僅供查閱學習與經歷紀錄。</p>
       </div>
-      <img id="cert" src="assets/fchfp-chi-visible.png" alt="FChFP 證書（隱私保護版本），點擊放大" loading="lazy">
+      <img id="cert" src="assets/fchfp-chi.webp" alt="FChFP 證書（隱私保護版本），點擊放大" loading="lazy">
     </div>
   </div>
-  <dialog id="dlg"><img src="assets/fchfp-chi-visible.png" alt="FChFP 證書大圖"></dialog>
+  <dialog id="dlg"><img src="assets/fchfp-chi.webp" alt="FChFP 證書大圖" loading="lazy"></dialog>
 </section>
 
 <section id="calculators" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head with-st"><div><div class="eyebrow">Learn · Organize · Understand</div><h2>還沒準備好聊？<br>先自己算算看</h2></div><img class="st st-md" src="assets/st/idea.webp" alt=""></div>
+    <div class="sec-head with-st"><div><div class="eyebrow">Learn · Organize · Understand</div><h2>還沒準備好聊？<br>先自己算算看</h2></div><img class="st st-md" src="assets/st/idea.webp" alt="" loading="lazy"></div>
     <div class="tools">
       <div class="card reveal">
         <div class="eyebrow" style="color:var(--accent)">財務試算工具</div>
@@ -537,7 +536,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <section id="contact" class="contact">
   <div class="wrap">
     <div>
-      <img class="st st-md breathe" src="assets/st/ok.webp" alt="" style="margin-bottom:16px">
+      <img class="st st-md breathe" src="assets/st/ok.webp" alt="" style="margin-bottom:16px" loading="lazy">
       <div class="eyebrow">Let's connect</div>
       <h2>有想問的<br>現在就可以問</h2>
       <p class="lead" style="margin-top:16px">傳一句「想聊聊」就可以了。想直接聊就加 LINE；現在不方便，留下聯絡方式，我會針對這次的問題與你聯繫。</p>
@@ -706,10 +705,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   // 點服務卡片：小漆跳一下、換個表情，再變回來
   document.querySelectorAll('.svc').forEach((card, i) => {
     const img = card.querySelector('.st'), was = img.getAttribute('src'), next = new Image();
-    next.src = 'assets/st/' + ['idea', 'laugh', 'jump'][i % 3] + '.webp';
+    card.addEventListener('pointerenter', () => { next.src = 'assets/st/' + ['idea', 'laugh', 'jump'][i % 3] + '.webp'; }, {once: true});
     let back;
     card.addEventListener('click', () => {
-      clearTimeout(back); img.src = next.src;
+      clearTimeout(back); img.src = next.src || 'assets/st/' + ['idea', 'laugh', 'jump'][i % 3] + '.webp';
       img.animate([{transform: 'none'}, {transform: 'scale(1.12,.86)', offset: .15}, {transform: 'translateY(-26px) rotate(-8deg) scale(.96,1.06)', offset: .42}, {transform: 'translateY(0) scale(1.1,.9)', offset: .7}, {transform: 'none'}], {duration: 620, easing: 'ease-out'});
       back = setTimeout(() => { img.src = was; }, 1600);
     });
@@ -773,8 +772,6 @@ let FUND_DATA = [];
     $('#k-count').textContent = rows.length + ' 檔';
     $('#k-up').textContent = up; $('#k-down').textContent = down;
     const ka = $('#k-avg'); ka.textContent = pct(a); ka.className = 'v ' + cls(a);
-    const yr = rows.filter(d => d.ytd_pct !== null), y = avg(yr, 'ytd_pct'), ky = $('#k-ytd');
-    $('#k-ytd-n').textContent = yr.length; ky.textContent = yr.length ? pct(y) : '—'; ky.className = 'v ' + (yr.length ? cls(y) : '');
     const s = $('#fw-summary'); s.replaceChildren();
     const add = (t, c) => { const e = document.createElement(c ? 'b' : 'span'); e.textContent = t; if (c) e.className = c; s.append(e); };
     add(`最新一日${group ? '「' + group + '」' : ''} ${rows.length} 檔中 `); add(up + ' 檔上漲', 'up'); add('、'); add(down + ' 檔下跌', 'down'); add('，平均 '); add(pct(a), cls(a)); add('。');
@@ -831,13 +828,15 @@ let FUND_DATA = [];
   }));
   render();
   // 讀取每日更新的 funds.json（排程每天早上覆寫這個檔）
-  fetch('funds.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
+  const loadFunds = () => fetch('funds.json').then(r => r.ok ? r.json() : null).then(j => {
     const rows = j && Array.isArray(j.rows) ? j.rows : Array.isArray(j) ? j : null;
     if (rows && rows.length) {
       FUND_DATA = rows.map(d => ({group: String(d.group), code: String(d.code), name: String(d.name), currency: String(d.currency), nav: +d.nav, date: String(d.date), change_pct: +d.change_pct, ytd_pct: typeof d.ytd_pct === 'number' ? d.ytd_pct : null}));
       render();
     }
   }).catch(() => {}).finally(() => { if (!FUND_DATA.length) $('#fw-summary').textContent = '暫時讀不到資料，請稍後再試。'; });
+  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); loadFunds(); } }, {rootMargin: '800px 0px'});
+  near.observe($('#fund-watch'));
 
   // 基金區塊解鎖：留下 Email 或電話
   const OWNER_EMAILS = ['seven770523@gmail.com'];
