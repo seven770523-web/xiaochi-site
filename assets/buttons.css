@@ -81,3 +81,37 @@
   :is(.btn,.tab,.look-tabs button,.burger,.back,a.fw-date):hover::after{animation:tk-sweep .9s ease-out}
 }
 @keyframes tk-sweep{0%{transform:translateX(-120%)}35%,100%{transform:translateX(330%)}}
+
+/* Q 版貼圖：依表情決定動作。用圖檔名判斷，小幫手換表情時動作也會跟著換 */
+.st{transform-origin:50% 100%}
+.daily{padding-top:20px}
+.st[src*="heart"],.st[src*="shy"]{--q:q-beat 2.4s}
+.st[src*="study"]{--q:q-read 4s}
+.st[src*="coffee"]{--q:q-sip 4s}
+.st[src*="hike"],.st[src*="jump"],.st[src*="excited"]{--q:q-hop 3.2s}
+.st[src*="travel"]{--q:q-fly 4.6s}
+.st[src*="dog"],.st[src*="laugh"]{--q:q-wag 2.8s}
+.st[src*="video"]{--q:q-clap 3.4s}
+.st[src*="idea"],.st[src*="wow"],.st[src*="stars"]{--q:q-ding 3.6s}
+.st[src*="ok"],.st[src*="thumbs"],.st[src*="proud"],.st[src*="growth"]{--q:q-yes 3.4s}
+.st[src*="think"],.st[src*="sweat"],.st[src*="facepalm"]{--q:q-think 3.8s}
+.st[src*="wink"],.st[src*="cool"],.st[src*="point"]{--q:q-wink 3.6s}
+.st[src*="deal"]{--q:q-shake 3.2s}
+@media (prefers-reduced-motion:no-preference){
+  img.st.st[src]{animation:var(--q,q-wink 3.6s) ease-in-out infinite}
+  img.st.st.pop{animation:pop .45s cubic-bezier(.3,1.5,.5,1),var(--q,q-wink 3.6s) ease-in-out .45s infinite}
+  .daily figure:nth-child(2n) img.st.st{animation-delay:.6s}
+  .daily figure:nth-child(3n) img.st.st{animation-delay:1.2s}
+}
+@keyframes q-beat{0%,50%,100%{transform:none}10%{transform:scale(1.1)}20%{transform:scale(.98)}30%{transform:scale(1.08)}40%{transform:none}}
+@keyframes q-read{0%,30%,100%{transform:none}42%,58%{transform:translateY(3px) rotate(-5deg)}72%,86%{transform:translateY(0) rotate(4deg)}}
+@keyframes q-sip{0%,40%,100%{transform:none}52%,68%{transform:translateY(-6px) rotate(5deg) scale(1.04)}82%{transform:scale(1.03,.97)}}
+@keyframes q-hop{0%,40%,100%{transform:none}48%{transform:translate(3px,-9px) rotate(5deg)}56%{transform:scale(1.04,.95)}66%{transform:translate(-3px,-9px) rotate(-5deg)}76%{transform:scale(1.04,.95)}}
+@keyframes q-fly{0%,100%{transform:none}25%{transform:translate(4px,-7px) rotate(5deg)}50%{transform:translate(0,-10px)}75%{transform:translate(-4px,-5px) rotate(-5deg)}}
+@keyframes q-wag{0%,55%,100%{transform:none}8%,24%,40%{transform:rotate(5deg)}16%,32%,48%{transform:rotate(-5deg)}}
+@keyframes q-clap{0%,50%,100%{transform:none}56%{transform:rotate(-8deg)}62%{transform:rotate(3deg) scale(1.05)}68%{transform:none}78%{transform:scale(1.05)}88%{transform:none}}
+@keyframes q-ding{0%,50%,100%{transform:none}58%{transform:scale(1.04,.92)}68%{transform:translateY(-11px) scale(.98,1.05)}80%{transform:scale(1.05,.95)}90%{transform:none}}
+@keyframes q-yes{0%,45%,100%{transform:none}53%{transform:translateY(4px) scale(1.03,.96)}61%{transform:translateY(-4px)}69%{transform:translateY(4px) scale(1.03,.96)}80%{transform:none}}
+@keyframes q-think{0%,40%,100%{transform:none}52%,68%{transform:rotate(-7deg)}82%{transform:rotate(6deg)}}
+@keyframes q-wink{0%,50%,100%{transform:none}60%{transform:rotate(8deg) scale(1.06)}70%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+@keyframes q-shake{0%,45%,100%{transform:none}52%,68%{transform:translateY(5px)}60%,76%{transform:translateY(-5px)}}
