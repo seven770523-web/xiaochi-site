@@ -17,7 +17,7 @@ foreach ($r in $json.rows) {
 if (-not (($json.meta | ForEach-Object { $_.value }) -match 'data\.gov\.tw/license')) { throw '缺少政府開放資料的來源與授權標示，不更新網站。' }
 
 Copy-Item -Force $Source (Join-Path $repo 'funds.json')
-git add funds.json
+git add funds.json scripts/ytd-base.json
 git diff --cached --quiet
 if ($LASTEXITCODE -eq 0) { Write-Output '資料沒有變動，不需要提交。'; exit 0 }
 $date = ($json.rows | ForEach-Object { $_.date } | Sort-Object -Descending | Select-Object -First 1)

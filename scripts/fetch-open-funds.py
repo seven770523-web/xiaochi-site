@@ -5,7 +5,9 @@
 境外基金：https://data.gov.tw/dataset/11641 （集保結算所彙整，最近幾日淨值）
 國內基金：https://data.gov.tw/dataset/11109 （每日淨值）
 基金清單在 scripts/funds-list.json：境外用基金代碼＋ISIN，國內用受益憑證代號＋官方名稱比對，
-兩個都相符才採用，避免抓錯級別。讀不到的沿用上一次的官方資料並列出；讀到少於一半就失敗，不寫檔。
+兩個都相符才採用，避免抓錯級別。
+今年以來績效只算不配息的累積型（清單標 accumulating），用 scripts/ytd-base.json 的去年底淨值；
+配息型要加計全年配息才正確，開放資料不足，一律留空。讀不到的沿用上一次的官方資料並列出；讀到少於一半就失敗，不寫檔。
 """
 import csv
 import io
@@ -54,8 +56,10 @@ def offshore(fund, data):
     if not days:
         raise ValueError('開放資料裡沒有這檔')
     nav = by_date[days[-1]]
+    last_year = [d for d in days if d[:4] < days[-1][:4]]
     change = round((nav / by_date[days[-2]] - 1) * 100, 2) if len(days) > 1 else None
-    return {'nav': nav, 'date': iso(days[-1]), 'change_pct': change}
+    return {'nav': nav, 'date': iso(days[-1]), 'change_pct': change,
+            'year_end': by_date[last_year[-1]] if last_year else None}
 
 
 def domestic(fund, data):
@@ -81,6 +85,9 @@ def domestic_rows():
 def main(out):
     funds = json.loads((HERE / 'funds-list.json').read_text(encoding='utf-8'))
     old = {r['code']: r for r in json.loads((HERE.parent / 'funds.json').read_text(encoding='utf-8-sig'))['rows']}
+    base_file = HERE / 'ytd-base.json'
+    base = json.loads(base_file.read_text(encoding='utf-8'))
+    base_before = json.dumps(base)
     data = {}
     for key, read in (('tdcc', lambda: rows_of(TDCC)), ('sitca', domestic_rows)):
         try:
@@ -99,8 +106,20 @@ def main(out):
                 raise ValueError('只有一天的淨值，算不出日漲跌')
             if prev and new['date'] < prev['date']:
                 raise ValueError(f"日期 {new['date']} 比現有的 {prev['date']} 舊")
+            year_end = new.pop('year_end', None)
+            new['ytd_pct'] = None
+            if f.get('accumulating'):
+                last = str(int(new['date'][:4]) - 1)
+                # 換年後第一次抓到新年度淨值：記下去年最後一筆當基準
+                if f['code'] not in base.get(last, {}) and prev and prev['date'][:4] == last:
+                    base.setdefault(last, {})[f['code']] = year_end or prev['nav']
+                b = base.get(last, {}).get(f['code'])
+                if b:
+                    new['ytd_pct'] = round((new['nav'] / b - 1) * 100, 2)
+                else:
+                    print(f"  注意：{f['name']} 沒有 {last} 年底淨值，今年以來留空")
             rows.append({**row, **new})
-            print(f"{new['date']} 淨值 {new['nav']} 日 {new['change_pct']}% {f['name']}")
+            print(f"{new['date']} 淨值 {new['nav']} 日 {new['change_pct']}% 今年 {new['ytd_pct']}% {f['name']}")
         except Exception as e:
             failed.append(f['name'])
             print(f"讀不到：{f['name']}：{e}；{'沿用 ' + prev['date'] if prev else '沒有舊資料，略過'}")
@@ -109,9 +128,13 @@ def main(out):
     print(f"成功 {len(funds) - len(failed)} / {len(funds)} 檔；讀不到：{'、'.join(failed) or '無'}")
     if len(failed) * 2 > len(funds):
         sys.exit('讀到的基金少於一半，不寫檔。')
+    if json.dumps(base) != base_before:
+        base_file.write_text(json.dumps(base, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+        print('已記錄新的年底基準淨值')
     meta = [{'label': '來源', 'value': '金融監督管理委員會證券期貨局「境外基金淨值」「證券投資信託基金每日淨值」，政府資料開放平臺 data.gov.tw/dataset/11641、11109'},
             {'label': '授權', 'value': '政府資料開放授權條款－第1版 https://data.gov.tw/license'},
-            {'label': '日漲跌', 'value': '境外基金依前後兩筆淨值計算，未計入配息'}]
+            {'label': '日漲跌', 'value': '境外基金依前後兩筆淨值計算，未計入配息'},
+            {'label': '今年以來', 'value': '依去年最後營業日淨值自行計算，只列不配息的累積型基金'}]
     body = ',\n'.join(json.dumps(r, ensure_ascii=False) for r in rows)
     pathlib.Path(out).write_text('{"rows":[\n' + body + '\n],"meta":' + json.dumps(meta, ensure_ascii=False) + '}\n',
                                  encoding='utf-8', newline='\n')

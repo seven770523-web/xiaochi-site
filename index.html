@@ -135,8 +135,8 @@ body{overflow-x:hidden}
 .fw-date{font-family:var(--num);font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
 .fw-summary{font-size:18px;margin:0 0 22px}
 .fw-summary b{font-family:var(--num)}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
-@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpis>:last-child{grid-column:1/-1}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
 .kpi{padding:20px}
 .kpi .l{font-size:13px;color:var(--muted)}
 .kpi .v{font-family:var(--num);font-size:30px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -404,6 +404,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="card kpi"><div class="l">觀察檔數</div><div class="v" id="k-count">—</div></div>
       <div class="card kpi"><div class="l">上漲／下跌</div><div class="v"><span class="up" id="k-up">—</span> / <span class="down" id="k-down">—</span></div></div>
       <div class="card kpi"><div class="l">平均日漲跌</div><div class="v" id="k-avg">—</div></div>
+      <div class="card kpi"><div class="l">今年以來 平均（<span id="k-ytd-n">0</span> 檔累積型）</div><div class="v" id="k-ytd">—</div></div>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-g="" aria-selected="true">全部</button>
@@ -414,7 +415,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="card"><h3>最新一日漲跌幅（%）</h3><div class="bars" id="bars" role="img" aria-label="各基金最新一日漲跌幅橫條圖"></div></div>
       <div class="card"><h3>明細（點欄位可排序）</h3>
         <div class="tw"><table><thead><tr>
-          <th data-k="code">代碼</th><th data-k="name">基金</th><th data-k="currency">幣別</th><th data-k="nav">淨值</th><th data-k="date">日期</th><th data-k="change_pct">日漲跌</th>
+          <th data-k="code">代碼</th><th data-k="name">基金</th><th data-k="currency">幣別</th><th data-k="nav">淨值</th><th data-k="date">日期</th><th data-k="change_pct">日漲跌</th><th data-k="ytd_pct">今年以來</th>
         </tr></thead><tbody id="rows"></tbody></table></div>
       </div>
     </div>
@@ -435,7 +436,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div id="gate-msg" class="fine" aria-live="polite"></div>
     </form>
     </div>
-    <div class="disc"><b>重要說明</b>　以上為個人追蹤的公開淨值資料整理，資料來源為金融監督管理委員會證券期貨局於政府資料開放平臺提供的<a href="https://data.gov.tw/dataset/11641" target="_blank" rel="noopener" style="color:inherit">境外基金淨值</a>與<a href="https://data.gov.tw/dataset/11109" target="_blank" rel="noopener" style="color:inherit">證券投資信託基金每日淨值</a>，更新時間可能比基金公司公告晚 1 至 2 個營業日。境外基金日漲跌由本站依前後兩筆淨值計算，未計入配息。非申購推介，僅供市場觀察與學習紀錄，不構成任何證券、基金之買賣建議或推介，亦不代表未來績效。基金投資有風險，過去績效不代表未來表現，配息可能來自本金，投資前請詳閱公開說明書，並洽詢具合法資格之專業人員。本人非證券投資顧問。</div>
+    <div class="disc"><b>重要說明</b>　以上為個人追蹤的公開淨值資料整理，資料來源為金融監督管理委員會證券期貨局於政府資料開放平臺提供的<a href="https://data.gov.tw/dataset/11641" target="_blank" rel="noopener" style="color:inherit">境外基金淨值</a>與<a href="https://data.gov.tw/dataset/11109" target="_blank" rel="noopener" style="color:inherit">證券投資信託基金每日淨值</a>，更新時間可能比基金公司公告晚 1 至 2 個營業日。境外基金日漲跌由本站依前後兩筆淨值計算，未計入配息。今年以來績效由本站依去年最後一個營業日淨值自行計算，只列不配息的累積型基金；配息型需加計配息才能正確比較，因此不列。非申購推介，僅供市場觀察與學習紀錄，不構成任何證券、基金之買賣建議或推介，亦不代表未來績效。基金投資有風險，過去績效不代表未來表現，配息可能來自本金，投資前請詳閱公開說明書，並洽詢具合法資格之專業人員。本人非證券投資顧問。</div>
   </div>
 </section>
 
@@ -769,6 +770,8 @@ let FUND_DATA = [];
     $('#k-count').textContent = rows.length + ' 檔';
     $('#k-up').textContent = up; $('#k-down').textContent = down;
     const ka = $('#k-avg'); ka.textContent = pct(a); ka.className = 'v ' + cls(a);
+    const yr = rows.filter(d => d.ytd_pct !== null), y = avg(yr, 'ytd_pct'), ky = $('#k-ytd');
+    $('#k-ytd-n').textContent = yr.length; ky.textContent = yr.length ? pct(y) : '—'; ky.className = 'v ' + (yr.length ? cls(y) : '');
     const s = $('#fw-summary'); s.replaceChildren();
     const add = (t, c) => { const e = document.createElement(c ? 'b' : 'span'); e.textContent = t; if (c) e.className = c; s.append(e); };
     add(`最新一日${group ? '「' + group + '」' : ''} ${rows.length} 檔中 `); add(up + ' 檔上漲', 'up'); add('、'); add(down + ' 檔下跌', 'down'); add('，平均 '); add(pct(a), cls(a)); add('。');
@@ -793,13 +796,13 @@ let FUND_DATA = [];
     }
     // table
     const tb = $('#rows'); tb.replaceChildren();
-    const tr0 = rows.slice().sort((p, q) => (p[sortK] > q[sortK] ? 1 : p[sortK] < q[sortK] ? -1 : 0) * sortDir);
+    const tr0 = rows.slice().sort((p, q) => (p[sortK] === null) - (q[sortK] === null) || (p[sortK] > q[sortK] ? 1 : p[sortK] < q[sortK] ? -1 : 0) * sortDir);
     for (const d of tr0) {
       const tr = document.createElement('tr');
-      [d.code, d.name, d.currency, d.nav.toLocaleString('zh-TW', {maximumFractionDigits: 4}), d.date, pct(d.change_pct)].forEach((c, i) => {
+      [d.code, d.name, d.currency, d.nav.toLocaleString('zh-TW', {maximumFractionDigits: 4}), d.date, pct(d.change_pct), d.ytd_pct === null ? '—' : pct(d.ytd_pct)].forEach((c, i) => {
         const td = document.createElement('td');
         td.textContent = c;
-        if (i === 5) td.className = cls(d.change_pct);
+        if (i === 5) td.className = cls(d.change_pct); if (i === 6) td.className = cls(d.ytd_pct);
         tr.append(td);
       });
       tb.append(tr);
@@ -828,7 +831,7 @@ let FUND_DATA = [];
   fetch('funds.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     const rows = j && Array.isArray(j.rows) ? j.rows : Array.isArray(j) ? j : null;
     if (rows && rows.length) {
-      FUND_DATA = rows.map(d => ({group: String(d.group), code: String(d.code), name: String(d.name), currency: String(d.currency), nav: +d.nav, date: String(d.date), change_pct: +d.change_pct}));
+      FUND_DATA = rows.map(d => ({group: String(d.group), code: String(d.code), name: String(d.name), currency: String(d.currency), nav: +d.nav, date: String(d.date), change_pct: +d.change_pct, ytd_pct: typeof d.ytd_pct === 'number' ? d.ytd_pct : null}));
       render();
     }
   }).catch(() => {}).finally(() => { if (!FUND_DATA.length) $('#fw-summary').textContent = '暫時讀不到資料，請稍後再試。'; });
