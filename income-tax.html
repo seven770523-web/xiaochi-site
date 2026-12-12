@@ -107,9 +107,6 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}
 .demo-tag b{color:var(--gold);font-size:15px;font-family:var(--serif)}
 .settle{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}
 .settle b{font-family:var(--num);font-size:20px}
-.cmp th{font-size:12px;color:var(--muted);font-weight:500;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
-.cmp th:first-child,.cmp td:first-child{text-align:left}.cmp td{text-align:right;white-space:nowrap;font-family:var(--num)}
-.cmp tr.on td{color:var(--gold);font-weight:700}
 @media (max-width:880px){.result{position:static}}
 .big{font-family:var(--num);font-size:clamp(36px,8vw,52px);font-weight:700;line-height:1.1;margin:6px 0}
 .sub{color:var(--muted);font-size:14px}
@@ -242,7 +239,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="settle" id="settle" hidden></div>
     <div class="brk"><div class="bar" id="bar" role="img" aria-label="所得淨額落在各稅率級距的金額"></div><div class="legend" id="leg"></div></div>
     <table><tbody id="detail"></tbody></table>
-    <div id="cmpw" hidden><h2 style="margin-top:22px">捐款情境比較</h2><div style="overflow-x:auto"><table class="cmp"><thead><tr><th>捐款</th><th>可扣捐贈</th><th>應納稅額</th><th>省稅</th><th>補繳／退稅</th></tr></thead><tbody id="cmp"></tbody></table></div></div>
     <p class="note" id="rich" hidden></p>
     <p class="note">已計入基本生活費差額，以及幼兒學前、長期照顧、房屋租金特別扣除額的排富規定（扣除後適用稅率 20% 以上即不適用）。未計入股利可抵減稅額、分開計稅與最低稅負制，實際以財政部報稅系統及核定結果為準。<br>依據：115 年度免稅額、扣除額與級距依財政部 114.11.27 台財稅字第 11404664070 號公告；未成年子女免稅額依 115.9.11 修正公布之所得稅法第 17 條（115 年度起適用）；基本生活費 115 年度 220,000、114 年度 213,000 依財政部公告；執行業務必要費用率依財政部 115.3.27 台財稅字第 11404667891 號令「114 年度執行業務者費用標準」（保險經紀人 26%、一般經紀人 20%；保險業務員佣金依國稅局說明適用一般經紀人費用率），115 年度標準公布後以新標準為準；捐贈依所得稅法第 17 條，以綜合所得總額 20% 為限。</p>
     <form class="send" id="send" name="tax-result" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
@@ -278,8 +274,8 @@ const num = (v) => Math.max(0, Math.round(+String(v || '').replace(/[^\d.]/g, ''
 const fmt = (n) => Math.round(n).toLocaleString('zh-TW');
 let lastText = '';
 
-// 純計算：v 是表單值，donOverride 可替換捐款金額（做情境比較用）
-function compute(v, donOverride) {
+// 純計算：v 是表單值
+function compute(v) {
   const y = Y[v.yr], mar = v.mar === '1';
   const people = (mar ? 2 : 1), old = Math.min(+v.old70 || 0, people);
   const dep = num(v.dep), depOld = num(v.depOld), minors = Math.min(num(v.minors), dep), kids = Math.min(num(v.kids), dep);
@@ -292,7 +288,7 @@ function compute(v, donOverride) {
 
   const exempt = (people - old + dep - minors) * y.ex + minors * y.exMinor + (old + depOld) * y.ex70;
   const std = mar ? y.std * 2 : y.std;
-  const don = donOverride === undefined ? num(v.don) : donOverride;
+  const don = num(v.don);
   const donCap = Math.floor(gross * 0.2), donDed = Math.min(don, donCap);
   const itemized = num(v.item) + donDed;
   const general = Math.max(std, itemized), useItem = itemized > std;
@@ -364,16 +360,6 @@ function calc() {
     const tr = document.createElement('tr'); if (val < 0) tr.className = 'minus'; if (k === '＝ 應納稅額') tr.className = 'total';
     const a = document.createElement('td'); a.textContent = k; const c = document.createElement('td'); c.textContent = val === null ? '' : fmt(Math.abs(val));
     tr.append(a, c); tb.append(tr);
-  }
-
-  // 捐款情境比較：0、50 萬、100 萬，加上目前填的金額
-  const opts = [...new Set([0, 500000, 1000000, num(v.don)])].sort((p, q) => p - q);
-  const base = compute(v, 0).tax, cb = $('cmp'); cb.replaceChildren();
-  $('cmpw').hidden = !gross;
-  for (const d of opts) {
-    const c = compute(v, d), tr = document.createElement('tr'); if (d === num(v.don)) tr.className = 'on';
-    [fmt(d), fmt(c.donDed), fmt(c.tax), fmt(base - c.tax), c.wh ? (c.settle >= 0 ? '補 ' : '退 ') + fmt(Math.abs(c.settle)) : '—'].forEach(s => { const td = document.createElement('td'); td.textContent = s; tr.append(td); });
-    cb.append(tr);
   }
 
   lastText = `【所得稅試算 ${v.yr} 年度】\n` + rows.map(([k, val]) => k + (val === null ? '' : '：' + fmt(Math.abs(val)))).join('\n') + `\n適用稅率 ${b[1] * 100}%，有效稅率 ${$('eff').textContent}（簡化估算，僅供參考）`;
