@@ -90,6 +90,15 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}
 .demo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .card,.result{scroll-margin-top:84px}
 #w2l[hidden]{display:none}
+/* 手機：稅額固定在表單上方，改數字時馬上看到 */
+.live{display:none}
+@media (max-width:880px){
+.live{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:68px;z-index:3;margin:-8px -8px 18px;padding:10px 16px;border:1px solid rgba(227,197,138,.5);border-radius:14px;background:#14283f;box-shadow:0 8px 20px rgba(0,0,0,.35);color:var(--fg);text-decoration:none}
+.live small{display:block;font-size:12px;line-height:1.5;color:var(--muted)}
+.live b{display:block;font-family:var(--num);font-size:24px;line-height:1.25;color:var(--gold)}
+.live em{font-style:normal;font-size:13px;color:var(--accent);white-space:nowrap}
+#f input,#f select{scroll-margin-top:160px}
+}
 .demo #demo{background:var(--gold);border-color:var(--gold);color:#2a1f08;font-weight:700}
 .demo-tip{color:var(--muted);font-size:14px}
 .demo-tag{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid rgba(227,197,138,.5);background:rgba(227,197,138,.08);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--muted)}
@@ -162,6 +171,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   </div>
   <div class="demo-tag" id="demo-tag" hidden><b>小漆學長範例</b><span>保險業務主管｜9A 執行業務所得 5,694,691｜費用率 20%｜單身、扶養父母 2 人｜捐款 100 萬｜已預扣 569,469</span></div>
   <form class="card" id="f" autocomplete="off">
+    <a class="live" href="#result"><span><small>預估要繳的稅</small><b id="live-tax">0 元</b><small id="live-settle" hidden></small></span><em>看明細 ↓</em></a>
     <fieldset>
       <legend>申報年度與家庭</legend>
       <div class="seg" style="margin-bottom:12px">
@@ -219,7 +229,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <button class="btn" type="reset">清除重填</button>
   </form>
 
-  <section class="card result" aria-live="polite">
+  <section class="card result" id="result" aria-live="polite">
     <div class="demo-tag" id="case-tag" style="margin-bottom:16px" hidden><b></b><span></span><a href="#f">用這個範例來改</a><a href="#f" data-own>清空，自己輸入</a></div>
     <h2>預估應納稅額</h2>
     <div class="big" id="tax">0 元</div>
@@ -313,7 +323,9 @@ function calc() {
   const R = compute(v), {y, b, tax, net, gross, revenue} = R;
   $('rich').hidden = !R.rich;
   $('rich').textContent = R.rich ? '扣除後適用稅率仍在 20% 以上，依排富規定不能減除幼兒學前、長期照顧、房屋租金特別扣除額，已從計算中移除。' : '';
-  $('tax').textContent = fmt(tax) + ' 元';
+  $('tax').textContent = $('live-tax').textContent = fmt(tax) + ' 元';
+  $('live-settle').hidden = !R.wh;
+  $('live-settle').textContent = R.wh ? `扣除已預扣，${R.settle >= 0 ? '應補繳' : '可退稅'} ${fmt(Math.abs(R.settle))} 元` : '';
   $('rate').textContent = (b[1] * 100) + '%';
   $('eff').textContent = revenue ? (tax / revenue * 100).toFixed(2) + '%' : '0%';
   $('net').textContent = fmt(net);
