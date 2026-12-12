@@ -7,6 +7,11 @@
   --tk-edge:linear-gradient(120deg,var(--tk),rgba(111,227,255,.28) 35%,rgba(111,227,255,.28) 65%,var(--tk));
 }
 
+/* 導覽列：選單在左、小漆學長在右 */
+.nav .wrap{flex-direction:row-reverse}
+.nav .brand{align-items:flex-end;text-align:right}
+.nav .brand span{margin-right:-.25em}
+
 /* 外層底色就是框線，::before 是裡面的底，::after 是掃光 */
 :is(.btn,.tab,.look-tabs button,.seg label,.burger,.back,a.fw-date){
   --c:8px;--edge:var(--tk-edge);--fill:var(--tk-fill);
