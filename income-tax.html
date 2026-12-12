@@ -88,7 +88,9 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}
 .consent a{color:var(--accent)}
 .demo,.demo-tag{grid-column:1/-1}
 .demo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.demo .btn.p{background:var(--gold);border-color:var(--gold);color:#2a1f08;font-weight:700}
+.card,.result{scroll-margin-top:84px}
+#w2l[hidden]{display:none}
+.demo #demo{background:var(--gold);border-color:var(--gold);color:#2a1f08;font-weight:700}
 .demo-tip{color:var(--muted);font-size:14px}
 .demo-tag{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid rgba(227,197,138,.5);background:rgba(227,197,138,.08);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--muted)}
 .demo-tag[hidden]{display:none}
@@ -135,7 +137,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <h1>看懂你的所得稅<br><em>把每一步</em>算清楚</h1>
     <p class="lead">輸入全年薪資、扶養人數與扣除額，馬上看到預估應納稅額和每一步怎麼算。資料只在你的瀏覽器計算；只有你按「寄給小漆」時才會送出。</p>
     <div class="actions">
-      <a class="btn p" href="#calc">開始試算 →</a>
+      <button class="btn p" type="button" data-own>自己輸入數字 →</button>
       <button class="btn" type="button" id="hero-demo">看小漆學長範例</button>
     </div>
   </div>
@@ -154,8 +156,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 <main id="calc"><div class="wrap">
   <div class="demo">
-    <button class="btn p" type="button" id="demo">套用範例</button>
-    <span class="demo-tip">一鍵帶入小漆學長自己的 2026 年度試算，看看保險業務主管怎麼算</span>
+    <button class="btn p" type="button" data-own>自己輸入</button>
+    <button class="btn" type="button" id="demo">套用範例</button>
+    <span class="demo-tip">每一格都能直接打數字，稅額會馬上重算；沒有的項目留空就好。想先看別人怎麼算，按「套用範例」帶入小漆學長的 2026 年度試算。</span>
   </div>
   <div class="demo-tag" id="demo-tag" hidden><b>小漆學長範例</b><span>保險業務主管｜9A 執行業務所得 5,694,691｜費用率 20%｜單身、扶養父母 2 人｜捐款 100 萬｜已預扣 569,469</span></div>
   <form class="card" id="f" autocomplete="off">
@@ -217,7 +220,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   </form>
 
   <section class="card result" aria-live="polite">
-    <div class="demo-tag" id="case-tag" style="margin-bottom:16px" hidden><b></b><span></span><a href="#f">改成我的數字</a></div>
+    <div class="demo-tag" id="case-tag" style="margin-bottom:16px" hidden><b></b><span></span><a href="#f">用這個範例來改</a><a href="#f" data-own>清空，自己輸入</a></div>
     <h2>預估應納稅額</h2>
     <div class="big" id="tax">0 元</div>
     <div class="sub" id="sum">輸入薪資後會自動計算</div>
@@ -412,6 +415,13 @@ function applyCase(key) {
 $('demo').addEventListener('click', () => applyCase('demo'));
 $('hero-demo').addEventListener('click', () => applyCase('demo'));
 document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => applyCase(b.dataset.case)));
+// 自己輸入：目前是範例就先清空；已經是訪客自己填的數字則保留
+document.querySelectorAll('[data-own]').forEach(b => b.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (!$('demo-tag').hidden) f.reset();
+  f.scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (matchMedia('(pointer: fine)').matches) f.elements.w1.focus({preventScroll: true}); // 手機不自動跳鍵盤
+}));
 // 從首頁點情境進來：income-tax.html#work／#family／#rent
 const fromHash = () => applyCase(location.hash.slice(1));
 addEventListener('hashchange', fromHash);
