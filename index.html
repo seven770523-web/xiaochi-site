@@ -588,13 +588,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .rk-top .rk-fire{display:none}
 .rk-top:hover .rk-fire{display:block}
 @keyframes rkshake{25%{transform:translate(-1px,1px)}75%{transform:translate(1px,-1px)}}
-.rk-cur{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;transform:translateY(-140%);visibility:hidden;will-change:transform;border-bottom:4px solid var(--gold);background:radial-gradient(2px 2px at 18% 24%,#fff,transparent),radial-gradient(2px 2px at 72% 16%,#fff,transparent),radial-gradient(3px 3px at 84% 58%,#e3c58a,transparent),radial-gradient(2px 2px at 32% 72%,#b5d1e4,transparent),radial-gradient(3px 3px at 10% 52%,#e3c58a,transparent),radial-gradient(2px 2px at 60% 84%,#fff,transparent),linear-gradient(180deg,#08131f,#17344f)}
-.rk-cur small{display:block;color:var(--gold);font-size:14px;letter-spacing:.3em;margin-bottom:8px}
-.rk-cur b{font-family:var(--serif);font-size:clamp(32px,7vw,56px);color:#fff}
-.rk-tow{position:absolute;left:50%;top:100%;width:84px;height:190px;margin-left:-42px}
-.rk-tow::before,.rk-tow::after{content:"";position:absolute;top:0;width:2px;height:92px;background:var(--gold)}
-.rk-tow::before{left:12px}.rk-tow::after{right:12px}
-.rk-tow svg{position:absolute;left:0;top:56px;width:84px;height:118px;overflow:visible;transform:rotate(180deg)}
 /* 服務卡片的 Q 版小漆：各有各的小動作 */
 .svc .st{transform-origin:50% 100%;cursor:pointer}
 .card.svc.reveal.in .st{animation:slidein .7s ease both,qthink 3.6s ease-in-out .7s infinite}
@@ -614,11 +607,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   const sky = document.createElement('div'); sky.className = 'rk-sky'; sky.setAttribute('aria-hidden', 'true'); document.body.append(sky);
   const COL = ['#fff6e6', '#b5d1e4', '#e3c58a'];
 
-  function puff(box, x, y, size, before) {
+  function puff(box, x, y, size, before, drift = 0) {
     const p = document.createElement('i'); p.className = 'rk-puff';
     p.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px;background:${COL[Math.random() * 3 | 0]}`;
     before ? box.insertBefore(p, before) : box.append(p);
-    const dx = (Math.random() - .5) * 18, dy = 6 + Math.random() * 14;
+    const dx = (Math.random() - .5) * 18, dy = drift || 6 + Math.random() * 14;
     p.animate([{transform: `translate(${x}px,${y}px) scale(.5)`, opacity: .6}, {transform: `translate(${x + dx}px,${y + dy}px) scale(1.5)`, opacity: 0}], {duration: 900, easing: 'ease-out'}).onfinish = () => p.remove();
   }
 
@@ -650,28 +643,45 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   });
   if (calm) return;
 
-  // 點選單：火箭把畫面往下拉，換到那一區
-  const cur = document.createElement('div'); cur.className = 'rk-cur'; cur.setAttribute('aria-hidden', 'true');
-  cur.innerHTML = '<div><small>下一站</small><b></b></div><div class="rk-tow">' + ART.replace('<circle cx="23.8"', '<g transform="rotate(180 27 33)"><circle cx="23.8"').replace('</svg>', '</g></svg>') + '</div>';
-  document.body.append(cur);
-  let towing = false;
-  async function tow(id, name) {
-    towing = true; cur.querySelector('b').textContent = name; cur.style.visibility = 'visible';
-    const off = innerHeight + 200, root = document.documentElement;
-    try {
-      await cur.animate([{transform: `translateY(${-off}px)`}, {transform: 'translateY(0)'}], {duration: 620, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards'}).finished;
-      root.style.scrollBehavior = 'auto'; location.hash = id; document.getElementById(id).scrollIntoView(); root.style.scrollBehavior = '';
-      await new Promise(r => setTimeout(r, 280));
-      await cur.animate([{transform: 'translateY(0)'}, {transform: `translateY(${off}px)`}], {duration: 560, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards'}).finished;
-    } finally { cur.getAnimations().forEach(a => a.cancel()); cur.style.visibility = ''; towing = false; }
+  // 點選單：頁面滑過去的同時，火箭跟著往下衝（往上滑就往上飛）
+  const DOWN = ART.replace('<circle cx="23.8"', '<g transform="rotate(180 27 33)"><circle cx="23.8"').replace('</svg>', '</g></svg>');
+  let stopDive = null;
+  function dive(id) {
+    if (stopDive) stopDive();
+    const el = document.getElementById(id), from = scrollY, goal = () => id === 'top' ? 0 : Math.min(el.getBoundingClientRect().top + scrollY - 80, document.documentElement.scrollHeight - innerHeight);
+    const dist = goal() - from, dir = dist < 0 ? -1 : 1, ms = 1000 + Math.min(900, Math.abs(dist) * .2);
+    const r = document.createElement('div'); r.className = 'rk-fly'; r.innerHTML = dir > 0 ? DOWN : ART;
+    r.style.cssText = 'width:72px;height:101px;margin:-50px 0 0 -36px'; sky.append(r);
+    const H = innerHeight, start = dir > 0 ? -70 : H + 70, hold = dir > 0 ? H * .6 : H * .4, out = dir > 0 ? H + 120 : -120;
+    let now = 0, prev = 0, last = -99, scrolling = true, exit = 0, y = start, y0 = 0;
+    const cancel = () => { if (scrolling) { scrolling = false; exit = now; y0 = y; } };
+    stopDive = () => { cancel(); r.remove(); };
+    addEventListener('wheel', cancel, {once: true, passive: true}); addEventListener('touchstart', cancel, {once: true, passive: true});
+    const step = (ts) => {
+      if (!r.isConnected) return;
+      const t = now += Math.min(64, ts - (prev || ts)); prev = ts; // 手機頓一下也接著飛，不跳格
+      if (scrolling) {
+        const k = Math.min(1, t / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        scrollTo({top: from + (goal() - from) * e, behavior: 'instant'});
+        y = start + (hold - start) * (1 - Math.pow(1 - k, 3));
+        if (k === 1) { cancel(); history.pushState(null, '', '#' + id); }
+      } else {
+        const q = Math.min(1, (t - exit) / 420); y = y0 + (out - y0) * q * q;
+        if (q === 1) { r.remove(); removeEventListener('wheel', cancel); removeEventListener('touchstart', cancel); return; }
+      }
+      const x = innerWidth / 2 + Math.sin(t / 170) * 14, tilt = Math.cos(t / 170) * 7;
+      r.style.transform = `translate(${x}px,${y}px) rotate(${dir > 0 ? 180 - tilt : tilt}deg)`;
+      if (t - last > 32) { last = t; puff(sky, x + (Math.random() - .5) * 16, y - dir * 56, 12 + Math.random() * 12, null, -dir * 110); }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
   document.addEventListener('click', (e) => {
     const a = e.target.closest('.nav a[href^="#"]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const id = a.getAttribute('href').slice(1);
     if (!document.getElementById(id)) return;
-    e.preventDefault();
-    if (!towing) tow(id, id === 'top' ? '回到首頁' : a.textContent.trim());
+    e.preventDefault(); document.getElementById('menu').classList.remove('open'); dive(id);
   });
 
   // 點服務卡片：小漆跳一下、換個表情，再變回來
