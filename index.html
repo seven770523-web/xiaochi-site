@@ -50,16 +50,20 @@ section{padding:96px 0;position:relative}
 .nav ul{list-style:none;display:flex;gap:26px;margin:0;padding:0;align-items:center}
 .nav ul a{text-decoration:none;font-size:14px;color:var(--muted);transition:color .2s}
 .nav ul a:hover,.nav ul a.on{color:var(--fg)}
-.nav .cta{padding:8px 18px;font-size:14px}
-.nav ul a.cta,.nav ul a.cta:hover{color:var(--accent-ink)}
-.burger{display:none;background:none;border:1px solid var(--line);color:var(--fg);border-radius:10px;width:42px;height:38px;cursor:pointer}
+.nav ul .sm{display:none}
+/* 手機：沒有漢堡選單，六個項目直接排在名字下面，一點就到 */
 @media (max-width:900px){
-  .burger{display:block}
-  .nav ul{position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 24px 20px;display:none}
-  .nav ul.open{display:flex}
-  .nav ul li{width:100%}
-  .nav ul a{display:block;padding:12px 0;font-size:16px}
+  html{scroll-padding-top:104px}
+  .nav .wrap{flex-wrap:wrap;height:auto;padding-top:12px}
+  .brand{flex-direction:row;align-items:baseline;gap:12px}
+  .nav ul{width:100%;gap:0;margin-top:4px}
+  .nav ul li{flex:1}
+  .nav ul a{display:block;position:relative;text-align:center;padding:9px 0 12px;font-size:15px;font-weight:500;-webkit-tap-highlight-color:transparent}
+  .nav ul a::after{content:"";position:absolute;left:50%;bottom:-1px;width:30px;height:2px;margin-left:-15px;border-radius:2px;background:#6fe3ff;box-shadow:0 0 10px rgba(111,227,255,.9);transform:scaleX(0);transition:transform .25s}
+  .nav ul a.on{color:#a5f0ff}
+  .nav ul a.on::after{transform:none}
 }
+@media (max-width:640px){.nav ul .lg{display:none}.nav ul .sm{display:inline}}
 
 /* hero */
 .hero{padding:72px 0 40px;overflow:hidden;position:relative}
@@ -301,14 +305,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <nav class="nav" aria-label="主要導覽">
   <div class="wrap">
     <a class="brand" href="#top"><b>小漆學長</b><span>FINANCIAL PLANNING</span></a>
-    <button class="burger" aria-label="開啟選單" aria-expanded="false">☰</button>
     <ul id="menu">
-      <li><a href="#services">我能協助什麼</a></li>
-      <li><a href="#fund-watch">基金觀察</a></li>
-      <li><a href="#about">關於我</a></li>
-      <li><a href="#credentials">專業證書</a></li>
-      <li><a href="#calculators">財務試算</a></li>
-      <li><a href="#contact">與我聯絡</a></li>
+      <li><a href="#services"><span class="lg">我能協助什麼</span><span class="sm">服務</span></a></li>
+      <li><a href="#fund-watch"><span class="lg">基金觀察</span><span class="sm">基金</span></a></li>
+      <li><a href="#about"><span class="lg">關於我</span><span class="sm">關於</span></a></li>
+      <li><a href="#credentials"><span class="lg">專業證書</span><span class="sm">證書</span></a></li>
+      <li><a href="#calculators"><span class="lg">財務試算</span><span class="sm">試算</span></a></li>
+      <li><a href="#contact"><span class="lg">與我聯絡</span><span class="sm">聯絡</span></a></li>
     </ul>
   </div>
 </nav>
@@ -664,7 +667,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   let stopDive = null;
   function dive(id) {
     if (stopDive) stopDive();
-    const el = document.getElementById(id), from = scrollY, goal = () => id === 'top' ? 0 : Math.min(el.getBoundingClientRect().top + scrollY - 80, document.documentElement.scrollHeight - innerHeight);
+    const el = document.getElementById(id), from = scrollY, pad = document.querySelector('.nav').offsetHeight + 12, goal = () => id === 'top' ? 0 : Math.min(el.getBoundingClientRect().top + scrollY - pad, document.documentElement.scrollHeight - innerHeight);
     const dist = goal() - from, dir = dist < 0 ? -1 : 1, ms = 1000 + Math.min(900, Math.abs(dist) * .2);
     const r = document.createElement('div'); r.className = 'rk-fly'; r.innerHTML = dir > 0 ? DOWN : ART;
     const w = Math.max(124, Math.min(160, innerWidth * .32)), h = w * 76 / 54; r.style.cssText = `width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px`; sky.append(r);
@@ -697,7 +700,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const id = a.getAttribute('href').slice(1);
     if (!document.getElementById(id)) return;
-    e.preventDefault(); document.getElementById('menu').classList.remove('open'); dive(id);
+    e.preventDefault(); dive(id);
   });
 
   // 點服務卡片：小漆跳一下、換個表情，再變回來
@@ -878,9 +881,7 @@ let FUND_DATA = [];
   });
 
   // nav
-  const burger = $('.burger'), menu = $('#menu');
-  burger.addEventListener('click', () => { const o = menu.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
-  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+  const menu = $('#menu');
   const links = [...menu.querySelectorAll('a[href^="#"]')];
   const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id)); }), {rootMargin: '-45% 0px -50% 0px'});
   document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
