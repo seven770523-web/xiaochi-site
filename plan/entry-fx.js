@@ -137,18 +137,68 @@
     if (b && !calm) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 300 });
   });
 
+  /* ---------- 6. 每一站的開場：站號、線條圖示、一句承諾；卡片底部放小漆的提醒 ---------- */
+  const ICON = {
+    cash: '<path d="M6 16h30a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H6z"/><path d="M6 16l24-7 3 7"/><circle cx="32" cy="27" r="2.4"/><path d="M44 20h8M48 16l4 4-4 4M52 34h-8M48 30l-4 4 4 4"/>',
+    assets: '<path d="M30 6l18 7v11c0 11-8 18-18 22-10-4-18-11-18-22V13z"/><path d="M22 26l6 6 11-12"/>',
+    retirement: '<path d="M6 40h48"/><path d="M16 40a14 14 0 0 1 28 0"/><path d="M30 14v-6M15 20l-4-4M45 20l4-4M10 30H5M55 30h-5"/><path d="M12 46h10M28 46h20"/>',
+    result: '<circle cx="30" cy="27" r="19"/><path d="M30 8v5M30 41v5M11 27h5M44 27h5"/><path d="M36 21l-4 9-9 4 4-9z"/>'
+  };
+  const HERO = {
+    cash: ['01', '第 1 站・每月現金流', '先看清楚，錢每個月怎麼流', '3 個數字、大約 1 分鐘。資料只存在你這台裝置。'],
+    assets: ['02', '第 2 站・你的安全網', '算算你的安全網有多厚', '抓個整數就好，30 秒就能填完。'],
+    retirement: ['03', '第 3 站・退休那一天', '把退休那天，先畫出來', '想像每月花多少，我們幫你算要準備多少。'],
+    result: ['✓', '終點・你的財務體檢', '這是依你的數字算出的結果', '先看結論，再看每月怎麼分、這個月先做哪一件事。']
+  };
+  const TIP = {
+    cash: '很多人第一次算，都會發現開銷比想像中多一點。很正常，先抓大概，之後隨時能改。',
+    assets: '預備金是你的安全網。先確定它夠厚，再談投資，順序不要反過來。',
+    retirement: '很多上班族會抓現在生活費的 7～8 成；想多旅行、多陪家人，就往上加一點。'
+  };
+  function skin() {
+    if (!document.body.classList.contains('entry-core')) return;
+    const key = document.body.dataset.planTheme, h = HERO[key];
+    let hero = $('fxHero');
+    if (!h) { if (hero) hero.hidden = true; return; }
+    if (!hero) {
+      hero = document.createElement('div');
+      hero.id = 'fxHero';
+      hero.className = 'fx-hero';
+      ($('fxProgress') || $('entryTrail')).after(hero);
+    }
+    if (hero.dataset.key !== key) {
+      hero.dataset.key = key;
+      hero.innerHTML = `<div class="fx-hero-num">${h[0]}</div><div class="fx-hero-txt"><p>${h[1]}</p><h1>${h[2]}</h1><span>${h[3]}</span></div><svg class="fx-hero-art" viewBox="0 0 60 52" aria-hidden="true">${ICON[key]}</svg>`;
+      if (!calm) hero.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'ease-out' });
+    }
+    hero.hidden = false;
+    /* 小漆的提醒：放在目前這一站表單的最後 */
+    const side = document.querySelector('main .view.on > .side');
+    if (!side || !TIP[key]) return;
+    let tip = side.querySelector(':scope > .fx-tip');
+    if (tip && tip.dataset.key === key) return;
+    tip?.remove();
+    tip = document.createElement('aside');
+    tip.className = 'fx-tip';
+    tip.dataset.key = key;
+    tip.innerHTML = `<span class="fx-tip-face" aria-hidden="true">漆</span><p><b>小漆的提醒</b>${TIP[key]}</p>`;
+    const anchor = side.querySelector(':scope > .talk, :scope > .board-step-actions');
+    anchor ? anchor.before(tip) : side.append(tip);
+  }
+
   /* ---------- 畫面有變動時重新套用（合併成一次處理） ---------- */
   let queued = false;
   const run = () => {
     queued = false;
     progress();
+    skin();
     document.querySelectorAll(MONEY).forEach(wanHint);
     counts();
   };
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(run); } };
   const start = () => {
     new MutationObserver(muts => {
-      if (muts.every(m => m.target.__fxBusy || m.target.parentElement?.__fxBusy || m.target.closest?.('.fx-confetti,.fx-wan,#fxProgress'))) return;
+      if (muts.every(m => m.target.__fxBusy || m.target.parentElement?.__fxBusy || m.target.closest?.('.fx-confetti,.fx-wan,#fxProgress,#fxHero,.fx-tip'))) return;
       schedule();
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-current', 'hidden'] });
     schedule();

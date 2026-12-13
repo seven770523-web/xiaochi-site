@@ -817,11 +817,11 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=r2">
+<link rel="stylesheet" href="tech-blue.css?v=skin1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="advice-lib.js?v=r3"></script>
-<script src="entry-fx.js?v=fx1" defer></script>
+<script src="entry-fx.js?v=fx2" defer></script>
 </head>
 <body>
 <header class="top">
@@ -850,8 +850,8 @@ body.casesopen{overflow:hidden}
   <nav id="entryTrail" class="entry-trail" aria-label="填寫階段" hidden></nav>
   <p id="entryPurpose" class="entry-purpose"></p>
   <div class="entry-example" id="entryExamplePrompt" hidden>
-    <p>想先看結果？試算月收入 10 萬、每月剩 3 萬的家庭範例。</p>
-    <button type="button" class="tbtn" id="entryLoadExample">查看家庭範例結果</button>
+    <p>手邊沒有數字？</p>
+    <button type="button" class="tbtn" id="entryLoadExample">看一個家庭範例</button>
   </div>
   <div class="entry-example" id="entryExampleActive" hidden>
     <div><strong>示範資料</strong><p>你可以查看填法，或回到原本的規劃繼續填。</p></div>
@@ -861,7 +861,7 @@ body.casesopen{overflow:hidden}
     </div>
   </div>
   <div class="entry-options">
-    <button type="button" class="tbtn" id="entryResult">先看目前結果</button>
+    <button type="button" class="tbtn" id="entryResult">先看目前結果 →</button>
     <div id="entryMode" hidden><label for="entryCashMode">收支填寫方式</label><select id="entryCashMode"><option value="simple">直接填每月合計</option><option value="detail">逐筆收入與支出</option></select></div>
   </div>
   <section id="entryReport" aria-labelledby="entryReportTitle" hidden>
@@ -1806,9 +1806,9 @@ function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
   const sur=surplusM();
   if(st===1){h+=`<h2>① 簡易版收支</h2><p class="lead">先填兩個數字就好：每月大概進來多少、出去多少。</p>
     <div class="entry-simple-fields">${entryMode&&!S.entryFull?`
-      ${fld('age','現在年齡','歲',S.age,{hint:'請確認你的實際年齡，退休試算會從這個年齡開始。'})}
-      <div class="row2">${fld('simpleInc','每月實領工作收入','元',S.simpleInc)}${fld('simpleExp','每月生活支出（不含貸款）','元',S.simpleExp)}</div>
-      <p class="hint">薪水填實際入帳金額，收入有波動可用近期月平均。生活支出含日常開銷與現有保費，貸款月付填在下方。租金、利息與配息在下一步填寫。</p>
+      ${fld('age','你今年幾歲','歲',S.age,{hint:'退休倒數，從這裡開始算。'})}
+      <div class="row2">${fld('simpleInc','每月實際入帳的收入','元',S.simpleInc)}${fld('simpleExp','每月生活開銷（貸款先不算）','元',S.simpleExp)}</div>
+      <p class="hint">看存摺入帳金額就好，收入不固定就抓近 3 個月平均。開銷包含吃、住、交通、保費；房貸車貸在下面另外填。</p>
       <div class="entry-cash-result" id="entryCashResult" aria-live="polite"></div><div id="entryCashVisual"></div>`: `${stepperFld('simpleInc',spOn()?'月收入（家庭，含配偶）':'月收入',S.simpleInc,5000)}${chipsHTML('simpleInc',[40000,65000,100000,150000],v=>({40000:'3～5 萬',65000:'5～8 萬',100000:'8～12 萬',150000:'12 萬以上'})[v])}
     ${stepperFld('simpleExp','每月生活支出（不含貸款）',S.simpleExp,5000)}${chipsHTML('simpleExp',[25000,40000,65000,100000],v=>({25000:'2～3 萬',40000:'3～5 萬',65000:'5～8 萬',100000:'8 萬以上'})[v])}
     <p class="hint" style="margin-top:-6px">不確定精確數字，先點區間就好，之後再慢慢修正。</p>
@@ -1816,7 +1816,7 @@ function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
     ${divM()>0.5?`<p class="hint">另有資產金流 <b>${fmt(divM())}</b> 元／月，已自動算進收入（可到資產頁修改）。</p>`:''}
     <div class="callout">月結餘＝月收入${num(S.simplePassive)>0?'＋被動收入':''}${divM()>0.5?'＋配息':''}－總支出（含貸款）＝<b>${fmt(sur)} 元</b>${sur<0?'，每個月在透支':''}</div>
 `}
-    </div>${entryMode?entryLoanFields():''}${entryMode&&!S.entryFull?'<details class="entry-disclosure"><summary>家庭成員（選填）</summary>':`<div class="grp"><h3>基本資料</h3><div class="row2">${fld('age','現在年齡','歲',S.age)}${fld('retireAge','預計退休','歲',S.retireAge)}</div>${fld('lifeEnd','規劃到幾歲','歲',S.lifeEnd)}</div>`}
+    </div>${entryMode?entryLoanFields():''}${entryMode&&!S.entryFull?'<details class="entry-disclosure"><summary>有另一半或孩子嗎？（選填）</summary>':`<div class="grp"><h3>基本資料</h3><div class="row2">${fld('age','現在年齡','歲',S.age)}${fld('retireAge','預計退休','歲',S.retireAge)}</div>${fld('lifeEnd','規劃到幾歲','歲',S.lifeEnd)}</div>`}
     ${familyHTML()}${entryMode&&!S.entryFull?'</details>':''}`}
   if(st===2){const room=Math.max(0,sur);
     h+=`<h2>② 月結餘可以買資產</h2><p class="lead">每月多出來的 <b>${fmt(sur)}</b> 元，要放到哪一型？剩下沒分配的會留在月結餘（現金）。</p><div class="aw note">✋ 也可以用手指把左邊的「月結餘」直接拖進資產象限，每拖一次放 ${fmt(sur>=30000?5000:1000)} 元。</div>
@@ -1872,8 +1872,8 @@ function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
     el.classList.toggle('entry-basics',st===1);
     el.classList.toggle('entry-detail',st===5);
     if(st===1){
-      el.querySelector('h2').textContent=S.entryFull?'基本資料與家庭成員':'每個月剩下多少？';
-      el.querySelector('.lead').textContent=S.entryFull?'填寫年齡與家庭資料。採用每月合計時，請在下方輸入收支。':'先確認現在年齡，再填收入與支出，即可看到每月結餘。';
+      el.querySelector('h2').textContent=S.entryFull?'基本資料與家庭成員':'每個月，進來多少、出去多少？';
+      el.querySelector('.lead').textContent=S.entryFull?'填寫年齡與家庭資料。採用每月合計時，請在下方輸入收支。':'填完三格，下面馬上算出你每月能留下多少。';
       updateEntryCash();
     }
     if(st===5){el.querySelector('h2').textContent='逐筆收入與支出';el.querySelector('.lead').textContent='填入每筆金額和每年發生次數，系統會換算成每月平均。'}
@@ -1952,35 +1952,33 @@ function renderEntryAssets(el){
   const opened=new Set(Array.from(el.querySelectorAll('[data-asset-section][open]'),d=>d.dataset.assetSection));
   const open=key=>opened.has(key)?' open':'';
   el.classList.remove('entry-basics','entry-detail');
-  el.innerHTML=`<h2>你現在手上有多少錢？</h2>
-    <p class="lead">${S.assets.every(a=>a.quick)?'填大概金額就好：存款一個數字、投資一個數字。房屋、保單想算更準再逐筆填。':'先填你知道的存款餘額、投資市值或房屋估值。房屋填目前估值，貸款餘額在「貸款與負債」另外填。'}</p>
-    <div class="entry-assets-total"><span>現在的錢合計</span><strong id="entryAssetTotal"></strong><small>這是今天填入的資產總額，尚未扣除貸款。</small><small id="entryAssetCashTotal"></small></div>
+  el.innerHTML=`<h2>現在，你手上有多少錢？</h2>
+    <p class="lead">${S.assets.every(a=>a.quick)?'兩個整數就好，不用打開每個 App 對帳。這會決定你的安全網夠不夠厚。':'先填你知道的存款餘額、投資市值或房屋估值。房屋填目前估值，貸款餘額在「貸款與負債」另外填。'}</p>
+    <div class="entry-assets-total"><span>你的資產合計</span><strong id="entryAssetTotal"></strong><small>還沒扣掉貸款。</small><small id="entryAssetCashTotal"></small></div>
     <div id="entryAssetMix"></div>
     ${S.assets.every(a=>a.quick)?`<div class="entry-quick-assets">
-      <p class="hint">不用逐筆填，先填大概金額就能算。</p>
-      <div class="row2">
-        <label class="entry-allocation-field">存款、定存大約（元）<input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="certain" value="${num(S.assets.find(a=>a.quick==='certain')?.amt)||''}" placeholder="例如 300000"></label>
-        <label class="entry-allocation-field">股票、基金、ETF 大約（元）<input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="grow" value="${num(S.assets.find(a=>a.quick==='grow')?.amt)||''}" placeholder="沒有就留空"></label>
+            <div class="row2">
+        <label class="entry-allocation-field">存款、定存<small>隨時領得出來的錢</small><input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="certain" value="${num(S.assets.find(a=>a.quick==='certain')?.amt)||''}" placeholder="例如 300000"></label>
+        <label class="entry-allocation-field">股票、基金、ETF<small>現在的市值</small><input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="grow" value="${num(S.assets.find(a=>a.quick==='grow')?.amt)||''}" placeholder="沒有就留空"></label>
       </div></div>
-    <details class="entry-disclosure" data-asset-section="itemized"${open('itemized')}><summary>想算更準：逐筆填寫存款、投資、房屋</summary>`:''}
+    <details class="entry-disclosure" data-asset-section="itemized"${open('itemized')}><summary>想算更準？逐筆填存款、投資、房屋</summary>`:''}
     <div class="entry-assets-list">
     ${S.assets.filter(a=>!a.quick||!S.assets.every(x=>x.quick)).map(a=>assetEntryFields(a,opened)).join('')||(S.assets.length?'':'<p class="muted">還沒有資產。可以先加一筆存款，其他資料之後再補。</p>')}
     </div>
     <button class="btn" type="button" data-add="assets">新增一筆資產</button>
     ${S.assets.every(a=>a.quick)?'</details>':''}
-    ${!S.detail?'<p class="hint">租金、配息或利息，請在對應資產的「是否定期收到金流？」填寫。</p>':''}
     ${!S.detail?`<details class="entry-disclosure" data-asset-section="other-income"${open('other-income')||num(S.simplePassive)>0?' open':''}>
-      <summary>其他固定收入（選填）</summary>
+      <summary>有租金、配息這類固定收入嗎？（選填）</summary>
       ${fld('simplePassive','每月其他固定收入','元',S.simplePassive)}
       <p class="hint">只填尚未列在任何資產下、退休後仍會收到的收入。已填的租金、配息或利息只需保留一筆。</p>
     </details>`:''}
     <details class="entry-disclosure" data-asset-section="reserve"${open('reserve')}>
-      <summary>估算收入暫停時，能支應幾個月</summary>
+      <summary>萬一收入停了，可以撐幾個月？</summary>
       <p class="hint">以可動用的資產扣除已分給其他目標的金額，再除以每月支出。投資變現時，實拿金額可能不同。</p>
       ${fld('emerg.months','想預留幾個月的支出','個月',S.emerg.months)}
       <div class="callout" id="entryAssetReserve"></div>
     </details>
-    <details class="entry-disclosure" data-asset-section="invest"${open('invest')}><summary>每月投資設定（選填，預設年報酬 ${num(S.assume.rGrow)}%）</summary>
+    <details class="entry-disclosure" data-asset-section="invest"${open('invest')}><summary>每月有固定投入的投資嗎？（選填）</summary>
     <section class="entry-invest" aria-labelledby="entryInvestTitle">
       <h3 id="entryInvestTitle">每月投資多少？剩下多少存戶頭？</h3>
       <p class="hint">月結餘會自動帶入，已扣除生活支出、貸款及其他已列支出。</p>
@@ -2513,8 +2511,25 @@ function retirementRouteHTML(){
   </figure>`;
 }
 
-function retirementYearsFields(){
+function retirementYearsFields(entry){
   const years=Math.max(0,S.retireAge-S.age),max=100-S.age;
+  if(entry)return `<section class="retirement-years">
+    <div class="row2">
+      ${fld('retireAge','想在幾歲退休','歲',S.retireAge)}
+      <label class="retirement-years-field">還有幾年準備
+        <input type="number" inputmode="numeric" min="0" max="${max}" step="1" data-retire-years value="${years}">
+      </label>
+    </div>
+  </section>
+  ${fld('retire.expM','退休後每月生活費（用今天的物價）','元',S.retire.expM)}
+  ${retireBudgetChips()}
+  <p class="entry-cash-result" id="entryRetireEstimate" aria-live="polite"></p>
+  <details class="entry-disclosure entry-retire-more"><summary>看退休準備進度：目標、已備、還差多少</summary>
+    <section class="retirement-lifestyle"><h3>退休準備摘要</h3>${lifestyleHTML()}</section>
+    <div id="entryRetireVisual">${retirementRouteHTML()}</div>
+    <button class="tbtn" type="button" data-edit="retire:">調整退休專款與假設</button>
+    <p class="hint">勞保、勞退和其他目標會影響缺口，可以在完整輸入中補充。</p>
+  </details>`;
   return `<section class="retirement-years">
     <div class="row2">
       ${fld('retireAge','預計退休年齡','歲',S.retireAge)}
@@ -2539,7 +2554,7 @@ function updateEntryRetireEstimate(){
   const period=years===0?`${S.age} 歲，今年退休。`:`從 ${S.age} 歲到 ${S.retireAge} 歲，還有 ${years} 年。`;
   const inflated=budget*Math.pow(1+num(S.retire.infl)/100,years);
   el.textContent=budget>0
-    ? `${period}以年通膨 ${S.retire.infl}% 估算，退休首年每月生活費約 NT$ ${fmt(inflated)}。`
+    ? `${period}算進通膨（每年 ${S.retire.infl}%），退休第一年每月約需 NT$ ${fmt(inflated)}。`
     : `${period}填入退休預算後，即可試算每月需要準備多少。`;
 }
 
@@ -2547,16 +2562,13 @@ function updateEntryRetireEstimate(){
 function retireBudgetChips(){
   const now=nonLoanExpM(),r1000=v=>Math.round(v/1000)*1000;
   const opts=[...(now>0?[['和現在生活費一樣',r1000(now)],['現在的 8 成',r1000(now*.8)]]:[]),['每月 3 萬',30000],['每月 5 萬',50000]];
-  return `<div class="entry-budget-chips" role="group" aria-label="快速帶入退休生活費"><span>不確定？點一個先算：</span>${opts.map(([l,v])=>`<button class="tbtn sm${num(S.retire.expM)===v?' on':''}" type="button" data-setp="retire.expM" data-val="${v}">${l}${l.startsWith('每月')?'':`（${fmt(v)}）`}</button>`).join('')}</div>`;
+  return `<div class="entry-budget-chips" role="group" aria-label="快速帶入退休生活費"><span>不確定？點一個先算</span>${opts.map(([l,v])=>`<button class="tbtn sm${num(S.retire.expM)===v?' on':''}" type="button" data-setp="retire.expM" data-val="${v}">${l}${l.startsWith('每月')?'':`（${fmt(v)}）`}</button>`).join('')}</div>`;
 }
 function renderTlSide(){const el=$('tlSide');
   if(entryMode&&!S.entryFull){
-    el.innerHTML=`<h2>退休後，每月想留多少生活費？</h2>
-    <p class="lead">用今天的物價估算每月餐費、交通、休閒和日常開銷。退休後仍要繳的貸款與保費會依已填資料另外計入。</p>
-    ${retirementYearsFields()}
-    ${retireBudgetChips()}
-    <button class="tbtn" type="button" data-edit="retire:">調整退休專款與假設</button>
-    <p class="hint">退休金、社保與其他目標會影響缺口，可以在完整輸入中繼續補充。</p>`;
+    el.innerHTML=`<h2>退休後，每月想花多少？</h2>
+    <p class="lead">用今天的物價想像就好：吃、住、交通、旅行、陪家人。還沒繳完的貸款和保費，系統會另外算。</p>
+    ${retirementYearsFields(true)}`;
     updateEntryRetireEstimate();
     return;
   }
@@ -4511,7 +4523,7 @@ function openEntryPage(index){
   ($('entryTrail').querySelector('[aria-current="step"]')||$('entryResult')).focus({preventScroll:true});
 }
 function entryLoanFields(){
-  if(!S.debts.length)return `<details class="entry-disclosure"><summary>有貸款嗎？房貸、車貸、信貸（選填）</summary>${entryLoanBody()}</details>`;
+  if(!S.debts.length)return `<details class="entry-disclosure"><summary>有房貸、車貸或信貸嗎？點這裡填（選填）</summary>${entryLoanBody()}</details>`;
   return entryLoanBody();
 }
 function entryLoanBody(){

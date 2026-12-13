@@ -706,3 +706,93 @@ body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif}
 .ia-plan li em{justify-self:end;font:800 .92rem Inter,"Noto Sans TC",sans-serif;font-style:normal;font-variant-numeric:tabular-nums;color:#17283a}
 .ia-plan li span{grid-column:2/4;font-size:.76rem;color:#6b7a89;line-height:1.4}
 .ia-after{margin:9px 0 0;padding-top:8px;border-top:1px dashed #d5dee8;font-size:.84rem;font-weight:700;color:#1f6b4c}
+/* ===================== 輸入過程視覺：夜航（深藍＋金） ===================== */
+body.guided-entry.entry-core{background:#eef2f7;background-image:radial-gradient(1200px 500px at 50% -120px,#dbe6f1 0,transparent 70%)}
+/* 頂部深藍區：品牌、站點、進度、開場 */
+body.guided-entry.entry-core .entry-nav{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px 64px;margin:0;border:0;border-radius:0 0 28px 28px;color:#edf3fa;overflow:hidden;
+  background:radial-gradient(420px 220px at 92% 0,#e3c58a2e,transparent 70%),radial-gradient(500px 260px at 0 100%,#2f6fae40,transparent 70%),linear-gradient(160deg,#08131f 0,#0f2235 55%,#153049 100%)}
+body.guided-entry.entry-core .entry-nav::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(#ffffff55 1px,transparent 1.2px),radial-gradient(#e3c58a66 1px,transparent 1.3px);background-size:46px 46px,83px 83px;background-position:7px 11px,31px 40px;mask-image:linear-gradient(#000,transparent 85%)}
+body.guided-entry.entry-core .entry-nav>*{position:relative;flex:1 1 100%}
+body.guided-entry.entry-core .entry-top{background:none;border:0;box-shadow:none;padding:0}
+body.guided-entry.entry-core .entry-top .tbtn{background:#ffffff14;border:1px solid #ffffff2e;color:#edf3fa}
+body.guided-entry.entry-core #entryPurpose{display:none}
+/* 站點按鈕：玻璃膠囊，目前這站是金色 */
+body.guided-entry.entry-core .entry-trail{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:none;border:0;padding:0;margin-top:4px}
+body.guided-entry.entry-core .entry-trail button{background:#ffffff10!important;border:1px solid #ffffff26!important;color:#c9d9e8!important;border-radius:14px;min-height:54px;font-weight:700;box-shadow:none!important}
+body.guided-entry.entry-core .entry-trail button span{color:inherit!important;opacity:.85}
+body.guided-entry.entry-core .entry-trail button[aria-current="step"]{background:linear-gradient(135deg,#f0d9a4,#d9b56c)!important;border-color:#f3dfae!important;color:#10233a!important;box-shadow:0 6px 18px #e3c58a40!important}
+body.guided-entry.entry-core .entry-trail button.fx-done{color:#edf3fa!important;border-color:#e3c58a80!important}
+body.guided-entry.entry-core .entry-trail button.fx-done::after{background:#e3c58a;color:#10233a}
+/* 進度條在深色底上 */
+body.guided-entry.entry-core .fx-track{background:#ffffff1f}
+body.guided-entry.entry-core .fx-track i{background:linear-gradient(90deg,#b5d1e4,#e3c58a)}
+body.guided-entry.entry-core .fx-progress span{color:#b5d1e4}
+body.guided-entry.entry-core .fx-progress.fx-finished span{color:#e3c58a}
+/* 開場 */
+.fx-hero{display:grid!important;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:6px}
+.fx-hero[hidden]{display:none!important}
+.fx-hero-num{font:700 2.6rem/1 "Noto Serif TC",Georgia,serif;color:transparent;-webkit-text-stroke:1.2px #e3c58a;letter-spacing:-.02em;align-self:start;margin-top:2px}
+.fx-hero-txt p{margin:0 0 3px;font-size:.74rem;font-weight:800;letter-spacing:.12em;color:#e3c58a}
+.fx-hero-txt h1{margin:0;font:700 1.34rem/1.35 "Noto Serif TC",serif;color:#fff;letter-spacing:.02em}
+.fx-hero-txt span{display:block;margin-top:5px;font-size:.84rem;line-height:1.5;color:#b5d1e4}
+.fx-hero-art{width:58px;height:50px;fill:none;stroke:#e3c58a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9;filter:drop-shadow(0 0 8px #e3c58a40)}
+/* 範例、先看結果：縮成同一行的小連結 */
+body.guided-entry.entry-core #entryExamplePrompt,body.guided-entry.entry-core .entry-options{flex:0 1 auto;background:none;border:0;box-shadow:none;padding:0;margin:2px 0 0;display:flex;align-items:center;gap:6px}
+body.guided-entry.entry-core #entryExamplePrompt[hidden]{display:none}
+body.guided-entry.entry-core #entryExamplePrompt p{margin:0;font-size:.8rem;color:#8fa9c0}
+body.guided-entry.entry-core #entryExamplePrompt .tbtn,body.guided-entry.entry-core #entryResult{background:none!important;border:0!important;box-shadow:none!important;padding:4px 2px!important;min-height:0!important;color:#e3c58a!important;font-size:.82rem!important;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#e3c58a66}
+body.guided-entry.entry-core .entry-options{margin-left:auto}
+/* 白色表單卡：從深藍區浮上來 */
+body.guided-entry.entry-core main{position:relative;z-index:2;margin-top:-44px}
+body.guided-entry.entry-core main .view.on>.side{background:#fff;border:0!important;border-radius:22px;box-shadow:0 18px 40px -18px #0b1d3059,0 2px 6px #0b1d300d;padding:22px 18px 18px}
+body.guided-entry.entry-core main .view.on>.side::before{display:none}
+body.guided-entry.entry-core main .side>h2{font:700 1.22rem/1.4 "Noto Serif TC",serif;color:#10233a;margin:0 0 4px;padding:0;border:0}
+body.guided-entry.entry-core main .side>h2::before,body.guided-entry.entry-core main .side>h2::after{display:none}
+body.guided-entry.entry-core main .side>.lead{color:#5a6b7c;font-size:.88rem;margin:0 0 16px}
+/* 欄位 */
+body.guided-entry.entry-core main .f>label,body.guided-entry.entry-core main .entry-allocation-field,body.guided-entry.entry-core main .retirement-years-field{font-size:.9rem;font-weight:800;color:#17283a;letter-spacing:.01em}
+.entry-allocation-field small{display:block;font-weight:500;color:#7a8896;font-size:.76rem;margin:1px 0 4px}
+body.guided-entry.entry-core main .inp,body.guided-entry.entry-core main .entry-allocation-field input,body.guided-entry.entry-core main .retirement-years-field input{background:#f5f8fb;border:1.5px solid #dfe7ef;border-radius:14px;min-height:52px}
+body.guided-entry.entry-core main .inp input{background:transparent;font-size:1.14rem}
+body.guided-entry.entry-core main .entry-allocation-field input,body.guided-entry.entry-core main .retirement-years-field input{width:100%;padding:0 14px;font:600 1.14rem Inter,"Noto Sans TC",sans-serif;box-sizing:border-box}
+body.guided-entry.entry-core main .inp:focus-within,body.guided-entry.entry-core main .entry-allocation-field input:focus,body.guided-entry.entry-core main .retirement-years-field input:focus{background:#fff;border-color:#d4a94f;box-shadow:0 0 0 4px #e3c58a40}
+body.guided-entry.entry-core main .inp .u{color:#8a97a5;font-weight:700}
+body.guided-entry.entry-core main .hint{color:#7a8896;font-size:.8rem;line-height:1.55}
+/* 摺疊選項：像一張小卡 */
+body.guided-entry.entry-core main .entry-disclosure{background:#f7f9fc;border:1px dashed #cdd8e3;border-radius:14px;padding:2px 14px;margin:12px 0}
+body.guided-entry.entry-core main .entry-disclosure>summary{padding:12px 0;font-weight:700;color:#2f4a63;font-size:.9rem;cursor:pointer}
+body.guided-entry.entry-core main .entry-disclosure[open]{background:#fff;border-style:solid}
+/* 結果數字區 */
+body.guided-entry.entry-core .entry-assets-total{background:linear-gradient(135deg,#10233a,#173554);color:#edf3fa;border:0;border-radius:16px;padding:14px 16px}
+body.guided-entry.entry-core .entry-assets-total span,body.guided-entry.entry-core .entry-assets-total small{color:#b5d1e4}
+body.guided-entry.entry-core .entry-assets-total strong{color:#f3dfae;font-family:Inter,"Noto Sans TC",sans-serif}
+/* 退休：快速選項 */
+body.guided-entry.entry-core .entry-budget-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 12px}
+body.guided-entry.entry-core .entry-budget-chips span{flex:1 1 100%;font-size:.8rem;color:#7a8896;font-weight:700}
+body.guided-entry.entry-core .entry-budget-chips .tbtn{border-radius:999px;background:#f5f8fb;border:1.5px solid #dfe7ef;color:#2f4a63;font-weight:700}
+body.guided-entry.entry-core .entry-budget-chips .tbtn.on{background:#10233a;border-color:#10233a;color:#f3dfae}
+/* 小漆的提醒 */
+.fx-tip{display:flex;gap:10px;align-items:flex-start;margin:16px 0 2px;padding:12px 13px;border-radius:16px;background:linear-gradient(135deg,#fff8ea,#fdf3df);border:1px solid #f0dcb0}
+.fx-tip-face{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#10233a;color:#e3c58a;font:700 .95rem "Noto Serif TC",serif;box-shadow:0 0 0 3px #e3c58a55}
+.fx-tip p{margin:0;font-size:.84rem;line-height:1.6;color:#5c4a22}
+.fx-tip b{display:block;font-size:.74rem;color:#9a7426;letter-spacing:.06em;margin-bottom:1px}
+body.guided-entry.entry-core main .side>.talk{display:none}
+/* 底部按鈕列 */
+body.guided-entry.entry-core .entry-actions{background:#ffffffe6;backdrop-filter:blur(10px);border-top:1px solid #e2e9f1}
+body.guided-entry.entry-core #entryNext{background:linear-gradient(135deg,#f0d9a4,#d4a94f)!important;color:#10233a!important;border:0!important;border-radius:14px;font-weight:800;box-shadow:0 8px 20px -6px #d4a94f99}
+body.guided-entry.entry-core #entryNext::after{content:" →"}
+body.guided-entry.entry-core #entryPrevious,body.guided-entry.entry-core #entrySkip{border-radius:14px}
+@media (min-width:900px){body.guided-entry.entry-core .entry-nav{padding-left:max(16px,calc(50% - 440px));padding-right:max(16px,calc(50% - 440px))}}
+/* 輸入頁的小圖表也換成深藍金色系 */
+body.guided-entry.entry-core main .plan-visual{background:#f7f9fc;border:1px solid #e2e9f1;border-radius:16px}
+body.guided-entry.entry-core main .plan-visual figcaption{color:#10233a}
+body.guided-entry.entry-core main .plan-bars{background:#e6edf4;border-radius:999px}
+body.guided-entry.entry-core main .plan-visual .tone-cash{background:linear-gradient(90deg,#2f6fae,#5b95c8)}
+body.guided-entry.entry-core main .plan-visual .tone-property{background:#c9a24e}
+body.guided-entry.entry-core main .plan-visual .tone-gap{background:#8a6a2a}
+body.guided-entry.entry-core main .plan-visual .tone-invest{background:#2e7d5b}
+body.guided-entry.entry-core main .view.on>.side>h2{color:#10233a!important}
+body.guided-entry.entry-core main .retirement-years .row2{gap:12px}
+body.guided-entry.entry-core main .retirement-years-field{display:block;margin-bottom:12px}
+body.guided-entry.entry-core #entryRetireEstimate{font-size:.86rem;font-weight:700;color:#2f4a63;background:#f5f8fb;border:0;border-left:4px solid #e3c58a;border-radius:10px;padding:10px 12px;box-shadow:none}
