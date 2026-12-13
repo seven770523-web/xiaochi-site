@@ -53,3 +53,6 @@ function doPost(e) {
 
 function doGet() { return ok_(); }
 function ok_() { return ContentService.createTextOutput('ok'); }
+
+// 第一次授權用：在編輯器選這個函式按「執行」
+function setup() { SpreadsheetApp.openById(SHEET_ID).getName(); MailApp.getRemainingDailyQuota(); }
