@@ -574,17 +574,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <a class="btn btn-primary" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">加 LINE 問小漆</a>
       <p class="warn" style="margin-top:22px">請勿填入身分證字號、健康資訊、完整保單或他人個資。</p>
     </div>
-    <form class="card" id="cform" name="contact" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
-      <input type="hidden" name="form-name" value="contact">
+    <form class="card" id="cform" name="contact" novalidate>
+      <div style="font-weight:700;font-size:18px">請小漆打給我</div>
+      <p class="fine" style="margin:-4px 0 0">留下電話，小漆會在你方便的時段打給你。不推銷，要不要再往下談由你決定。</p>
       <p hidden><label>請勿填寫<input name="company" tabindex="-1" autocomplete="off"></label></p>
-      <label>姓名或暱稱 *<input name="name" required maxlength="40"></label>
-      <div><div style="font-size:14px;color:var(--muted);margin-bottom:6px">希望如何聯繫 *</div>
-        <div class="seg"><label><input type="radio" name="via" value="Email" checked>Email</label><label><input type="radio" name="via" value="電話">電話</label><label><input type="radio" name="via" value="LINE ID">LINE ID</label></div></div>
-      <label><span id="via-label">Email *</span><input name="contact" required maxlength="80"></label>
-      <label>想了解的主題 *<select name="topic" required><option value="">請選擇一個主題</option><option>保單資料整理</option><option>家庭收支</option><option>退休準備</option><option>財務目標</option><option>其他交流</option></select></label>
-      <label>想先說的話（選填）<textarea name="msg" rows="4" maxlength="500" placeholder="例如：想了解家裡的保障夠不夠（最多 500 字）"></textarea></label>
-      <label class="chk"><input type="checkbox" name="agree" required><span>我已閱讀<a href="privacy.html" style="color:var(--accent)">資料與隱私說明</a>，同意小漆學長就本次詢問與我聯繫。</span></label>
-      <button class="btn btn-primary" type="submit">請小漆聯絡我</button>
+      <label>稱呼 *<input name="name" required maxlength="40" autocomplete="name" placeholder="例如：王小姐"></label>
+      <label>手機 *<input name="phone" required maxlength="20" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912-345-678"></label>
+      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px">
+        <label>年齡 *<input name="age" required type="number" inputmode="numeric" min="18" max="100" placeholder="例如：40"></label>
+        <label>方便接電話<select name="time"><option>都可以</option><option>平日白天</option><option>平日晚上</option><option>週末</option></select></label>
+      </div>
+      <label>想了解的主題<select name="topic"><option value="">請選擇（選填）</option><option>保單資料整理</option><option>家庭收支</option><option>退休準備</option><option>財務目標</option><option>其他交流</option></select></label>
+      <label>想先說的話（選填）<textarea name="msg" rows="3" maxlength="500" placeholder="例如：想了解家裡的保障夠不夠（最多 500 字）"></textarea></label>
+      <label class="chk"><input type="checkbox" name="agree" required><span>我已閱讀<a href="privacy.html" style="color:var(--accent)">資料與隱私說明</a>，同意小漆學長就本次詢問打電話與我聯繫。</span></label>
+      <button class="btn btn-primary" type="submit">請小漆打給我</button>
       <div id="fmsg" aria-live="polite"></div>
     </form>
   </div>
@@ -609,8 +612,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <ul style="margin-top:10px">
         <li>蒐集者：小漆學長（本網站經營者）。</li>
         <li>蒐集目的：回覆你的詢問、提供基金觀察紀錄與一般財務知識交流（行銷、客戶管理與服務）。</li>
-        <li>蒐集項目：你填寫的稱呼、Email、電話或 LINE ID、詢問主題與留言；財務航線「請小漆打給我」另含年齡、方便接電話的時段，以及你勾選附上的試算重點。</li>
-        <li>利用期間與方式：自你提供起至你要求刪除，或蒐集目的消失為止；僅由小漆學長本人以 Email、電話或 LINE 與你聯繫，不公開、不出售、不提供給第三人。網站本身不保存你填的內容；小漆學長只會收到你自己用 Email 或 LINE 傳來的資料，以及你在財務航線按「請小漆打給我」送出、存在小漆學長 Google 表單的聯絡資料。</li>
+        <li>蒐集項目：你填寫的稱呼、電話、年齡、方便接電話的時段、詢問主題與留言；財務航線另含你勾選附上的試算重點。</li>
+        <li>利用期間與方式：自你提供起至你要求刪除，或蒐集目的消失為止；僅由小漆學長本人以 Email、電話或 LINE 與你聯繫，不公開、不出售、不提供給第三人。網站本身不保存你填的內容；小漆學長只會收到你自己用 Email 或 LINE 傳來的資料，以及你按「請小漆打給我」（本頁底部或財務航線）送出、存在小漆學長 Google 表單的聯絡資料。</li>
         <li>你的權利：可隨時來信 seven770523@gmail.com 要求查詢、更正、停止聯繫或刪除你的資料。</li>
         <li>不提供資料的影響：無法解鎖基金觀察紀錄或收到回覆，但不影響瀏覽網站其他內容。</li>
       </ul>
@@ -996,25 +999,25 @@ let FUND_DATA = [];
   // cert zoom
   const dlg = $('#dlg'); $('#cert').addEventListener('click', () => dlg.showModal()); dlg.addEventListener('click', () => dlg.close());
 
-  // 聯絡表單 -> Netlify Forms
+  // 「請小漆打給我」-> 小漆的 Google 表單（和財務航線同一份，資料進「網站留資名單」試算表）
+  const GF = 'https://docs.google.com/forms/d/e/1FAIpQLSeKZJULUgrqdf8v28oyc9XyWsCkpXoQUNh7z-wjhFoboGw1wA/formResponse';
+  const GE = { name: 'entry.1493902791', phone: 'entry.1828123053', age: 'entry.1326419832', time: 'entry.398069359', note: 'entry.645017715' };
   const f = $('#cform');
-  f.querySelectorAll('input[name=via]').forEach(r => r.addEventListener('change', () => { $('#via-label').textContent = r.value + ' *'; }));
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const m = $('#fmsg');
-    if (!f.checkValidity()) { m.className = 'warn'; m.textContent = '請填寫必填欄位並勾選同意。'; return; }
-    const via = f.querySelector('input[name=via]:checked').value, cv = f.elements.contact.value.trim();
-    if ((via === 'Email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cv)) || (via === '電話' && !/^\+?[\d\s()-]{8,15}$/.test(cv))) { m.className = 'warn'; m.textContent = via === 'Email' ? '請輸入正確的 Email。' : '請輸入正確的電話號碼。'; return; }
-    if (!HAS_FORMS) {
-      const d = new FormData(f);
-      handOff(m, '內容已整理好。', '【網站詢問】' + d.get('topic'), `稱呼：${d.get('name')}\n聯繫方式：${via} ${cv}\n主題：${d.get('topic')}\n\n${d.get('msg') || ''}`.trim());
-      m.className = ''; swap(bst, 'thumbs'); return;
-    }
+    const m = $('#fmsg'), el = n => f.elements.namedItem(n);
+    const name = el('name').value.trim(), phone = el('phone').value.trim(), age = +el('age').value;
+    const bad = !name ? '請填寫稱呼。' : (phone.replace(/\D/g, '').length < 8 ? '請輸入正確的手機號碼。' : (!(age >= 18 && age <= 100) ? '請填寫年齡（18–100）。' : (!el('agree').checked ? '請勾選同意後再送出。' : '')));
+    if (bad) { m.className = 'warn'; m.textContent = bad; return; }
+    if (el('company').value) { m.className = 'ok-msg'; m.textContent = '已送出，謝謝你！'; return; }
+    const note = ['首頁', el('topic').value, el('msg').value.trim()].filter(Boolean).join('｜');
+    const body = new URLSearchParams({ [GE.name]: name, [GE.phone]: phone, [GE.age]: String(age), [GE.time]: el('time').value, [GE.note]: note });
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; m.className = 'fine'; m.textContent = '送出中⋯';
-    const ok = await sendForm(f);
+    try {
+      await fetch(GF, { method: 'POST', mode: 'no-cors', body });
+      m.className = 'ok-msg'; m.textContent = `收到了，${name}！小漆會在你方便的時段（${el('time').value}）打給你。`; f.reset(); swap(bst, 'thumbs');
+    } catch { m.className = 'warn'; m.textContent = '送出失敗，請稍後再試，或直接加 LINE 聯絡小漆。'; }
     btn.disabled = false;
-    if (ok) { m.className = 'ok-msg'; m.textContent = '已送出，謝謝你！小漆會盡快與你聯繫。'; f.reset(); swap(bst, 'thumbs'); }
-    else { m.className = 'warn'; m.textContent = '送出失敗，請稍後再試，或直接加 LINE 聯絡小漆。'; }
   });
   // 圖片載入失敗時隱藏，保留版面
   document.querySelectorAll('img').forEach(img => {
