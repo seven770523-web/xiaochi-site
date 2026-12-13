@@ -817,9 +817,10 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=fx1">
+<link rel="stylesheet" href="tech-blue.css?v=r1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
+<script src="advice-lib.js?v=r1"></script>
 <script src="entry-fx.js?v=fx1" defer></script>
 </head>
 <body>
@@ -3025,7 +3026,7 @@ function instantAnswer(){
   const dur=m=>m<12?`約 ${m} 個月`:`約 ${Math.floor(m/12)} 年${m%12?`又 ${m%12} 個月`:''}`;
   const span=m=>m<12?`約 ${Math.max(1,Math.round(m))} 個月`:`約 ${(m/12).toFixed(1).replace(/\.0$/,'')} 年`;
   const mos=v=>v<1?'不到 1 個月':`${v.toFixed(1).replace(/\.0$/,'')} 個月`;
-  const acts=[],minor=[],notes=[];let tone='good',head='';
+  const acts=[],minor=[],notes=[];let tone='good',head='',retTone='good';
   const RANK={good:0,info:1,watch:2,urgent:3};
   /* 規則由重要到次要排；第一個成立的規則決定結論句，燈號取最嚴重的 */
   const flag=(t,h)=>{if(!head){head=h;tone=t}else if(RANK[t]>RANK[tone])tone=t};
@@ -3055,7 +3056,7 @@ function instantAnswer(){
     else flag('urgent',`每月入不敷出約 ${fmt(-sur)} 元，先止血，再談存錢和退休。`);
     acts.push(inc<=0?{t:'先把每月支出降到最低必要',d:`現在每月要花 ${fmt(exp)} 元。先列出一定要付的項目，其他能停的先停，並估計多久能恢復收入。`}
       :{t:`先把每月短少的 ${fmt(-sur)} 元補起來`,d:`現在每月總支出 ${fmt(exp)} 元，比收入多。先拿最近三個月的帳單，把支出分成「一定要付」和「可以少一點」兩欄；這段期間先不要增加投資或新的貸款。`});
-    if(liq>0)acts.push({t:`照現在的速度，存款${span(liq/-sur)}會用完`,d:'這是你調整的時間；越早把每月收支打平，存款就越不會被吃掉。'});
+    if(liq>0)acts.push({k:'drain',t:`照現在的速度，存款${span(liq/-sur)}會用完`,d:'這是你調整的時間；越早把每月收支打平，存款就越不會被吃掉。'});
   }
   /* 3. 幾乎沒有結餘 */
   const thin=sur>=0&&sur<Math.max(3000,inc*.05);
@@ -3083,23 +3084,23 @@ function instantAnswer(){
     const rx=retirementImprovementData(),r=rx.current,addM=rx.currentMonthly;
     const altTxt=(lab,m)=>m===null?'':m<=0?`${lab}就不需要另外存`:`${lab}，每月需存 ${fmt(r100(m))} 元`;
     const alt=[rx.later?altTxt(`晚 ${rx.delay} 年退休`,rx.laterMonthly):'',altTxt('退休生活費調為 9 成',rx.leanMonthly)].filter(Boolean);
-    if(r.gap<=0){flag('good','依目前設定，收支和退休都在軌道上。');
-      acts.push({t:'退休目標依目前設定可以達標',d:'保持每月存錢的習慣就好。建議每年或換工作、結婚、生小孩時，回來更新一次數字。'})}
+    if(r.gap<=0){retTone='good';flag('good','依目前設定，收支和退休都在軌道上。');
+      acts.push({k:'ret',t:'退休目標依目前設定可以達標',d:'保持每月存錢的習慣就好。建議每年或換工作、結婚、生小孩時，回來更新一次數字。'})}
     else if(yearsLeft<=5||addM===null){
-      flag('watch',`離退休只剩 ${yearsLeft} 年，退休資金還差約 ${wan(r.gap)}。`);
-      acts.push({t:`離退休 ${yearsLeft} 年，還差約 ${wan(r.gap)}`,d:`時間不多，光靠每月存錢很難補完。${(()=>{const cap=Math.max(0,sur),ok=[rx.later&&rx.laterMonthly!==null&&rx.laterMonthly<=cap?altTxt(`晚 ${rx.delay} 年退休`,rx.laterMonthly):'',rx.leanMonthly!==null&&rx.leanMonthly<=cap?altTxt('退休生活費調為 9 成',rx.leanMonthly):''].filter(Boolean);
+      retTone='watch';flag('watch',`離退休只剩 ${yearsLeft} 年，退休資金還差約 ${wan(r.gap)}。`);
+      acts.push({k:'ret',t:`離退休 ${yearsLeft} 年，還差約 ${wan(r.gap)}`,d:`時間不多，光靠每月存錢很難補完。${(()=>{const cap=Math.max(0,sur),ok=[rx.later&&rx.laterMonthly!==null&&rx.laterMonthly<=cap?altTxt(`晚 ${rx.delay} 年退休`,rx.laterMonthly):'',rx.leanMonthly!==null&&rx.leanMonthly<=cap?altTxt('退休生活費調為 9 成',rx.leanMonthly):''].filter(Boolean);
         return ok.length?'比較做得到的是：'+ok.join('；')+'，或退休後保留一份兼職收入。':'比較實際的作法是延後幾年退休、調低退休生活費，或退休後保留一份兼職收入，通常要幾項一起調整。'})()}`})}
     else{const need=r100(addM),avail=lowEm?sur/2:sur,share=avail>0?need/avail:Infinity;
       const laterOk=rx.later&&rx.laterMonthly!==null&&rx.laterMonthly<=Math.max(0,avail)*.5;
-      if(share<=.5){flag('good',`整體不錯：每月多存 ${fmt(need)} 元，就能補上退休缺口。`);
-        acts.push({t:`退休：每月多存 ${fmt(need)} 元就能補上`,d:`這大約是${lowEm?`存完預備金後，每月剩下 ${fmt(avail)} 元中`:'你每月結餘'}的 ${pct(share)}，做得到。建議在薪水入帳當天自動轉存，不要等月底剩多少再存。`})}
-      else if(share<=1){flag('watch','退休做得到，但會很吃緊；先決定哪一項可以讓一步。');
-        acts.push({t:`退休：每月要多存 ${fmt(need)} 元，有點吃緊`,d:`${lowEm?`存完預備金後每月只剩 ${fmt(avail)} 元，這會用掉其中`:'這筆錢會用掉你每月結餘'}的 ${pct(share)}，萬一有突發支出就很難持續。${alt.length?'可以比較：'+alt.join('；')+'。':''}`})}
-      else{flag('watch',laterOk?`照現在的存法還不夠退休；如果晚 ${rx.delay} 年退休，${rx.laterMonthly<=0?'就不需要另外存':`每月多存 ${fmt(r100(rx.laterMonthly))} 元就做得到`}。`:'照現在的存法還不夠退休，需要在退休年齡、生活費或收入之中調整一項。');
-        acts.push({t:`退休：每月要存 ${fmt(need)} 元，比${lowEm?'存完預備金後剩下的':'現在的'}結餘多`,d:`${avail>0?`每月還差約 ${fmt(r100(need-avail))} 元。`:''}比較實際的作法是組合調整${alt.length?'，例如：'+alt.join('；'):''}，或想辦法提高收入。`})}}
+      if(share<=.5){retTone='good';flag('good',`整體不錯：每月多存 ${fmt(need)} 元，就能補上退休缺口。`);
+        acts.push({k:'ret',t:`退休：每月多存 ${fmt(need)} 元就能補上`,d:`這大約是${lowEm?`存完預備金後，每月剩下 ${fmt(avail)} 元中`:'你每月結餘'}的 ${pct(share)}，做得到。建議在薪水入帳當天自動轉存，不要等月底剩多少再存。`})}
+      else if(share<=1){retTone='watch';flag('watch','退休做得到，但會很吃緊；先決定哪一項可以讓一步。');
+        acts.push({k:'ret',t:`退休：每月要多存 ${fmt(need)} 元，有點吃緊`,d:`${lowEm?`存完預備金後每月只剩 ${fmt(avail)} 元，這會用掉其中`:'這筆錢會用掉你每月結餘'}的 ${pct(share)}，萬一有突發支出就很難持續。${alt.length?'可以比較：'+alt.join('；')+'。':''}`})}
+      else{retTone='watch';flag('watch',laterOk?`照現在的存法還不夠退休；如果晚 ${rx.delay} 年退休，${rx.laterMonthly<=0?'就不需要另外存':`每月多存 ${fmt(r100(rx.laterMonthly))} 元就做得到`}。`:'照現在的存法還不夠退休，需要在退休年齡、生活費或收入之中調整一項。');
+        acts.push({k:'ret',t:`退休：每月要存 ${fmt(need)} 元，比${lowEm?'存完預備金後剩下的':'現在的'}結餘多`,d:`${avail>0?`每月還差約 ${fmt(r100(need-avail))} 元。`:''}比較實際的作法是組合調整${alt.length?'，例如：'+alt.join('；'):''}，或想辦法提高收入。`})}}
     if(budget<nonLoanExpM()*.5)notes.push(`退休生活費只填了現在生活費的 ${pct(budget/nonLoanExpM())}；如果低估，退休缺口也會被低估。`);
   }else if(!hasBudget&&sur>=0){flag('info',`每月結餘約 ${fmt(sur)} 元。填上退休後的生活費，就能看出夠不夠退休。`);
-    acts.push({t:'填退休後每月想花多少',d:'不確定的話，先用「現在生活費的 8 成」試算就好，之後隨時可以改。'})}
+    acts.push({k:'ret',t:'填退休後每月想花多少',d:'不確定的話，先用「現在生活費的 8 成」試算就好，之後隨時可以改。'})}
 
   /* 8. 次要提醒；都很好時給一個能做的事 */
   acts.push(...minor);
@@ -3107,13 +3108,27 @@ function instantAnswer(){
 
   if(hasBudget&&!hasRetirementIncome())notes.push('還沒算勞保、國保和勞退。多數上班族退休後每月能領到一些，補上後退休缺口通常會變小。');
   if(S.assets.some(a=>a.quick))notes.push('「現在的錢」是概估金額，逐筆填會更準。');
+  /* 三個比率：有收入、有填存款時，用體質類型當結論，建議依嚴重程度和退休交錯排 */
+  if(window.AdviceLib&&hasAssets&&inc>0){
+    const A=AdviceLib.assess({inc,exp,sur,dp,cash,inv:Math.max(0,liq-cash),age:S.age,yearsLeft,fmt,wan});
+    const ret=acts.find(a=>a.k==='ret'),drain=acts.find(a=>a.k==='drain'),lib=A.acts.slice();
+    const out=[];const first=lib.shift();
+    if(first&&first.sev>=2){out.push(first);if(drain)out.push(drain);if(ret)out.push(ret)}
+    else{if(ret)out.push(ret);if(first)out.push(first)}
+    out.push(...lib);
+    const t2=RANK[retTone]>RANK[A.tone]&&sur>=0?retTone:A.tone;
+    const retNote=ret&&retTone==='watch'&&A.maxSev<2&&sur>=0?(yearsLeft<=5?' 不過離退休時間不多，退休資金還有缺口。':' 不過照現在的存法，退休準備還要再加把勁。'):'';
+    return {tone:t2,head:A.head+retNote,profile:A.profile,ratios:A.ratios,band:A.band,acts:out.slice(0,3),notes};
+  }
   return {tone,head,acts:acts.slice(0,3),notes};
 }
 function instantAnswerHTML(){
   const a=instantAnswer();
   return `<section class="instant-answer tone-${a.tone}" aria-labelledby="iaHead">
-    <p class="ia-kicker">依你填的數字，快速結論</p>
+    <p class="ia-kicker">依你填的數字，快速結論${a.profile?`<span class="ia-type">${a.profile.name}</span>`:''}</p>
     <h2 id="iaHead">${a.head}</h2>
+    ${a.ratios?`<div class="ia-ratios">${a.ratios.map(r=>`<div class="ia-ratio" style="--rc:${r.color}"><span class="ia-rl">${r.label}</span><b>${r.value}</b><i class="ia-bar"><em style="width:${r.bar}%"></em></i><span class="ia-lv">${r.level}</span><small>${r.bench}</small></div>`).join('')}</div>`:''}
+    ${a.ratios?`<p class="ia-sub">給你的建議（${a.band}）</p>`:''}
     ${a.acts.length?`<ol class="ia-acts">${a.acts.map(x=>`<li><b>${x.t}</b><span>${x.d}</span></li>`).join('')}</ol>`:''}
     ${a.notes.length?`<p class="ia-note">${a.notes.join(' ')}</p>`:''}
     <p class="ia-foot">以上依固定規則自動產生，是試算參考，不是個人化建議。想聽小漆怎麼看，可以按「傳給小漆看」。</p>
