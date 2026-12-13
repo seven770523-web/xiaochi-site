@@ -1,0 +1,41 @@
+/* 首頁「夜航」風格：和財務航線輸入頁同一套深藍＋金色。只有首頁載入，要放在 buttons.css 之後 */
+:root{
+  --tk:#e3c58a;
+  --tk-ink:#10233a;
+  --tk-fill:linear-gradient(180deg,#132a42,#0c1d30);
+  --tk-fill-on:linear-gradient(135deg,#f3dfae,#d9b56c 60%,#c9a24e);
+  --tk-edge:linear-gradient(120deg,#e3c58a,rgba(227,197,138,.3) 35%,rgba(227,197,138,.3) 65%,#e3c58a);
+  --accent:#e3c58a;
+}
+
+/* 背景：整頁淡淡的星點 */
+body{background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.2px),radial-gradient(rgba(227,197,138,.28) 1px,transparent 1.3px);background-size:46px 46px,83px 83px;background-position:7px 11px,31px 40px;background-attachment:fixed}
+
+/* 開場：金色光暈、星空、標題第二行改金色 */
+.hero::before{background:radial-gradient(circle,rgba(227,197,138,.2),transparent 62%)}
+.hero::after{content:"";position:absolute;left:-10%;bottom:-30%;width:620px;height:620px;background:radial-gradient(circle,rgba(47,111,174,.25),transparent 65%);pointer-events:none;z-index:0}
+.hero h1 em{background:linear-gradient(100deg,#e3c58a,#fff3d6 30%,#f3d79a 60%,#e3c58a) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text}
+.hero h1 em::before{background:linear-gradient(90deg,#e3c58a,rgba(243,223,174,.9) 70%,transparent);box-shadow:0 0 14px rgba(227,197,138,.5)}
+.hero h1 em::after{box-shadow:0 0 12px 3px rgba(227,197,138,.85)}
+
+/* 按鈕：切角改成圓角膠囊，主要按鈕金色 */
+:is(.btn,.tab,.look-tabs button,.seg label,.back,a.fw-date){clip-path:none;border-radius:14px;color:#f3e6c6}
+:is(.btn,.tab,.look-tabs button,.seg label,.back,a.fw-date)::before{clip-path:none;border-radius:12.5px}
+:is(.tab,.look-tabs button,.seg label){border-radius:999px}
+:is(.tab,.look-tabs button,.seg label)::before{border-radius:999px}
+:is(.btn,.tab,.look-tabs button,.back,a.fw-date)::after{background:linear-gradient(100deg,transparent,rgba(255,236,190,.35),transparent)}
+:is(.btn-primary,.btn.p){--edge:linear-gradient(120deg,#fff6df,#e3c58a 50%,#fff6df);color:var(--tk-ink);box-shadow:0 10px 24px -10px rgba(217,181,108,.7)}
+:is(.btn-primary,.btn.p)::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent)}
+:is(.tab[aria-selected=true],.look-tabs button[aria-pressed="true"],.seg label:has(input:checked)){--edge:#f3dfae;color:var(--tk-ink)}
+
+/* 卡片：四角框改金色 */
+.case{border-radius:16px;border-color:rgba(227,197,138,.22)}
+.case:hover,.case:focus-visible{border-color:#e3c58a;background-color:rgba(28,58,90,.6)}
+.case .go{color:#e3c58a}
+
+/* 小元件 */
+.rk-top{border-color:rgba(227,197,138,.6);box-shadow:0 0 0 4px rgba(227,197,138,.08),0 0 18px rgba(227,197,138,.25)}
+.buddy .x{border-color:rgba(227,197,138,.6);color:#f3e6c6}
+:is(.chk,.consent) input[type=checkbox]{border-color:rgba(227,197,138,.75)}
+:is(.chk,.consent) input[type=checkbox]:checked{border-color:#f3dfae;background-color:#e3c58a}
+.nav{border-bottom:1px solid rgba(227,197,138,.14)}

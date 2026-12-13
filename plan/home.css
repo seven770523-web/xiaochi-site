@@ -366,3 +366,18 @@ body .risk-card-icon{background:rgba(227,197,138,.14)}
 body .risk-card-checks,body .risk-card p{color:var(--muted)}
 body .risk-card-checks strong{color:var(--gold)}
 body .risk-card-checks li::marker{color:var(--gold)}
+/* ===== 夜航風格：和輸入頁同一套深藍＋金色 ===== */
+body .hero{position:relative;background:radial-gradient(420px 260px at 92% 0,rgba(227,197,138,.18),transparent 70%),radial-gradient(520px 300px at 0 100%,rgba(47,111,174,.25),transparent 70%),linear-gradient(160deg,#08131f 0,#0f2235 55%,#153049 100%)}
+body .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.2px),radial-gradient(rgba(227,197,138,.45) 1px,transparent 1.3px);background-size:46px 46px,83px 83px;background-position:7px 11px,31px 40px;-webkit-mask-image:linear-gradient(#000,transparent 90%);mask-image:linear-gradient(#000,transparent 90%)}
+body .hero>*{position:relative}
+body .hero h1 span{background:linear-gradient(100deg,#e3c58a,#fff3d6 45%,#e3c58a);-webkit-background-clip:text;background-clip:text;color:transparent}
+body .site-header{border-bottom-color:rgba(227,197,138,.16)}
+.path-card{border-radius:18px;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06);backdrop-filter:blur(6px)}
+.path-card:hover{border-color:#e3c58a}
+.path-full{background:linear-gradient(135deg,#f3dfae,#d9b56c 60%,#c9a24e);border-color:#f3dfae;color:#10233a;box-shadow:0 12px 28px -12px rgba(217,181,108,.75)}
+.path-full small{color:#4a3a17}
+.path-full .path-time{color:#10233a;border-color:rgba(16,35,58,.35)}
+body .hero .secondary{border-color:rgba(227,197,138,.45);color:#f3e6c6;border-radius:14px}
+body .hero .secondary:hover{background:rgba(227,197,138,.1)}
+body .balance strong,body .example-total b{color:#f3dfae}
+body .example-mark i{background:#e3c58a}
