@@ -46,3 +46,20 @@ dd{margin:0}
 body{background:radial-gradient(ellipse at 70% 0,#e6f3f7,transparent 68%),#f5fafc}
 .welcome{border-top-color:var(--blue)}
 .primary:hover{background:#1d5064}
+
+/* 結果頁：一鍵傳到 LINE 問小漆 */
+.ask-line{margin:22px 0 8px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--pale)}
+.ask-line h2{margin-bottom:6px}
+.line-go{display:flex;justify-content:center;align-items:center;min-height:50px;margin:12px 0 10px;border-radius:12px;background:#06c755;color:#fff;font-weight:750;text-decoration:none;font-size:1.05rem}
+.line-go:hover{background:#05a948}
+
+/* ===== 跟小漆學長首頁一致：深夜藍底、冰藍主按鈕、金色小標 ===== */
+body{background:radial-gradient(ellipse at 80% 0,rgba(91,150,200,.3),transparent 60%),#08131f;font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif}
+header{background:rgba(8,19,31,.85);border-bottom:1px solid rgba(173,205,232,.16)}
+header a{color:#9db1c6}
+header .brand{color:#edf3fa;font-family:"Noto Serif TC",serif}
+h1,h2{font-family:"Noto Serif TC",serif}
+.card{border-color:rgba(173,205,232,.25);box-shadow:0 24px 60px -30px #000}
+.welcome{border-top-color:#e3c58a}
+.primary{background:linear-gradient(100deg,#a5f0ff,#6cc8ff 55%,#7fa8ff);border-color:#c8f6ff;color:#04121f}
+.primary:hover{background:linear-gradient(100deg,#c4f6ff,#8fd6ff 55%,#9ab9ff)}

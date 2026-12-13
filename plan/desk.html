@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>財務規劃積木桌</title>
+<title>財務航線｜小漆學長</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
@@ -744,7 +744,7 @@ body.casesopen{overflow:hidden}
 .smark.big{transform:scale(1.8);transform-origin:left top}
 .rsteps{margin:0;padding-left:1.4em;display:grid;gap:6px}
 .rnote{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:1.05em}
-.rsign{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}.rsign span{color:#7a8a86}.rsign i{display:block;border-bottom:1.5px solid #122744;height:36px}
+.guided-entry .rsign,.guided-entry .sadv{display:none}.rsign{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}.rsign span{color:#7a8a86}.rsign i{display:block;border-bottom:1.5px solid #122744;height:36px}
 @media print{
   body.rptopen>*:not(#report){display:none!important}
   #report{position:static;background:#fff;padding:0;overflow:visible}
@@ -817,7 +817,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=plan-c-mosaic">
+<link rel="stylesheet" href="tech-blue.css?v=site-theme">
 </head>
 <body>
 <header class="top">
@@ -842,7 +842,7 @@ body.casesopen{overflow:hidden}
 </header>
 
 <section id="entryNav" class="entry-nav" aria-label="分步輸入" hidden>
-  <div class="entry-top"><a href="./">財務規劃首頁</a><button type="button" class="tbtn" id="entryCases">案件管理</button></div>
+  <div class="entry-top"><a href="./" aria-label="小漆學長財務航線首頁">小漆學長</a><button type="button" class="tbtn" id="entryCases">我的規劃</button></div>
   <nav id="entryTrail" class="entry-trail" aria-label="填寫階段" hidden></nav>
   <p id="entryPurpose" class="entry-purpose"></p>
   <div class="entry-example" id="entryExamplePrompt" hidden>
@@ -971,7 +971,7 @@ body.casesopen{overflow:hidden}
     <h2 id="reportEmailTitle">查看完整財務報告</h2>
     <p id="reportEmailIntro">完整報告包含逐年資產變化、退休資金試算與計算假設，開啟後可存成 PDF。</p>
     <label>Email<input name="email" id="reportEmailAddress" type="email" required maxlength="254" autocomplete="email"></label>
-    <p class="hint" id="reportEmailUse">Email 用於記錄這次申請。若希望顧問聯絡，請另外選擇「請顧問一起看」。</p>
+    <p class="hint" id="reportEmailUse">Email 用於記錄這次申請。想請小漆一起看，可以按「傳給小漆看」。</p>
     <p id="reportEmailStatus" role="status"></p>
     <div class="entry-report-actions"><button class="tbtn" id="reportEmailCancel" type="button">返回</button><button class="btn" id="reportEmailSubmit" type="submit">開啟報告</button></div>
   </form>
@@ -993,7 +993,7 @@ body.casesopen{overflow:hidden}
   <button type="button" class="tbtn" id="entryPrevious">上一頁</button>
   <button type="button" class="tbtn" id="entrySkip" hidden>稍後再填</button>
   <button type="button" class="btn" id="entryNext">下一頁</button>
-  <button type="button" class="btn" id="entryStickyContact" data-consult hidden>請顧問一起看</button>
+  <button type="button" class="btn" id="entryStickyContact" data-consult hidden>傳給小漆看</button>
 </nav>
 
 <div class="sheet" id="sheet" hidden><div class="sheetbox" role="dialog" aria-modal="true"><div id="sheetBody"></div><div class="sheetact"><button class="btn ghost" id="sheetDel" type="button">刪除</button><button class="btn" id="sheetOk" type="button">完成</button></div></div></div>
@@ -1001,6 +1001,9 @@ body.casesopen{overflow:hidden}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
+/* 只有 Netlify 網址有表單後台；GitHub Pages 改用 LINE／Email 由訪客自己傳 */
+const HAS_FORMS=/(^|\.)netlify\.app$/.test(location.hostname);
+
 /* ===== 核心：狀態、工具、全生涯計算引擎 ===== */
 const KEY='aiqfp_blocks_v1';
 const $=id=>document.getElementById(id);
@@ -1797,14 +1800,14 @@ function itemRows(arr){const gl=arr==='inc'?'每年成長':'每年通膨';const 
 function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
   if(entryMode&&st===2){renderEntryAssets(el);return}
   const sur=surplusM();
-  if(st===1){h+=`<h2>① 簡易版收支</h2><p class="lead">信任還不夠的客戶，只問兩個數字就好：每月大概進來多少、出去多少。</p>
+  if(st===1){h+=`<h2>① 簡易版收支</h2><p class="lead">先填兩個數字就好：每月大概進來多少、出去多少。</p>
     <div class="entry-simple-fields">${entryMode&&!S.entryFull?`
       ${fld('age','現在年齡','歲',S.age,{hint:'請確認你的實際年齡，退休試算會從這個年齡開始。'})}
       <div class="row2">${fld('simpleInc','每月實領工作收入','元',S.simpleInc)}${fld('simpleExp','每月生活支出（不含貸款）','元',S.simpleExp)}</div>
       <p class="hint">薪水填實際入帳金額，收入有波動可用近期月平均。生活支出含日常開銷與現有保費，貸款月付填在下方。租金、利息與配息在下一步填寫。</p>
       <div class="entry-cash-result" id="entryCashResult" aria-live="polite"></div><div id="entryCashVisual"></div>`: `${stepperFld('simpleInc',spOn()?'月收入（家庭，含配偶）':'月收入',S.simpleInc,5000)}${chipsHTML('simpleInc',[40000,65000,100000,150000],v=>({40000:'3～5 萬',65000:'5～8 萬',100000:'8～12 萬',150000:'12 萬以上'})[v])}
     ${stepperFld('simpleExp','每月生活支出（不含貸款）',S.simpleExp,5000)}${chipsHTML('simpleExp',[25000,40000,65000,100000],v=>({25000:'2～3 萬',40000:'3～5 萬',65000:'5～8 萬',100000:'8 萬以上'})[v])}
-    <p class="hint" style="margin-top:-6px">客戶不想說精確數字，先點區間就好，之後再慢慢修正。</p>
+    <p class="hint" style="margin-top:-6px">不確定精確數字，先點區間就好，之後再慢慢修正。</p>
     ${stepperFld('simplePassive','另有被動收入（退休後照領）',S.simplePassive,1000)}<p class="hint" style="margin-top:-6px">租金、配息這類不用工作也會進來的錢，<b>另外加在月收入上</b>；退休後薪水停了，這一塊照領（沒有就填 0）。</p>
     ${divM()>0.5?`<p class="hint">另有資產金流 <b>${fmt(divM())}</b> 元／月，已自動算進收入（可到資產頁修改）。</p>`:''}
     <div class="callout">月結餘＝月收入${num(S.simplePassive)>0?'＋被動收入':''}${divM()>0.5?'＋配息':''}－總支出（含貸款）＝<b>${fmt(sur)} 元</b>${sur<0?'，每個月在透支':''}</div>
@@ -1844,7 +1847,7 @@ function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
       ${m==='manual'?`<div class="row2">${dfld(d,'bal','剩餘本金','元')}${dfld(d,'pay','每月還款','元')}</div>`:`<div class="paybox" data-dbox="${d.id}">${payBoxHTML(d)}</div>`}</div>`}).join('')}
     <div class="addrow"><button class="btn sm ghost" type="button" data-add="debts" data-kind="房貸"${viewWho()}>＋ 房貸</button><button class="btn sm ghost" type="button" data-add="debts" data-kind="信貸"${viewWho()}>＋ 信貸</button><button class="btn sm ghost" type="button" data-add="debts" data-kind="保單借款"${viewWho()}>＋ 保貸</button><button class="btn sm ghost" type="button" data-add="debts" data-kind="車貸"${viewWho()}>＋ 車貸</button></div>
     <div class="callout">每月還款合計 <b>${fmt(debtPay())}</b> 元，占月支出 <b>${expM()?Math.round(debtPay()/expM()*100):0}%</b>；負債總額 <b>${wan(debtSum())}</b></div>${netScaleHTML()}`}
-  if(st===5){h+=`<h2>⑤ 收入／支出分更細</h2><p class="lead">客戶信任了，再把收入和支出拆開。每一項可以選多久一次：薪資每月、年終獎金每年 1 次、三節獎金每年 3 次、治裝費每年 2 次，系統自動換算成月平均。也可以設自己的成長率或通膨率，例如租金 0%、子女教育 3%。房貸、車貸等月付請在貸款欄填寫，系統會另計入總支出。</p>
+  if(st===5){h+=`<h2>⑤ 收入／支出分更細</h2><p class="lead">想算得更準，再把收入和支出拆開。每一項可以選多久一次：薪資每月、年終獎金每年 1 次、三節獎金每年 3 次、治裝費每年 2 次，系統自動換算成月平均。也可以設自己的成長率或通膨率，例如租金 0%、子女教育 3%。房貸、車貸等月付請在貸款欄填寫，系統會另計入總支出。</p>
     <div class="grp" style="margin-top:0;border:0"><h3><i class="dot" style="background:var(--inc)"></i>收入明細${boardView()!=='all'?`・${esc(ownName(boardView()))}`:''}</h3>${itemRows('inc')}
     ${(()=>{const v=boardView(),dv=v==='all'?divM():divM(v);if(dv<=0.5)return '';const dup=S.inc.some(x=>/股利|配息|股息/.test(x.name)&&num(x.amt)>0);
       return `<div class="item g5 ro divrow"><div class="inp"><input type="text" value="配息型資產配息（自動）" disabled></div><div class="inp"><input type="text" value="${fmt(dv)}" disabled></div><div class="inp"><input type="text" value="每月平均" disabled></div><div class="inp pct"><input type="text" value="${S.assume.rIncY}" disabled><span class="u">%配息</span></div><span></span><div class="mavg">配息型資產 × 年配息率，自動計算、退休後照領；要改金額請到第 ② 步</div></div>${dup?`<p class="hint warn">⚠ 收入明細裡已經有「股利／配息」項目。配息型資產的配息已經自動列入，請確認沒有重複。</p>`:''}`})()}
@@ -2014,7 +2017,7 @@ function updateEntryAssets(){
       ?`每月還短少 NT$ ${fmt(-budget.surplus)}。你填的每月存入或投資 NT$ ${fmt(allocSum())} 暫不納入試算；請先補足短少。`
       :`每月還短少 NT$ ${fmt(-budget.surplus)}，目前沒有結餘可分配。`
     :budget.over>0?`計畫金額超出月結餘 NT$ ${fmt(budget.over)}，試算以可用資金為上限。`
-    :S.assume.sweep&&allocSum()>0?'這個案件沿用原有的自動追加投入設定。調整每月投資後，新增結餘會保留在戶頭。'
+    :S.assume.sweep&&allocSum()>0?'這份規劃沿用原有的自動追加投入設定。調整每月投資後，新增結餘會保留在戶頭。'
     :num(S.alloc.certain)+num(S.alloc.income)>0?'已設定的定存或配息投入也會先扣除，再計算留在戶頭的金額。'
     :'這筆戶頭金額會列入現金試算。';
   $('entryAssetBudget').innerHTML=investmentAllocationHTML(missingCash)+`<p class="hint entry-invest-note${!missingCash&&(budget.surplus<0||budget.over>0)?' bad':''}">${message}</p>`;
@@ -2197,7 +2200,7 @@ function renderSocial(){const s=socS(),cur=S.stab||'labor';
   const o=socOptions();let tot=0,lump=0;const lines=[];
   for(const g in s.pick){const id=s.pick[g];if(!id||id==='none'||!o[g])continue;const x=o[g].find(v=>v.id===id);if(!x)continue;tot+=x.monthly||0;lump+=x.lump||0;lines.push(`<div class="socline">${x.label}：${x.monthly?fmt(x.monthly)+' 元／月':wan(x.lump)}（${x.age} 歲起）${x.monthly?`<label class="chk"><input type="checkbox" data-soccpi="${g}" ${socCpi(g)?'checked':''}> 隨物價調整</label>`:''}</div>`)}
   const who=socWho(),wn=who==='sp'?esc(SP().name||'配偶'):esc(S.client||'本人');
-  $('socialSide').innerHTML=`<h2>社會保險</h2><p class="lead">先算政府和公司會給多少，這是客戶最容易忽略的「隱形資產」。算好後選「月領」或「一次領」，就會帶進四象限和全生涯圖。</p>
+  $('socialSide').innerHTML=`<h2>社會保險</h2><p class="lead">先算政府和公司會給多少，這是最容易被忽略的「隱形資產」。算好後選「月領」或「一次領」，就會帶進四象限和全生涯圖。</p>
     ${spOn()?`<div class="grp"><h3>幫誰試算</h3><div class="seg"><button type="button" class="${who==='me'?'on':''}" data-socwho="me">${esc(S.client||'本人')}（${S.age} 歲）</button><button type="button" class="${who==='sp'?'on':''}" data-socwho="sp">${esc(SP().name||'配偶')}（${num(SP().age)} 歲）</button></div>${who==='sp'?`<p class="hint">正在幫<b>${wn}</b>試算，帶入的金額會算在配偶身上，年齡也以配偶為準。</p>`:''}</div>`:`<p class="hint">在四象限第 ① 步勾選「有配偶」，就能在這裡幫配偶試算。</p>`}
     <div class="smenu">${Object.keys(SCH).map(k=>`<button type="button" class="${cur===k?'on':''}" data-stab="${k}">${SCH[k].name}<small>${SCH[k].sub}</small></button>`).join('')}</div>
     <div class="grp"><h3>${wn}已帶入積木桌</h3>${lines.length?`<div class="callout" style="margin-top:0">${lines.join('')}<b>每月合計 ${fmt(tot)} 元</b>${lump?`，一次領合計 ${wan(lump)}`:''}</div>`:'<p class="muted" style="font-size:.88em">還沒有選擇。每個制度算好後，按「月領」或「一次領」帶入。</p>'}
@@ -2356,7 +2359,7 @@ function renderPalette(){$('palette').innerHTML=
 
 function renderGantt(){const g=$('gantt');
   document.querySelectorAll('#tlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.tlv===(S.tlView||'gantt')));$('palette').hidden=S.tlView==='road';
-  if(S.tlView==='road'){g.innerHTML=`<div class="roadwrap">${roadSVG()}</div><p class="muted" style="margin:6px 4px">給客戶看的版本：沿著這條路走，每一站就是人生的里程碑。要新增或調整目標，切回「甘特圖」。</p>`;return}
+  if(S.tlView==='road'){g.innerHTML=`<div class="roadwrap">${roadSVG()}</div><p class="muted" style="margin:6px 4px">沿著這條路走，每一站就是人生的里程碑。要新增或調整目標，切回「甘特圖」。</p>`;return}
   const{a0,a1,n}=tlRange();
   const avail=g.clientWidth||900;COLW=Math.max(18,Math.floor((avail-LBLW-2)/n));
   const W=n*COLW;
@@ -2804,7 +2807,7 @@ function legacyReport(page,no){const E=calcEstate(),X=calcIncTax(),I=calcInsLega
 
 function lf(k,label,unit,o={}){const v=lg()[k],money=unit==='元';return `<div class="f"><label>${label}</label><div class="inp"><input type="text" inputmode="decimal" data-lg="${k}" ${money?'data-money':''} value="${money?fmt(v):v}"><span class="u">${unit}</span></div>${o.hint?`<div class="hint">${o.hint}</div>`:''}</div>`}
 function renderLegacy(){const L=lg();
-  $('legacySide').innerHTML=`<h2>傳承與稅務</h2><p class="lead">看客戶走了之後，家人要繳多少遺產稅、實際拿到多少；用保險金指定受益人、生前贈與，又會差多少。也順便估算每年的綜合所得稅。</p>
+  $('legacySide').innerHTML=`<h2>傳承與稅務</h2><p class="lead">看萬一走了之後，家人要繳多少遺產稅、實際拿到多少；用保險金指定受益人、生前贈與，又會差多少。也順便估算每年的綜合所得稅。</p>
     <div class="grp" style="margin-top:0"><h3>遺產稅試算</h3>${lf('atAge','假設幾歲發生繼承','歲',{hint:`現在 ${S.age} 歲；填 ${S.age} 就是「如果現在發生」`})}
       <div class="row2">${lf('parents','父母健在','人')}${lf('disab','重度身障家屬','人')}</div>
       <p class="hint">配偶、子女自動從四象限第 ① 步的家庭成員帶入。</p></div>
@@ -3093,8 +3096,8 @@ function followUpHTML(){
   return `<div id="entryReportMount"></div>
   <section class="entry-follow-up">
     <h2>想知道這個差距怎麼補？</h2>
-    <p>可以和顧問一起討論退休時間、每月投入和生活預算。</p>
-    ${example?'<p class="hint">回到自己的規劃後，就能送出諮詢。</p>':reportContactRoute?'<p class="hint">可用下方固定的「請顧問一起看」留下聯絡方式。</p>':'<p class="hint">線上諮詢接收尚未開通。你可以先保存財務報告。</p>'}
+    <p>可以和小漆一起討論退休時間、每月投入和生活預算。</p>
+    ${example?'<p class="hint">回到自己的規劃後，就能送出諮詢。</p>':!HAS_FORMS?'<p class="hint">按下方「傳給小漆看」，就能一鍵把這次的重點傳到 LINE。</p>':reportContactRoute?'<p class="hint">可用下方固定的「請顧問一起看」留下聯絡方式。</p>':'<p class="hint">線上諮詢接收尚未開通。你可以先保存財務報告。</p>'}
   </section>`;
 }
 
@@ -3338,7 +3341,7 @@ function cardPNG(){const H=healthItems(),N=nextSteps(H),sim=lifeSim(),rc=calcRet
   const col={g:'#2c8152',y:'#b97a1c',r:'#c0392b',n:'#9aa8a4'};
   c.fillStyle='#edf4ff';c.fillRect(0,0,W,Ht);
   rr(0,0,W,300,0,'#155de0');const d=new Date();
-  txt('財務健康檢查',70,130,72,'#fff',900);txt(`${S.client||'客戶'}　·　${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`,70,210,38,'rgba(255,255,255,.9)',500);
+  txt('財務健康檢查',70,130,72,'#fff',900);txt(`${S.client||'我的規劃'}　·　${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`,70,210,38,'rgba(255,255,255,.9)',500);
   const cnt=l=>H.filter(x=>x.lv===l).length;txt(`健康 ${cnt('g')}　注意 ${cnt('y')}　要處理 ${cnt('r')}`,70,265,34,'#fff',700);
   H.forEach((x,i)=>{const cx=70+(i%2)*480,cy=340+Math.floor(i/2)*200;rr(cx,cy,460,180,28,'#fff',col[x.lv]);
     c.beginPath();c.arc(cx+410,cy+48,20,0,7);c.fillStyle=col[x.lv];c.fill();
@@ -3348,7 +3351,7 @@ function cardPNG(){const H=healthItems(),N=nextSteps(H),sim=lifeSim(),rc=calcRet
   k.forEach((v,i)=>{const x=70+i*313+156;txt(v[0],x,y+65,28,'#405879',600,'center');txt(v[1],x,y+130,46,'#122744',900,'center')});
   y=1200;txt('接下來可以先做的事',70,y,44,'#122744',900);y+=30;
   (N.length?N:[{icon:'✅',t:'六個燈都很健康',d:'接下來每年檢查一次，跟著人生調整'}]).forEach((n,i)=>{rr(70,y+20,940,160,24,'#fff');txt(`${i+1}. ${n.icon} ${n.t}`,100,y+80,36,'#103e98',800);wrap(n.d,100,y+130,880,30,'#405879',40);y+=175});
-  txt(S.advisor?`規劃顧問　${S.advisor}`:'規劃顧問',70,1825,34,'#122744',700);
+  txt(S.advisor?`規劃顧問　${S.advisor}`:'小漆學長｜特許財務規劃師 FChFP',70,1825,34,'#122744',700);
   wrap('本圖卡為財務規劃教學試算，依客戶提供的資料與假設計算，不代表任何商品的報酬或保證。',70,1866,940,24,'#7a8a86',32);
   return cv.toDataURL('image/png')}
 function downloadCard(){const url=cardPNG(),a=document.createElement('a'),d=new Date();a.href=url;a.download=`${(S.client||'客戶').replace(/[\\/:*?"<>|（）()]/g,'')}_財務健康卡_${d.getFullYear()}${d.getMonth()+1}${d.getDate()}.png`;document.body.appendChild(a);a.click();a.remove();
@@ -3608,7 +3611,7 @@ function openSummary(){const{url,sim}=chartImage();const rc=calcRetire(),em=calc
   const tax=typeof legacySummary==='function'?legacySummary():'';
   const html=`<div class="sumbar"><b>一頁摘要</b><span class="muted sum-print-help">按「列印／存成 PDF」開啟裝置的列印選單。</span><span class="sum-toolbar-spacer" style="flex:1"></span><button class="btn ghost" type="button" data-report="1">📑 完整報告書</button><button class="btn ghost" type="button" data-card="1">下載手機圖卡</button><button class="btn" type="button" id="sumPrint">列印／存成 PDF</button><button class="btn ghost" type="button" id="sumClose">關閉</button></div>
   <div class="page" id="sumPage">
-    <header class="sh"><div class="smark"><i></i><i></i><i></i><i></i></div><div><h1>財務規劃一頁摘要</h1><p>${esc(S.client||'客戶')}　·　${date}</p></div>
+    <header class="sh"><div class="smark"><i></i><i></i><i></i><i></i></div><div><h1>財務規劃一頁摘要</h1><p>${esc(S.client||'我的規劃')}　·　${date}</p></div>
       <label class="sadv">規劃顧問<input type="text" id="advName" value="${esc(S.advisor||'')}" placeholder="姓名"></label></header>
     ${entryScopeNote()}${healthStrip(missing)}
     ${S.entryFixedInvestment?`<section class="sbox"><h2>每月投資與存款</h2>${investmentAllocationHTML(entryMissing().includes('每月收支'))}<p class="note">投資年化報酬率假設：${num(S.assume.rGrow)}%</p></section>`:''}
@@ -3698,7 +3701,7 @@ function rTimelineSVG(sim){const a0=S.age,a1=S.lifeEnd,LW=118,W=760,X=a=>LW+(cla
 const rSay=t=>`<p class="rsay">💬 ${t}</p>`;
 
 function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healthItems(),R=ratioItems(),d=new Date(),date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
-  const cn=esc(S.client||'客戶'),adv=esc(S.advisor||''),fam=hasFam(),on=k=>esc(ownName(k));
+  const cn=esc(S.client||'我的規劃'),adv=esc(S.advisor||''),fam=hasFam(),on=k=>esc(ownName(k));
   const inc=incM(),exp=expM(),sur=inc-exp,liq=liqSum(),oth=assetSum('other'),dT=debtSum(),ta=assetSum(),net=ta-dT,last=sim.astT[sim.astT.length-1];
   const astImg=chartImage().url;
   const pages=[];let pn=0;const page=(title,lead,body)=>{pn++;pages.push(`<section class="rpage"><header class="rph"><span>${cn}・財務規劃報告書</span><span>${date}</span></header><h2 class="rh2">${title}</h2>${lead?`<p class="rlead">${lead}</p>`:''}${body}<footer class="rpf"><span>${adv?`規劃顧問 ${adv}`:''}</span><span>${pn}</span></footer></section>`)};
@@ -3834,7 +3837,7 @@ function caseCreate(f){caseFlush();const from=f.from;let d=from==='guided-exampl
   S=d;normalize();c.data=S;CS.cur=c.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}c.snap=snapOf();csSave();init();casesClose();caseLockBar();toast(`已新增 ${c.name}，從第 ① 步開始輸入`)}
 function caseDup(id){caseFlush();const o=CS.list.find(x=>x.id===id);if(!o)return;const c=caseNew(o.name+'（複本）',clone(o.data));c.data.client=c.name;Object.assign(c,{stage:o.stage,contact:o.contact,note:o.note,snap:o.snap,age:o.age});CS.list.push(c);csSave();renderCases();toast('已複製')}
 function caseDel(id){const c=CS.list.find(x=>x.id===id);if(!c)return;
-  if(!confirm(`要刪除「${c.name}」這個案件嗎？\n\n裡面所有試算資料都會刪除，無法復原。`))return;
+  if(!confirm(`要刪除「${c.name}」這份規劃嗎？\n\n裡面所有試算資料都會刪除，無法復原。`))return;
   CS.list=CS.list.filter(x=>x.id!==id);CS.gone[id]=Date.now();
   if(CS.cur===id){if(CS.list.length){const n=CS.list.slice().sort((a,b)=>b.updated-a.updated)[0];CS.cur=n.id;S=clone(n.data);normalize();if(!caseLocked(n))n.data=S}
     else{const A=S.assume;S=blank();S.assume=A;normalize();const n=caseNew('',S);CS.list.push(n);CS.cur=n.id}
@@ -3858,39 +3861,39 @@ function ago(t){const s=(Date.now()-t)/1000;if(s<60)return'剛剛';if(s<3600)ret
 function casesOpen(){caseFlush();let el=$('cases');if(!el){el=document.createElement('div');el.id='cases';el.className='casesov';document.body.appendChild(el);el.addEventListener('click',casesClick);el.addEventListener('input',casesInput);el.addEventListener('change',casesInput)}
   CV.mode='list';el.hidden=false;document.body.classList.add('casesopen');renderCases()}
 function casesClose(){const el=$('cases');if(el)el.hidden=true;document.body.classList.remove('casesopen')}
-function renderCases(){const el=$('cases');if(!el||el.hidden)return;el.innerHTML=`<div class="casesbox" role="dialog" aria-label="客戶案件">${CV.mode==='list'?casesListHTML():caseFormHTML()}</div>`;
+function renderCases(){const el=$('cases');if(!el||el.hidden)return;el.innerHTML=`<div class="casesbox" role="dialog" aria-label="${document.body.classList.contains('guided-entry')?'我的規劃':'客戶案件'}">${CV.mode==='list'?casesListHTML():caseFormHTML()}</div>`;
   if(CV.mode!=='list')el.querySelector('[name=name]')?.focus()}
-function casesListHTML(){const td=today(),q=CV.q.trim().toLowerCase();
+function casesListHTML(){const td=today(),q=CV.q.trim().toLowerCase(),V=document.body.classList.contains('guided-entry');
   const ARCH=CV.stage==='__arch';let L=CS.list.filter(c=>(ARCH?c.arch:!c.arch)&&(ARCH||!CV.stage||c.stage===CV.stage)&&(!q||(c.name+' '+c.contact+' '+c.note).toLowerCase().includes(q)));
   const nk=c=>c.next||'9999';L.sort(CV.sort==='name'?(a,b)=>a.name.localeCompare(b.name,'zh-Hant'):CV.sort==='updated'?(a,b)=>b.updated-a.updated:(a,b)=>nk(a).localeCompare(nk(b))||b.updated-a.updated);
   const act=activeCases(),cnt=s=>act.filter(c=>c.stage===s).length,due=act.filter(c=>c.next&&c.next<=td).length,nArch=CS.list.length-act.length;
   const rows=L.map(c=>{const s=c.snap,od=c.next&&c.next<td,tdy=c.next===td;
     return`<tr class="${c.id===CS.cur?'cur':''}"><td><button class="cname" type="button" data-csopen="${c.id}"><b>${esc(c.name)}</b>${c.id===CS.cur?'<em>目前開啟</em>':''}${c.arch?'<em class="arch">已封存</em>':''}</button><small>${c.age?c.age+' 歲':''}${c.contact?(c.age?'・':'')+esc(c.contact):''}</small>${c.note?`<small class="cnote">${esc(c.note)}</small>`:''}</td>
-      <td><select data-csstage="${c.id}" style="--sc:${STAGE_C[c.stage]||'#5b6b67'}" aria-label="案件階段">${STAGES.map(x=>`<option${x===c.stage?' selected':''}>${x}</option>`).join('')}</select></td>
-      <td><input type="date" data-csnext="${c.id}" value="${c.next||''}" class="${od?'od':tdy?'td':''}" aria-label="下次聯絡日">${od?'<small class="odt">已過期</small>':tdy?'<small class="tdt">今天</small>':''}</td>
+      ${V?'':`<td><select data-csstage="${c.id}" style="--sc:${STAGE_C[c.stage]||'#5b6b67'}" aria-label="案件階段">${STAGES.map(x=>`<option${x===c.stage?' selected':''}>${x}</option>`).join('')}</select></td>
+      <td><input type="date" data-csnext="${c.id}" value="${c.next||''}" class="${od?'od':tdy?'td':''}" aria-label="下次聯絡日">${od?'<small class="odt">已過期</small>':tdy?'<small class="tdt">今天</small>':''}</td>`}
       <td class="num ${s&&s.sur<0?'bad':''}">${s?fmt(s.sur):'—'}</td><td class="num ${s&&s.dep!=null?'bad':'good'}">${s?(s.dep!=null?s.dep+' 歲':'夠用'):'—'}</td>
       <td class="muted">${ago(c.updated)}</td>
-      <td class="cact"><button class="btn sm" type="button" data-csopen="${c.id}">開啟</button><button class="tbtn sm" type="button" data-csedit="${c.id}" title="編輯基本資料">編輯</button><button class="tbtn sm" type="button" data-csdup="${c.id}" title="複製這個案件">複製</button><button class="tbtn sm" type="button" data-csarch="${c.id}" data-on="${c.arch?0:1}" title="${c.arch?'取消封存':'封存：已成交或暫停追蹤'}">${c.arch?'取消封存':'封存'}</button><button class="tbtn sm del" type="button" data-csdel="${c.id}" title="刪除" aria-label="刪除">🗑</button></td></tr>`}).join('');
-  return`<div class="chead"><h2>客戶案件 <span class="muted">進行中 ${act.length} 位</span></h2><span style="flex:1"></span><button class="btn" type="button" data-csnew="1">＋ 新增客戶案件</button><button class="tbtn" type="button" data-csclose="1" aria-label="關閉">✕</button></div>
-    <div class="cfilter"><input type="search" data-csq="1" value="${esc(CV.q)}" placeholder="搜尋姓名、聯絡方式、備註">
-      <div class="cchips"><button type="button" class="chip ${!CV.stage?'on':''}" data-csstagef="">進行中 ${act.length}</button>${STAGES.map(s=>`<button type="button" class="chip ${CV.stage===s?'on':''}" data-csstagef="${s}">${s} ${cnt(s)}</button>`).join('')}<button type="button" class="chip ghost ${ARCH?'on':''}" data-csstagef="__arch">已封存 ${nArch}</button></div>
-      <label class="csort">排序<select data-cssort="1"><option value="next"${CV.sort==='next'?' selected':''}>下次聯絡日</option><option value="updated"${CV.sort==='updated'?' selected':''}>最近更新</option><option value="name"${CV.sort==='name'?' selected':''}>姓名</option></select></label></div>
-    ${due?`<div class="cdue">📅 有 <b>${due}</b> 位客戶今天或之前該聯絡了</div>`:''}
-    <div class="ctblw"><table class="ctbl"><thead><tr><th>客戶</th><th>階段</th><th>下次聯絡</th><th class="num">月結餘</th><th class="num">資產用完</th><th>更新</th><th></th></tr></thead><tbody>${rows||`<tr><td colspan="7" class="cempty">${ARCH?'沒有封存的客戶':CS.list.length?'找不到符合的客戶':'還沒有客戶案件，按「＋ 新增客戶案件」開始'}</td></tr>`}</tbody></table></div>
+      <td class="cact"><button class="btn sm" type="button" data-csopen="${c.id}">開啟</button><button class="tbtn sm" type="button" data-csedit="${c.id}" title="編輯基本資料">編輯</button><button class="tbtn sm" type="button" data-csdup="${c.id}" title="${V?'複製這份規劃':'複製這個案件'}">複製</button><button class="tbtn sm" type="button" data-csarch="${c.id}" data-on="${c.arch?0:1}" title="${c.arch?'取消封存':V?'封存：先收起來，不刪除':'封存：已成交或暫停追蹤'}">${c.arch?'取消封存':'封存'}</button><button class="tbtn sm del" type="button" data-csdel="${c.id}" title="刪除" aria-label="刪除">🗑</button></td></tr>`}).join('');
+  return`<div class="chead"><h2>${V?'我的規劃':'客戶案件'} <span class="muted">${V?`共 ${act.length} 份`:`進行中 ${act.length} 位`}</span></h2><span style="flex:1"></span><button class="btn" type="button" data-csnew="1">${V?'＋ 新增一份規劃':'＋ 新增客戶案件'}</button><button class="tbtn" type="button" data-csclose="1" aria-label="關閉">✕</button></div>
+    <div class="cfilter"><input type="search" data-csq="1" value="${esc(CV.q)}" placeholder="${V?'搜尋名稱、備註':'搜尋姓名、聯絡方式、備註'}">
+      <div class="cchips"><button type="button" class="chip ${!CV.stage?'on':''}" data-csstagef="">${V?'全部':'進行中'} ${act.length}</button>${V?'':STAGES.map(s=>`<button type="button" class="chip ${CV.stage===s?'on':''}" data-csstagef="${s}">${s} ${cnt(s)}</button>`).join('')}<button type="button" class="chip ghost ${ARCH?'on':''}" data-csstagef="__arch">已封存 ${nArch}</button></div>
+      <label class="csort">排序<select data-cssort="1">${V?'':`<option value="next"${CV.sort==='next'?' selected':''}>下次聯絡日</option>`}<option value="updated"${CV.sort==='updated'?' selected':''}>最近更新</option><option value="name"${CV.sort==='name'?' selected':''}>${V?'名稱':'姓名'}</option></select></label></div>
+    ${due&&!V?`<div class="cdue">📅 有 <b>${due}</b> 位客戶今天或之前該聯絡了</div>`:''}
+    <div class="ctblw"><table class="ctbl"><thead><tr><th>${V?'名稱':'客戶'}</th>${V?'':'<th>階段</th><th>下次聯絡</th>'}<th class="num">月結餘</th><th class="num">資產用完</th><th>更新</th><th></th></tr></thead><tbody>${rows||`<tr><td colspan="${V?5:7}" class="cempty">${V?(ARCH?'沒有封存的規劃':CS.list.length?'找不到符合的規劃':'還沒有規劃，按「＋ 新增一份規劃」開始'):ARCH?'沒有封存的客戶':CS.list.length?'找不到符合的客戶':'還沒有客戶案件，按「＋ 新增客戶案件」開始'}</td></tr>`}</tbody></table></div>
     <div class="cfoot"><button class="tbtn" type="button" data-csexport="1">下載備份檔</button><label class="tbtn cimp">匯入備份檔<input type="file" accept=".json,application/json" data-csimport="1" hidden></label><span class="muted">資料存在這台裝置的瀏覽器。</span></div>`}
-function caseFormHTML(){const c=CV.edit?CS.list.find(x=>x.id===CV.edit):null,isNew=!c,short=entryMode==='new'&&isNew;
-  return`<div class="chead"><h2>${isNew?'新增客戶案件':'編輯客戶資料'}</h2><span style="flex:1"></span><button class="tbtn" type="button" data-csback="1">← 回清單</button></div>
+function caseFormHTML(){const c=CV.edit?CS.list.find(x=>x.id===CV.edit):null,isNew=!c,short=entryMode==='new'&&isNew,V=document.body.classList.contains('guided-entry');
+  return`<div class="chead"><h2>${V?(isNew?'新增一份規劃':'編輯這份規劃'):isNew?'新增客戶案件':'編輯客戶資料'}</h2><span style="flex:1"></span><button class="tbtn" type="button" data-csback="1">← 回清單</button></div>
   <form class="cform" data-csform="${c?c.id:''}" autocomplete="off">
-    <label><span>${short?'你想怎麼稱呼這份規劃？':'客戶稱呼'} <i>*</i></span><input name="name" required maxlength="40" value="${esc(c?.name||'')}" placeholder="例如：王先生、Kevin"></label>
+    <label><span>${short||V?'你想怎麼稱呼這份規劃？':'客戶稱呼'} <i>*</i></span><input name="name" required maxlength="40" value="${esc(c?.name||'')}" placeholder="${V?'例如：我的退休計畫、Kevin':'例如：王先生、Kevin'}"></label>
     <label><span>年齡</span><input name="age" type="number" inputmode="numeric" min="18" max="90" ${short?'required':''} value="${c?.age||''}" placeholder="例如 35"></label>
-    ${short?'<p class="wide note">稱呼可用暱稱。年齡用於規劃時間線。</p><details class="wide entry-disclosure"><summary>更多案件設定</summary><div class="entry-case-meta">':''}
-    <label><span>案件階段</span><select name="stage">${STAGES.map(x=>`<option${x===(c?.stage||'初次面談')?' selected':''}>${x}</option>`).join('')}</select></label>
+    ${short?'<p class="wide note">稱呼可用暱稱。年齡用於規劃時間線。</p><details class="wide entry-disclosure"><summary>'+(V?'更多設定':'更多案件設定')+'</summary><div class="entry-case-meta">':''}
+    ${V?'':`<label><span>案件階段</span><select name="stage">${STAGES.map(x=>`<option${x===(c?.stage||'初次面談')?' selected':''}>${x}</option>`).join('')}</select></label>
     <label><span>下次聯絡日</span><input name="next" type="date" value="${c?.next||''}"></label>
-    <label class="wide"><span>聯絡方式</span><input name="contact" maxlength="60" value="${esc(c?.contact||'')}" placeholder="電話或 LINE（選填）"></label>
-    <label class="wide"><span>備註</span><textarea name="note" rows="3" maxlength="300" placeholder="例如：朋友介紹、關心小孩教育金、下次帶配偶來">${esc(c?.note||'')}</textarea></label>
+    <label class="wide"><span>聯絡方式</span><input name="contact" maxlength="60" value="${esc(c?.contact||'')}" placeholder="電話或 LINE（選填）"></label>`}
+    <label class="wide"><span>備註</span><textarea name="note" rows="3" maxlength="300" placeholder="${V?'例如：想先算小孩教育金':'例如：朋友介紹、關心小孩教育金、下次帶配偶來'}">${esc(c?.note||'')}</textarea></label>
     ${isNew?`<fieldset class="wide"><legend>起始資料</legend>
       <label class="radio"><input type="radio" name="from" value="blank" checked> 空白，從第 ① 步開始輸入</label>
-      <label class="radio"><input type="radio" name="from" value="copy"> 複製目前畫面的數字（${esc(S.client||'目前案件')}），再修改</label>
+      <label class="radio"><input type="radio" name="from" value="copy"> 複製目前畫面的數字（${esc(S.client||'目前規劃')}），再修改</label>
       <label class="radio"><input type="radio" name="from" value="demo"> 範例資料，用來示範</label></fieldset>`:''}
     ${short?'</div></details>':''}
     <div class="wide cformact"><button class="tbtn" type="button" data-csback="1">取消</button><button class="btn" type="submit">${short?'開始填寫收支':isNew?'建立並開始試算':'儲存'}</button></div>
@@ -4237,7 +4240,6 @@ $('clearBtn').onclick=()=>{if(!confirm('要把所有數字歸零，從第 ① �
 function applyBig(){document.documentElement.classList.toggle('big',!!S.big);$('bigBtn').classList.toggle('on',!!S.big)}
 let RT;window.addEventListener('resize',()=>{clearTimeout(RT);RT=setTimeout(()=>refresh(true),150)});
 const entryMode=new URLSearchParams(location.search).get('input')||'continue';
-const HAS_FORMS=/(^|\.)netlify\.app$/.test(location.hostname);
 const reportContactRoute=document.documentElement.dataset.reportContactRoute==='/api/report-contact'?'/api/report-contact':null;
 const unlockedReportCases=new Set(),unlockedGrowthCases=new Set();
 $('reportEmailForm').onsubmit=submitReportEmail;
@@ -4600,7 +4602,36 @@ function updateContactMethod(){
   $('contactEmail').disabled=phone;
 }
 
+/* 沒有表單後台（GitHub Pages）：把 3 行重點帶進 LINE，訪客選小漆、按傳送就好 */
+const XIAOCHI_LINE='https://line.me/ti/p/d-mvnD2T2r';
+function lineSummary(){
+  const r=calcRetire(),s=surplusM(),one=!Number.isFinite(r.addM),hasBudget=num(S.retire.expM)>0;
+  const gapLine=!hasBudget?'退休生活預算還沒填':r.gap>0?`退休時還差約 ${wan(r.gap)}，${one?'需要一次補足':`每月需多存約 ${fmt(Math.ceil(r.addM))} 元`}`:'依目前設定，退休資金預估可達標';
+  return `小漆你好，我在你的網站用財務航線算了一下，想請你幫我看看：\n・現在 ${S.age} 歲，預計 ${S.retireAge} 歲退休\n・每月結餘約 ${fmt(Math.round(s))} 元\n・${gapLine}`;
+}
+function showLineShare(){
+  let d=$('lineShare');
+  if(!d){
+    d=document.createElement('dialog');d.id='lineShare';d.setAttribute('aria-labelledby','lineShareTitle');
+    d.innerHTML=`<h2 id="lineShareTitle">傳給小漆一起看</h2><p>下面是這次試算的重點，不含你的姓名和聯絡方式。</p>
+      <pre id="lineShareText" style="white-space:pre-wrap;font:inherit;font-size:.95em;margin:8px 0 14px;padding:12px 14px;border:1px solid #c6d9f3;border-radius:12px;background:#f4f8ff"></pre>
+      <a class="btn" id="lineShareGo" target="_blank" rel="noopener" style="display:flex;justify-content:center;align-items:center;gap:8px;background:#06c755;border-color:#06c755;color:#fff;text-decoration:none;min-height:48px;font-weight:700">傳到 LINE 問小漆</a>
+      <p class="hint" style="margin:10px 0 0">LINE 打開後，選「小漆學長」再按傳送就好。還沒加好友？<a href="${XIAOCHI_LINE}" target="_blank" rel="noopener">先加小漆的 LINE</a>。</p>
+      <p class="hint" id="lineShareMsg" role="status" style="margin:6px 0 0"></p>
+      <div class="entry-report-actions"><a class="tbtn" id="lineShareMail" style="text-decoration:none">改用 Email</a><button class="tbtn" id="lineShareClose" type="button">返回結果</button></div>`;
+    document.body.append(d);
+    $('lineShareClose').addEventListener('click',()=>d.close());
+    $('lineShareGo').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('lineShareText').textContent);$('lineShareMsg').textContent='內容也已複製，LINE 沒帶入文字的話，直接貼上即可。'}catch{}});
+  }
+  const text=lineSummary();
+  $('lineShareText').textContent=text;$('lineShareMsg').textContent='';
+  $('lineShareGo').href='https://line.me/R/share?text='+encodeURIComponent(text);
+  $('lineShareMail').href='mailto:seven770523@gmail.com?subject='+encodeURIComponent('【財務航線】想請小漆一起看')+'&body='+encodeURIComponent(text);
+  d.showModal();
+}
+
 function showReportContact(){
+  if(!HAS_FORMS){showLineShare();return}
   if(!reportContactRoute)return;
   $('reportContactStatus').textContent='';
   updateContactMethod();

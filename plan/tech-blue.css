@@ -622,3 +622,13 @@ body.guided-entry {
   .retirement-goal-grid,.goal-metrics-c { grid-template-columns:1fr; }
   .retirement-goal-card strong { font-size:1.125rem; }
 }
+
+/* ===== 跟小漆學長首頁一致：頂部用深夜藍與金色，字型用思源 ===== */
+body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif}
+.entry-top{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;background:linear-gradient(180deg,#0c1b2c,#08131f);border:1px solid rgba(173,205,232,.16);box-shadow:0 10px 24px -16px #08131f}
+.entry-top a{color:#edf3fa;text-decoration:none;font-family:"Noto Serif TC",serif;font-weight:700;font-size:1.02rem}
+.entry-top a::after{content:"財務航線";display:block;font-family:"Noto Sans TC",sans-serif;font-size:10px;font-weight:700;letter-spacing:.25em;color:#e3c58a;margin-top:1px}
+.entry-top .tbtn{background:transparent;color:#e7f1fb;border-color:rgba(181,209,228,.45)}
+.entry-top .tbtn:hover{background:rgba(181,209,228,.12)}
+.top{background:linear-gradient(180deg,#0c1b2c,#08131f);border-color:rgba(173,205,232,.16)}
+.entry-nav .entry-top a,body .entry-top a{color:#edf3fa}

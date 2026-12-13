@@ -313,3 +313,56 @@ h2 { font-size:clamp(1.35rem,3vw,1.75rem) }
 
 .home-back{margin-left:auto;color:inherit;opacity:.78;font-size:14px;text-decoration:none;white-space:nowrap}
 .home-back:hover,.home-back:focus-visible{opacity:1;text-decoration:underline}
+
+/* ===== 跟小漆學長首頁一致：深夜藍底、冰藍重點、金色小標、思源字型（放最後，蓋過上面的淺色版） ===== */
+body{--ink:#edf3fa;--muted:#9db1c6;--line:rgba(173,205,232,.16);--page:#08131f;--gold:#e3c58a;--ice:#b5d1e4;
+  background:#08131f;color:var(--ink);font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif}
+body h1,body h2{font-family:"Noto Serif TC",serif;letter-spacing:0}
+body .site-header{background:rgba(8,19,31,.85);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+body .brand{display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.2;color:#edf3fa}
+body .brand b{font-family:"Noto Serif TC",serif;font-size:19px}
+body .brand span{font-size:10px;letter-spacing:.25em;color:var(--gold)}
+body .home-back{color:var(--muted);text-decoration:none;font-size:.92rem}
+body .home-back:hover{color:#fff}
+body .hero{color:var(--ink);background:radial-gradient(ellipse at 85% 0%,rgba(91,150,200,.32),transparent 60%),linear-gradient(180deg,#0c1b2c,#08131f)}
+body .hero h1 span{color:var(--ice)}
+body .hero-copy p,body .hero-copy>small{color:var(--muted)}
+body .hero .secondary{background:transparent;border-color:rgba(181,209,228,.45);color:#e7f1fb}
+body .hero .secondary:hover{background:rgba(181,209,228,.1)}
+body .example{background:linear-gradient(180deg,#10233a,#0c1b2c);color:var(--ink);border-color:var(--line);box-shadow:0 18px 40px -20px #000}
+body .example figcaption,body .balance span,body .cash-legend dt,body .example-next{color:var(--muted)}
+body .balance strong,body .example-total b{color:var(--ice)}
+body .income-tile{background:rgba(181,209,228,.06);border-color:var(--line);color:var(--ink)}
+body .example-mark{background:rgba(181,209,228,.12)}
+body .example-mark i{background:var(--ice)}
+body .cash-bar i,body .cash-legend dt::before{background:#5b96c8}
+body .cash-bar i:nth-child(2),body .cash-legend div:nth-child(2) dt::before{background:var(--gold)}
+body .risk-card{background:linear-gradient(180deg,#10233a,#0c1b2c);border-color:var(--line);color:var(--ink)}
+body .risk-card p,body .risk-card li{color:var(--muted)}
+body .risk-card strong{color:#fff}
+body .journey-list li{background:linear-gradient(180deg,#10233a,#0c1b2c);border-color:var(--line);border-block-start:3px solid var(--gold)}
+body .journey-list p,body .more dl,body .more dd{color:var(--muted)}
+body .step-icon{background:rgba(227,197,138,.14);color:var(--gold)}
+body .more{color:var(--ice);border-top-color:var(--line)}
+body .more dt{color:var(--ink)}
+body .more a{color:var(--gold)}
+/* 兩種開始方式 */
+.pick-path{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 14px}
+.path-card{display:flex;flex-direction:column;gap:4px;padding:16px 16px 14px;border-radius:16px;text-decoration:none;color:#edf3fa;
+  border:1px solid rgba(181,209,228,.35);background:rgba(16,35,58,.85);transition:transform .2s,border-color .2s}
+.path-card:hover{transform:translateY(-2px);border-color:#b5d1e4}
+.path-card b{font-size:1.05rem;line-height:1.4}
+.path-card small{color:#9db1c6;font-size:.88rem;line-height:1.5}
+.path-time{align-self:flex-start;font-size:.75rem;font-weight:700;letter-spacing:.08em;color:#e3c58a;border:1px solid rgba(227,197,138,.45);border-radius:999px;padding:1px 10px}
+.path-full{background:linear-gradient(100deg,#a5f0ff,#6cc8ff 55%,#7fa8ff);border-color:#c8f6ff;color:#04121f}
+.path-full small{color:#163450}
+.path-full .path-time{color:#04121f;border-color:rgba(4,18,31,.35)}
+.path-full[data-flying=true]{opacity:.85}
+@media(max-width:560px){.pick-path{grid-template-columns:1fr}}
+body .cash-dashboard .income-tile{background:rgba(181,209,228,.07);border-color:var(--line);color:var(--ink)}
+body .income-icon{background:rgba(181,209,228,.14)}
+body .cash-dashboard .cash-legend div{background:rgba(181,209,228,.07)!important;border-color:var(--line)!important}
+body .risk-card-icon{background:rgba(227,197,138,.14)}
+body .risk-card-checks,body .risk-card p{color:var(--muted)}
+body .risk-card-checks strong{color:var(--gold)}
+body .risk-card-checks li::marker{color:var(--gold)}

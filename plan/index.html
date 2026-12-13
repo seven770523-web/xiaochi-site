@@ -2,16 +2,17 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="從每月收支開始，逐步盤點資產與退休預算，整理成自己的財務報表。">
-<title>財務規劃</title>
-<link rel="stylesheet" href="home.css?v=cash-dashboard">
+<title>財務航線｜小漆學長</title>
+<link rel="stylesheet" href="home.css?v=site-theme">
 <script src="launch.js?v=rocket-start" defer></script>
 </head>
 <body>
 <header class="site-header">
   <div class="shell header-inner">
-    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>財務規劃</a>
+    <a class="brand" href="./"><b>小漆學長</b><span>財務航線</span></a>
     <a class="home-back" href="../">← 回小漆學長首頁</a>
   </div>
 </header>
@@ -21,14 +22,22 @@
       <div class="hero-copy">
         <h1 id="hero-title">每個月剩下的錢，<br><span>能為你準備什麼？</span></h1>
         <p>直接從收入、生活費和貸款月付開始，立即看見每月結餘。再補上現在的錢與退休預算，整理成一份自己的財務報表。</p>
-        <div class="hero-actions">
-          <a class="button primary launch-start" id="launchStart" href="desk.html?input=new">
-            <span class="launch-start-icon" aria-hidden="true">🚀</span>
-            <span id="launchLabel">發射火箭，開始規劃</span>
+        <div class="pick-path" role="group" aria-label="選一種開始方式">
+          <a class="path-card path-quick" href="quick-check.html">
+            <span class="path-time">1 分鐘</span>
+            <b>第一次來？先做七題快照</b>
+            <small>不用填數字，選選項就能看懂現況</small>
           </a>
-          <a class="button secondary" href="desk.html?input=continue">繼續目前案件</a>
+          <a class="path-card path-full launch-start" id="launchStart" href="desk.html?input=new">
+            <span class="path-time">約 5 分鐘</span>
+            <b><span class="launch-start-icon" aria-hidden="true">🚀</span> <span id="launchLabel">發射火箭，算出退休缺口</span></b>
+            <small>填收支和存款，算出每月結餘與退休還差多少</small>
+          </a>
         </div>
-        <small>收入與支出可以先填估算值。資料存在此瀏覽器，可隨時回來補填。</small>
+        <div class="hero-actions">
+          <a class="button secondary" href="desk.html?input=continue">繼續我的規劃</a>
+        </div>
+        <small>數字可以先填估算值。資料只存在你的瀏覽器，可隨時回來補填。</small>
       </div>
       <div class="launch-visual">
         <div class="launch-sky" id="launchRocket" aria-hidden="true">
