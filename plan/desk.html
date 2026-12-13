@@ -817,9 +817,10 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin1">
+<link rel="stylesheet" href="tech-blue.css?v=skin2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
+<script src="lead.js?v=1"></script>
 <script src="advice-lib.js?v=r3"></script>
 <script src="entry-fx.js?v=fx2" defer></script>
 </head>
@@ -3151,9 +3152,40 @@ function instantAnswerHTML(){
     ${a.ratios?`<p class="ia-sub">給你的建議（${a.band}）</p>`:''}
     ${a.acts.length?`<ol class="ia-acts">${a.acts.map(x=>`<li><b>${x.t}</b><span>${x.d}</span></li>`).join('')}</ol>`:''}
     ${a.notes.length?`<p class="ia-note">${a.notes.join(' ')}</p>`:''}
-    <p class="ia-foot">以上依固定規則自動產生，是試算參考，不是個人化建議。想聽小漆怎麼看，可以按「傳給小漆看」。</p>
+    ${leadCTAHTML(a)}
+    <p class="ia-foot">以上依固定規則自動產生，是試算參考，不是個人化建議。</p>
   </section>`;
 }
+/* 結果頁的邀請：依這個人最弱的一項，問他最在意的問題 */
+function leadTopic(a){
+  const w=(a.ratios||[]).reduce((m,r)=>!m||r.sev>m.sev?r:m,null);
+  const r=calcRetire(),gap=num(S.retire.expM)>0&&r.gap>0?r.gap:0;
+  if(surplusM()<0)return{q:'每個月入不敷出，先從哪裡止血？',t:'把結果交給小漆，我會看過你的收支，打給你一起找出最先能調的那一項。'};
+  if(w&&w.sev>=2){
+    if(w.key==='debt')return{q:'貸款壓力偏重，還款順序怎麼排？',t:'把結果交給小漆，我會看過你的貸款和收支，打給你聊怎麼排比較輕鬆。'};
+    if(w.key==='dep')return{q:'預備金不夠，先存多少、放哪裡？',t:'把結果交給小漆，我會看過你的存款和開銷，打給你聊預備金怎麼補最實際。'};
+    if(w.key==='sav')return{q:'每月存不太下來，從哪裡開始調？',t:'把結果交給小漆，我會看過你的收支，打給你一起找出可以多存的地方。'};
+  }
+  if(gap)return{q:`退休還差約 ${wan(gap)}，怎麼補比較輕鬆？`,t:'把結果交給小漆，我會看過你的數字，打給你聊幾種補缺口的組合。'};
+  return{q:'底子不錯，下一步怎麼讓錢更有效率？',t:'把結果交給小漆，我會看過你的數字，打給你聊接下來可以怎麼安排。'};
+}
+function leadCTAHTML(a){
+  if(Object.hasOwn(curCase()||{},'exampleReturn')||!(incM()>0))return '';
+  const L=leadTopic(a);
+  return `<div class="ia-cta">
+    <img src="../assets/me/head.webp" alt="小漆學長" loading="lazy">
+    <div class="ia-cta-body">
+      <p class="ia-cta-q">${L.q}</p>
+      <p class="ia-cta-t">${L.t}要不要再往下談，由你決定。</p>
+      <p class="ia-cta-who">小漆學長・特許財務規劃師 FChFP・MDRT 2024–2026</p>
+      <div class="ia-cta-act">${window.LeadForm&&LeadForm.on?'<button type="button" class="ia-cta-go" data-lead>請小漆打給我</button><button type="button" class="ia-cta-line" data-line>用 LINE 問</button>':'<button type="button" class="ia-cta-go" data-line>傳到 LINE 問小漆</button>'}</div>
+    </div>
+  </div>`;
+}
+function openLead(){const a=instantAnswer(),L=leadTopic(a);
+  window.LeadForm?.open({source:'財務航線',topic:L.t.replace('把結果交給小漆，',''),age:S.age,numbers:lineSummary()})}
+document.addEventListener('click',e=>{const b=e.target.closest('.ia-cta [data-lead],.ia-cta [data-line]');if(!b)return;
+  if(b.hasAttribute('data-lead'))openLead();else showLineShare()});
 function retirementPlanHTML(){
   const missing=entryMode?entryMissing():[];
   const budget=num(S.retire.expM);
@@ -4795,7 +4827,7 @@ function lineSummary(){
 }
 function showLineShare(){window.LineAsk?.open({source:'財務航線',numbers:lineSummary()})}
 function showReportContact(){
-  if(!HAS_FORMS){showLineShare();return}
+  if(!HAS_FORMS){if(window.LeadForm&&LeadForm.on)openLead();else showLineShare();return}
   if(!reportContactRoute)return;
   $('reportContactStatus').textContent='';
   updateContactMethod();

@@ -164,3 +164,9 @@ h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.35}
 }
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
 @keyframes card{from{opacity:0;transform:translateY(30px) rotate(2deg)}}
+/* 本人照片與資格 */
+.author{display:flex;align-items:center;gap:12px;margin:22px 0 0;padding:10px 14px 10px 10px;border-radius:999px;border:1px solid rgba(227,197,138,.3);background:rgba(255,255,255,.05);width:fit-content;max-width:100%}
+.author img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid var(--gold);flex:none}
+.author b{display:block;font-family:var(--serif);font-size:16px;line-height:1.3}
+.author span{font-size:12.5px;color:var(--gold2)}
+img.final-av{width:72px;height:72px;object-fit:cover;object-position:50% 18%;border:2px solid var(--gold);background:none}
