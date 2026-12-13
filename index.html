@@ -613,7 +613,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <li>蒐集者：小漆學長（本網站經營者）。</li>
         <li>蒐集目的：回覆你的詢問、提供基金觀察紀錄與一般財務知識交流（行銷、客戶管理與服務）。</li>
         <li>蒐集項目：你填寫的稱呼、電話、年齡、方便接電話的時段、詢問主題與留言；財務航線另含你勾選附上的試算重點。</li>
-        <li>利用期間與方式：自你提供起至你要求刪除，或蒐集目的消失為止；僅由小漆學長本人以 Email、電話或 LINE 與你聯繫，不公開、不出售、不提供給第三人。網站本身不保存你填的內容；小漆學長只會收到你自己用 Email 或 LINE 傳來的資料，以及你按「請小漆打給我」（本頁底部或財務航線）送出、存在小漆學長 Google 表單的聯絡資料。</li>
+        <li>利用期間與方式：自你提供起至你要求刪除，或蒐集目的消失為止；僅由小漆學長本人以 Email、電話或 LINE 與你聯繫，不公開、不出售、不提供給第三人。網站本身不保存你填的內容；小漆學長只會收到你自己用 Email 或 LINE 傳來的資料，以及你按「請小漆打給我」（本頁底部或財務航線）送出、存在小漆學長 Google 試算表的聯絡資料。</li>
         <li>你的權利：可隨時來信 seven770523@gmail.com 要求查詢、更正、停止聯繫或刪除你的資料。</li>
         <li>不提供資料的影響：無法解鎖基金觀察紀錄或收到回覆，但不影響瀏覽網站其他內容。</li>
       </ul>
@@ -999,9 +999,8 @@ let FUND_DATA = [];
   // cert zoom
   const dlg = $('#dlg'); $('#cert').addEventListener('click', () => dlg.showModal()); dlg.addEventListener('click', () => dlg.close());
 
-  // 「請小漆打給我」-> 小漆的 Google 表單（和財務航線同一份，資料進「網站留資名單」試算表）
-  const GF = 'https://docs.google.com/forms/d/e/1FAIpQLSeKZJULUgrqdf8v28oyc9XyWsCkpXoQUNh7z-wjhFoboGw1wA/formResponse';
-  const GE = { name: 'entry.1493902791', phone: 'entry.1828123053', age: 'entry.1326419832', time: 'entry.398069359', note: 'entry.645017715' };
+  // 「請小漆打給我」-> 直接寫進小漆的試算表「網站留資名單｜請小漆打給我」（Apps Script，程式在 apps-script/leads.gs；財務航線用同一個網址）
+  const GF = 'https://script.google.com/macros/s/AKfycbwP0f82UYWS9idu-5KcwbTJZ6UQV1zyQgwOFXtE-WaQT70vclimJVR4aB6rHL9rH9mNrA/exec';
   const f = $('#cform');
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1010,8 +1009,8 @@ let FUND_DATA = [];
     const bad = !name ? '請填寫稱呼。' : (phone.replace(/\D/g, '').length < 8 ? '請輸入正確的手機號碼。' : (!(age >= 18 && age <= 100) ? '請填寫年齡（18–100）。' : (!el('agree').checked ? '請勾選同意後再送出。' : '')));
     if (bad) { m.className = 'warn'; m.textContent = bad; return; }
     if (el('company').value) { m.className = 'ok-msg'; m.textContent = '已送出，謝謝你！'; return; }
-    const note = ['首頁', el('topic').value, el('msg').value.trim()].filter(Boolean).join('｜');
-    const body = new URLSearchParams({ [GE.name]: name, [GE.phone]: phone, [GE.age]: String(age), [GE.time]: el('time').value, [GE.note]: note });
+    const note = [el('topic').value, el('msg').value.trim()].filter(Boolean).join('｜');
+    const body = new URLSearchParams({ name, phone, age: String(age), time: el('time').value, source: '首頁', note });
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; m.className = 'fine'; m.textContent = '送出中⋯';
     try {
       await fetch(GF, { method: 'POST', mode: 'no-cors', body });

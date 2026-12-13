@@ -1,11 +1,10 @@
 /* 「請小漆打給我」留資表單：姓名、電話、年齡、方便的時段。
-   網站在 GitHub Pages 上沒有後台，資料送到小漆自己的 Google 表單。
-   還沒設定 Google 表單（ACTION 空白）時，表單不出現，按鈕改走 LINE。 */
+   網站在 GitHub Pages 上沒有後台，資料直接寫進小漆的試算表「網站留資名單｜請小漆打給我」的「名單」分頁
+   （經由小漆自己的 Google Apps Script，程式備份在 apps-script/leads.gs）。
+   ACTION 空白時，表單不出現，按鈕改走 LINE。 */
 (() => {
   const CFG = {
-    // 小漆的 Google 表單「財務航線｜請小漆打給我」，回覆在表單的「回覆」分頁
-    ACTION: 'https://docs.google.com/forms/d/e/1FAIpQLSeKZJULUgrqdf8v28oyc9XyWsCkpXoQUNh7z-wjhFoboGw1wA/formResponse',
-    F: { name: 'entry.1493902791', phone: 'entry.1828123053', age: 'entry.1326419832', time: 'entry.398069359', note: 'entry.645017715' }
+    ACTION: 'https://script.google.com/macros/s/AKfycbwP0f82UYWS9idu-5KcwbTJZ6UQV1zyQgwOFXtE-WaQT70vclimJVR4aB6rHL9rH9mNrA/exec'
   };
   const on = !!CFG.ACTION;
   const css = `
@@ -70,15 +69,11 @@
     if (digits.length < 8 || !/^[\d\s()+-]+$/.test(phone)) { msg.textContent = '電話號碼好像不完整，再確認一下。'; f.phone.focus(); return; }
     if (age && (+age < 18 || +age > 100)) { msg.textContent = '年齡請填 18 到 100 之間。'; f.age.focus(); return; }
     if (!f.agree.checked) { msg.textContent = '請勾選同意，小漆才能打給你。'; return; }
-    const note = [opts.source || '財務航線', opts.topic || '', f.withsum && f.withsum.checked ? (opts.numbers || []).join('；') : ''].filter(Boolean).join('｜');
+    const note = [opts.topic || '', f.withsum && f.withsum.checked ? (opts.numbers || []).join('；') : ''].filter(Boolean).join('｜');
     go.disabled = true; msg.textContent = '';
     try {
       if (CFG.ACTION) {
-        const body = new URLSearchParams();
-        body.set(CFG.F.name, name); body.set(CFG.F.phone, phone);
-        if (CFG.F.age) body.set(CFG.F.age, age);
-        if (CFG.F.time) body.set(CFG.F.time, f.time.value);
-        if (CFG.F.note) body.set(CFG.F.note, note);
+        const body = new URLSearchParams({ name, phone, age, time: f.time.value, source: opts.source || '財務航線', note, company: f.company ? f.company.value : '' });
         await fetch(CFG.ACTION, { method: 'POST', mode: 'no-cors', body });
       }
       d.innerHTML = `<div class="lf-done"><img src="${opts.photo || '../assets/me/head.webp'}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid #e3c58a"><b>收到了，${esc(name)}！</b><p>小漆會在你方便的時段（${esc(f.time.value)}）打給你。<br>來電前會先看過你的試算數字。</p><button class="lf-go" type="button" data-close>回到結果</button></div>`;
