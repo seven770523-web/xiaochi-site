@@ -2674,7 +2674,7 @@ const TAX={
     br:[[56210000,.10,0],[112420000,.15,2810500],[Infinity,.20,8431500]]},
   gift:{ex:2440000,br:[[28110000,.10,0],[56210000,.15,1405500],[Infinity,.20,4216000]]},
   amt:{insEx:37400000,ded:7500000,rate:.20,ovsMin:1000000},
-  inc:{divCr:.085,divCrMax:80000,divSep:.28,ex:101000,ex70:151500,exMinor:151500,std1:136000,std2:272000,sal:227000,living:213000,pre1:150000,pre2:225000,ltc:180000,
+  inc:{divCr:.085,divCrMax:80000,divSep:.28,ex:101000,ex70:151500,exMinor:151500,std1:136000,std2:272000,sal:227000,living:220000,pre1:150000,pre2:225000,ltc:180000,
     br:[[610000,.05,0],[1380000,.12,42700],[2770000,.20,153100],[5190000,.30,430100],[Infinity,.40,949100]]}
 };
 const taxTxt=v=>v>0.5?wan(v):v<-0.5?`退稅 ${wan(-v)}`:'不用繳';
@@ -2832,12 +2832,12 @@ function renderLegacy(){const L=lg();
     <div class="scard"><h3>生前贈與</h3>
       ${num(L.giftY)>0?resBox([{l:'每年贈與',v:wan(num(L.giftY)*num(L.donors)),s:`${L.donors} 人 × ${wan(L.giftY)}`},{l:`${L.giftN} 年累計移出`,v:wan(G.total)},{l:'贈與稅',v:G.tax?wan(G.tax)+'／年':'不用繳',cls:G.tax?'bad':'good',s:'每人每年免稅 244 萬'}]):'<p class="muted" style="font-size:.9em">每人每年有 244 萬的贈與免稅額，夫妻可以各自使用。在左邊填每年贈與金額試算。</p>'}
       <p class="hint">贈與出去的財產不再計入遺產；死亡前 2 年內贈與配偶、子女等特定親屬的財產，仍要併入遺產。</p></div>
-    <div class="scard"><h3>綜合所得稅（民國 115 年度簡化估算）</h3><p class="hint">基本生活費暫以已核對的 114 年度每人 21.3 萬元估算。扶養資格、夫妻分開計稅、列舉扣除及海外扣抵等需另行核對。</p>
+    <div class="scard"><h3>綜合所得稅（民國 115 年度簡化估算）</h3><p class="hint">基本生活費依財政部公告的 115 年度每人 22 萬元估算。扶養資格、夫妻分開計稅、列舉扣除及海外扣抵等需另行核對。</p>
       ${resBox([{l:'綜合所得淨額',v:wan(X.net),s:`全年薪資 ${wan(X.gross)}${X.divMode==='merge'?`＋境內股利 ${wan(X.dDom)}`:''}`},{l:'應納稅額',v:taxTxt(X.tax),s:`適用稅率 ${X.rate*100}%${X.amtExtra?`（含最低稅負 ${wan(X.amtExtra)}）`:''}`},{l:'平均每月',v:fmt(X.monthly)+' 元'}])}
       <table class="gaptable" style="margin-top:10px">${row(`免稅額（${X.people} 人）`,wan(X.exempt))}${row(spOn()?'標準扣除額（夫妻）':'標準扣除額',wan(X.std))}${row('薪資所得特別扣除額',wan(X.salDed))}${X.pre?row('幼兒學前特別扣除額',wan(X.pre)):''}${X.ltc?row('長期照顧特別扣除額',wan(X.ltc)):''}${X.livingDiff?row('基本生活費差額',wan(X.livingDiff)):''}${X.dDom?row(`境內配息（股利）${X.divMode==='merge'?'：合併計稅':'：分開計稅 28%'}`,wan(X.dDom)):''}${X.divCredit?row('股利可抵減稅額（8.5%，上限 8 萬）','－'+wan(X.divCredit)):''}${X.sepTax?row('股利分開計稅稅額',wan(X.sepTax)):''}</table>
       <table class="gaptable" style="margin-top:10px"><tr><td colspan="2"><b>最低稅負制（基本所得額）</b></td></tr>${row('境外配息（海外所得）',X.dOvs?wan(X.dOvs)+(X.ovsIn?'，達 100 萬全數計入':'，未達 100 萬不計入'):'沒有')}${row('基本所得額',wan(X.basic))}${row('基本所得額免稅額','－'+wan(TAX.amt.ded))}${row('基本稅額（超過部分 × 20%）',wan(X.amtBase))}${row('一般所得稅額',wan(Math.max(0,X.regGen)))}${row('要補繳的最低稅負',X.amtExtra?`<b class="bad">${wan(X.amtExtra)}</b>`:'不用補繳')}</table>
       ${S.assume.autoTax?`<div class="aw ok" style="margin-top:10px">✓ 已自動加進月支出（每月 ${fmt(X.monthly)} 元），全生涯每年依當年收入重算；支出裡名稱有「所得稅」的項目不再計入，簡易版月支出請不要再含所得稅。</div>`:`<button class="btn sm ghost" type="button" data-taxexp="1" style="margin-top:10px">把每月 ${fmt(X.monthly)} 元帶入支出的「所得稅」</button>`}
-      <p class="hint">配息依四象限第 ② 步設定的境內／境外計算：境內以股利所得估算，系統自動選合併或分開計稅中較省的；境外配息屬海外所得，全年達 100 萬才全數計入基本所得額，已在國外繳的稅可扣抵（這裡沒有算）。只用薪資收入和標準扣除額估算。未成年子女免稅額依 115 年起加 50%（151,500 元，依法條推算）；基本生活費暫用 114 年度的 21.3 萬。人身保險費列舉扣除每人上限 2.4 萬，列舉合計高過標準扣除額才會用到。</p></div>
+      <p class="hint">配息依四象限第 ② 步設定的境內／境外計算：境內以股利所得估算，系統自動選合併或分開計稅中較省的；境外配息屬海外所得，全年達 100 萬才全數計入基本所得額，已在國外繳的稅可扣抵（這裡沒有算）。只用薪資收入和標準扣除額估算。未成年子女免稅額依 115 年起加 50%（151,500 元，依法條推算）；基本生活費用 115 年度每人 22 萬（財政部公告）。人身保險費列舉扣除每人上限 2.4 萬，列舉合計高過標準扣除額才會用到。</p></div>
    </div></details></div>`}
 function legacySummary(){const E=calcEstate(),X=calcIncTax();
   return `<section class="sgrid3" style="grid-template-columns:1fr 1fr"><div class="sbox"><h2>傳承：遺產稅估算（${E.A} 歲）</h2><div class="skv"><span>遺產淨額</span><b>${wan(E.gross)}</b></div><div class="skv"><span>遺產稅</span><b class="${E.tax?'bad':''}">${E.tax?wan(E.tax):'不用繳'}</b></div><div class="skv"><span>壽險指定受益人（不計入遺產）</span><b>${wan(E.lifeOut)}</b></div></div>
