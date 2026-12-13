@@ -640,3 +640,43 @@ body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif}
 .entry-budget-chips .tbtn.on{background:#10233a;border-color:#10233a;color:#fff}
 .rnextbox{margin-top:18px;padding:14px 16px;border:1px solid #e3c58a;border-left-width:4px;border-radius:10px;background:#fbf6ec}
 .rnextbox p{margin:6px 0 0}
+/* 算完當場給的快速結論 */
+.instant-answer{margin:0 0 16px;padding:16px 16px 12px;border-radius:16px;border:1px solid #c9dcef;border-top:4px solid #2e7d5b;background:#fff;box-shadow:0 10px 24px -18px #08131f}
+.instant-answer.tone-watch{border-top-color:#d08a12}
+.instant-answer.tone-urgent{border-top-color:#c0392b}
+.instant-answer.tone-info{border-top-color:#5b7fa6}
+.instant-answer .ia-kicker{margin:0 0 4px;font-size:.78rem;font-weight:700;letter-spacing:.12em;color:#8a6a2a}
+.instant-answer h2{margin:0 0 10px;font-size:1.15rem;line-height:1.5}
+.instant-answer .ia-acts{margin:0;padding-left:1.4em;display:grid;gap:10px}
+.instant-answer .ia-acts b{display:block;font-size:.98rem}
+.instant-answer .ia-acts span{display:block;margin-top:2px;color:#41556a;font-size:.9rem;line-height:1.6}
+.instant-answer .ia-note{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#f4f8fb;color:#41556a;font-size:.85rem;line-height:1.6}
+.instant-answer .ia-foot{margin:8px 0 0;color:#7a8a96;font-size:.78rem}
+/* ===== 輸入過程：顏色、數字、特效 ===== */
+/* 進度條 */
+.fx-progress{display:flex;align-items:center;gap:10px;margin:2px 2px 0}
+.fx-progress[hidden]{display:none}
+.fx-track{flex:1;height:7px;border-radius:999px;background:#dbe5ef;overflow:hidden}
+.fx-track i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#b5d1e4,#6cc8ff 55%,#e3c58a);transition:width .6s cubic-bezier(.2,.7,.3,1)}
+.fx-progress span{flex:none;font-size:.78rem;font-weight:700;color:#4b5f73;font-variant-numeric:tabular-nums}
+.fx-progress.fx-finished span{color:#8a6a2a}
+.entry-trail button{position:relative}
+.entry-trail button.fx-done::after{content:"✓";position:absolute;top:-6px;right:-4px;width:18px;height:18px;border-radius:50%;background:#e3c58a;color:#10233a;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 2px 6px #08131f40}
+/* 範例提示縮小，讓表單往上 */
+.guided-entry #entryExamplePrompt{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:.82rem}
+.guided-entry #entryExamplePrompt p{margin:0;flex:1;line-height:1.45}
+.guided-entry #entryExamplePrompt .tbtn{flex:none;padding:6px 10px;font-size:.8rem;min-height:34px}
+/* 輸入框：數字用 Inter、聚焦時金色光暈 */
+.guided-entry main input[type=text],.guided-entry main input[type=number]{font-family:Inter,"Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:1.06rem;transition:border-color .2s,box-shadow .2s}
+.guided-entry main .inp:focus-within,.guided-entry main input:focus{border-color:#d4a94f;box-shadow:0 0 0 3px #e3c58a55;outline:none}
+.fx-wan{display:block;margin:4px 2px 0;font:700 .8rem Inter,"Noto Sans TC",sans-serif;color:#8a6a2a;letter-spacing:.02em}
+.fx-wan[hidden]{display:none}
+/* 每月結餘：大數字、正綠負紅 */
+.guided-entry .entry-cash-result.is-ready{font-family:Inter,"Noto Sans TC",sans-serif;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;color:#1f6b4c;background:linear-gradient(135deg,#ecf8f1,#f7fbff);border-color:#b8dfc9;box-shadow:inset 4px 0 0 #2e7d5b}
+.guided-entry .entry-cash-result.is-ready.fx-neg{color:#b23a2c;background:linear-gradient(135deg,#fdf0ee,#fff8f6);border-color:#efc2bb;box-shadow:inset 4px 0 0 #c0392b}
+.guided-entry #entryAssetTotal,.retirement-plan-metrics dd,.plan-legend b,.instant-answer h2{font-variant-numeric:tabular-nums}
+.guided-entry #entryAssetTotal{font-family:Inter,"Noto Sans TC",sans-serif}
+/* 結果慶祝碎片 */
+.fx-confetti{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.fx-confetti i{position:fixed;width:8px;height:12px;border-radius:2px}
+@media (prefers-reduced-motion:reduce){.fx-track i{transition:none}}

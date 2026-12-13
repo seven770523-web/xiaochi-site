@@ -817,8 +817,10 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=site-theme">
+<link rel="stylesheet" href="tech-blue.css?v=fx1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
+<script src="entry-fx.js?v=fx1" defer></script>
 </head>
 <body>
 <header class="top">
@@ -3013,6 +3015,64 @@ function overviewSnapshot(){
   </section>`;
 }
 
+/* ===== 算完當場給的回覆：依填的數字套固定規則，產生一句結論＋最多 3 件事 =====
+   只用已填資料，沒填的項目不下結論；所有句子都是規則寫好的，不是 AI 產生。 */
+function instantAnswer(){
+  const missing=entryMissing();
+  if(missing.includes('每月收支'))return {tone:'info',head:'先填每月收入和支出，才能給你結論。',acts:[],notes:[]};
+  const inc=incM(),exp=expM(),sur=surplusM(),dp=debtPay(),liq=liqSum(),hasAssets=!missing.includes('現在的錢');
+  const r100=v=>Math.ceil(v/100)*100,pct=v=>Math.round(v*100)+'%',dur=m=>m<12?`約 ${m} 個月`:`約 ${Math.floor(m/12)} 年${m%12?`又 ${m%12} 個月`:''}`;
+  const em=exp>0?liq/exp:99,emTxt=em<1?'不到 1':em.toFixed(1).replace(/\.0$/,'');
+  const debtRatio=inc>0?dp/inc:0,hasBudget=num(S.retire.expM)>0;
+  const rx=hasBudget?retirementImprovementData():null,r=rx?.current,addM=rx?.currentMonthly;
+  const acts=[],notes=[];let tone='good',head='';
+
+  /* 1. 入不敷出：最優先 */
+  if(sur<0){tone='urgent';head=`每月入不敷出約 ${fmt(-sur)} 元，先止血，再談存錢和退休。`;
+    acts.push({t:`先把每月短少的 ${fmt(-sur)} 元補起來`,d:`現在每月總支出 ${fmt(exp)} 元，比收入多。先拿最近三個月的帳單，把支出分成「一定要付」和「可以少一點」兩欄；這段期間先不要增加投資或新的貸款。`})}
+  /* 2. 貸款壓力 */
+  if(debtRatio>.4){if(tone==='good'){tone='watch';head='貸款壓力偏重，先把每月還款降下來，會比急著投資更有感。'}
+    acts.push({t:`貸款月付占收入 ${pct(debtRatio)}，偏高`,d:'一般建議控制在收入的 3 成以內。可以先把每筆貸款的利率排出來，優先處理利率最高的那筆，或詢問能不能整合、延長年限降低月付。'})}
+  /* 3. 緊急預備金 */
+  if(hasAssets&&em<3){const need=Math.max(0,6*exp-liq),save=sur>0?r100(sur/2):0;
+    if(tone==='good'){tone='watch';head=`每月有結餘，但手上的錢只夠 ${emTxt} 個月生活，先把安全網補起來。`}
+    acts.push({t:`先存緊急預備金，還差約 ${wan(need)}`,d:`你可以動用的錢${em<1?'不到 1 個月的生活費':`約夠 ${emTxt} 個月生活`}，建議先準備 6 個月（約 ${wan(6*exp)}），放在隨時領得出來的活存或定存。${save>0?`每月先撥結餘的一半 ${fmt(save)} 元，${dur(Math.ceil(need/save))}可以存到。`:sur<0?'等每月收支打平後再開始存。':''}`})}
+  /* 4. 退休 */
+  if(hasBudget&&sur>=0){
+    if(r.gap<=0){if(tone==='good')head='依目前設定，收支和退休都在軌道上。';
+      acts.push({t:'退休目標依目前設定可以達標',d:'保持每月存錢的習慣就好。建議每年或換工作、結婚、生小孩時，回來更新一次數字。'})}
+    else if(addM===null){if(tone==='good')tone='watch';head=head||`已到退休年齡，退休資金還差約 ${wan(r.gap)}。`;
+      acts.push({t:`退休資金還差約 ${wan(r.gap)}，需要一次補足`,d:'可以比較延後幾年退休、或把退休生活費調低一些，差距會改變多少。'})}
+    else{const need=r100(addM),forEm=hasAssets&&em<3,avail=forEm?sur/2:sur,share=avail>0?need/avail:Infinity;
+      const altTxt=(lab,m)=>m===null?'':m<=0?`${lab}就不需要另外存`:`${lab}，每月需存 ${fmt(r100(m))} 元`,alt=[rx.later?altTxt(`晚 ${rx.delay} 年退休`,rx.laterMonthly):'',altTxt('退休生活費調為 9 成',rx.leanMonthly)].filter(Boolean),laterOk=rx.later&&rx.laterMonthly!==null&&rx.laterMonthly<=Math.max(0,avail)*.5;
+      if(share<=.5){if(tone==='good')head=`整體不錯：每月多存 ${fmt(need)} 元，就能補上退休缺口。`;
+        acts.push({t:`退休：每月多存 ${fmt(need)} 元就能補上`,d:`這大約是${forEm?`存完預備金後，每月剩下 ${fmt(avail)} 元中` :'你每月結餘'}的 ${pct(share)}，做得到。建議在薪水入帳當天自動轉存，不要等月底剩多少再存。`})}
+      else if(share<=1){if(tone==='good'){tone='watch';head='退休做得到，但會很吃緊；先決定哪一項可以讓一步。'}
+        acts.push({t:`退休：每月要多存 ${fmt(need)} 元，有點吃緊`,d:`存${forEm?`完預備金後每月只剩 ${fmt(avail)} 元，這會用掉其中` :'這筆錢會用掉你每月結餘'}的 ${pct(share)}，萬一有突發支出就很難持續。${alt.length?'可以比較：'+alt.join('；')+'。':''}`})}
+      else{if(tone==='good'){tone='watch';head=laterOk?`照現在的存法還不夠退休；如果晚 ${rx.delay} 年退休，${rx.laterMonthly<=0?'就不需要另外存':`每月多存 ${fmt(r100(rx.laterMonthly))} 元就做得到`}。`:'照現在的存法還不夠退休，需要在退休年齡、生活費或收入之中調整一項。'}
+        acts.push({t:`退休：目前的結餘不夠補，每月還差約 ${fmt(r100(need-Math.max(0,avail)))} 元`,d:`要補上缺口，每月需存 ${fmt(need)} 元，比${forEm?'存完預備金後剩下的結餘':'現在的結餘'}還多。比較實際的作法是組合調整${alt.length?'，例如：'+alt.join('；'):''}，或想辦法提高收入。`})}}
+  }else if(!hasBudget&&sur>=0){if(tone==='good')head=`每月結餘約 ${fmt(sur)} 元。填上退休後的生活費，就能看出夠不夠退休。`;tone=tone==='good'?'info':tone;
+    acts.push({t:'填退休後每月想花多少',d:'不確定的話，先用「現在生活費的 8 成」試算就好，之後隨時可以改。'})}
+  /* 5. 預備金 3～6 個月：次要提醒 */
+  if(hasAssets&&em>=3&&em<6&&sur>=0)acts.push({t:`預備金約 ${emTxt} 個月，可以慢慢補到 6 個月`,d:`目標約 ${wan(6*exp)}。不急，每月結餘撥一小部分就好。`});
+  if(!hasAssets)acts.push({t:'補上現在手上有多少錢',d:'存款和投資各填一個大概的數字，就能算出預備金夠不夠、退休已經準備了多少。'});
+  /* 一切都好時，給一個能做的事 */
+  if(acts.length<2&&tone==='good'&&sur>0)acts.push(hasAssets&&em>=6?{t:'預備金已經夠了，結餘可以分兩份',d:'一份做長期投資，一份留給想完成的目標（換屋、旅行、進修、孩子教育）。'}:{t:'把每月結餘分成三份',d:'一份補預備金、一份長期投資、一份留給想完成的目標（買房、旅行、進修）。'});
+
+  if(hasBudget&&!hasRetirementIncome())notes.push('還沒算勞保、國保和勞退。多數上班族退休後每月能領到一些，補上後退休缺口通常會變小。');
+  if(S.assets.some(a=>a.quick))notes.push('「現在的錢」是概估金額，逐筆填會更準。');
+  return {tone,head,acts:acts.slice(0,3),notes};
+}
+function instantAnswerHTML(){
+  const a=instantAnswer();
+  return `<section class="instant-answer tone-${a.tone}" aria-labelledby="iaHead">
+    <p class="ia-kicker">依你填的數字，快速結論</p>
+    <h2 id="iaHead">${a.head}</h2>
+    ${a.acts.length?`<ol class="ia-acts">${a.acts.map(x=>`<li><b>${x.t}</b><span>${x.d}</span></li>`).join('')}</ol>`:''}
+    ${a.notes.length?`<p class="ia-note">${a.notes.join(' ')}</p>`:''}
+    <p class="ia-foot">以上依固定規則自動產生，是試算參考，不是個人化建議。想聽小漆怎麼看，可以按「傳給小漆看」。</p>
+  </section>`;
+}
 function retirementPlanHTML(){
   const missing=entryMode?entryMissing():[];
   const budget=num(S.retire.expM);
@@ -3124,7 +3184,7 @@ function renderOverview(){const H=healthItems(),R=ratioItems();
   $('overviewSide').innerHTML=`<h2>財務總覽</h2><p class="lead">先看每月還剩多少、手上有多少資產，再確認預備金與退休缺口。</p>
     <div class="grp"><h3>方案比較</h3><p class="hint">把目前的規劃存成方案 A，調整後再存成方案 B，就能左右並排比較。</p><button class="btn sm" type="button" data-plans="1">打開方案比較</button></div>
     <p class="hint" style="margin-top:12px">燈號與比率為規劃參考值，請依家庭責任與收入穩定度判讀。緊急預備金達目標月數；保障到位＝壽險、重大傷病、醫療、長照的現有保障÷需求參考值；目標、退休依準備度與全生涯資產；負債看還款占收入（30%）與負債比（40%）；傳承看遺產稅與家人可用的現金。</p>`;
-  $('overviewMain').innerHTML=retirementPlanHTML()+entryScopeNote()+overviewSnapshot()+(entryMode?supplementalHTML()+followUpHTML():'')+(S.entryFixedInvestment?`<div class="chartcard"><h3>每月投資與存款</h3>${investmentAllocationHTML(entryMissing().includes('每月收支'))}<p class="hint">投資年化報酬率假設：${num(S.assume.rGrow)}%</p></div>`:'')+`
+  $('overviewMain').innerHTML=(entryMode?instantAnswerHTML():'')+retirementPlanHTML()+entryScopeNote()+overviewSnapshot()+(entryMode?supplementalHTML()+followUpHTML():'')+(S.entryFixedInvestment?`<div class="chartcard"><h3>每月投資與存款</h3>${investmentAllocationHTML(entryMissing().includes('每月收支'))}<p class="hint">投資年化報酬率假設：${num(S.assume.rGrow)}%</p></div>`:'')+`
    <details class="entry-follow-up entry-disclosure"><summary>查看試算明細與圖表</summary>
    ${defHTML()}
    <div class="chartcard pzlcard">${socPuzzleHTML(true)}</div>
@@ -3721,7 +3781,16 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
   const cn=esc(S.client||'我的規劃'),adv=esc(S.advisor||''),fam=hasFam(),on=k=>esc(ownName(k)),V=document.body.classList.contains('guided-entry'),brand=V&&!adv?'小漆學長・特許財務規劃師 FChFP':'';
   const inc=incM(),exp=expM(),sur=inc-exp,liq=liqSum(),oth=assetSum('other'),dT=debtSum(),ta=assetSum(),net=ta-dT,last=sim.astT[sim.astT.length-1];
   const astImg=chartImage().url;
-  const pages=[];let pn=0;const page=(title,lead,body)=>{pn++;pages.push(`<section class="rpage"><header class="rph"><span>${cn}・財務規劃報告書</span><span>${date}</span></header><h2 class="rh2">${title}</h2>${lead?`<p class="rlead">${lead}</p>`:''}${body}<footer class="rpf"><span>${adv?`規劃顧問 ${adv}`:brand}</span><span>${pn}</span></footer></section>`)};
+  /* 訪客版：沒填資料的章節不印（避免空白頁或「0%」嚇人），章節編號依實際印出的頁重新排 */
+  const P0=S.prot||{},hasInsR=['life','ci','med','acc','ltc'].some(k=>P0[k]?.on&&protValue(k)>0),noPlan=!S.goals.length&&!S.risks.length;
+  let estTax=0;try{estTax=calcEstate().tax}catch{}
+  const skipV=t=>V&&((/保障雨傘/.test(t)&&!hasInsR)||(/人生道路|時間線/.test(t)&&noPlan)||(/傳承/.test(t)&&!(estTax>0)&&!hasInsR));
+  const ZH='一二三四五六七八九十';let ch=0,sub=1;
+  const renum=t=>{const m=t.match(/^([一二三四五六七八九十]+)(之[一二三四五])?、(.*)$/);if(!m)return t;if(!m[2]){ch++;sub=1;return `${ZH[ch-1]}、${m[3]}`}sub++;return `${ZH[ch-1]}之${ZH[sub-1]}、${m[3]}`};
+  let parentSkipped=false;
+  const pages=[];let pn=0;const page=(title,lead,body)=>{const isSub=/^[一二三四五六七八九十]+之/.test(title);
+    if(skipV(title)){if(!isSub)parentSkipped=true;return}
+    if(V){if(isSub&&parentSkipped){title=title.replace(/之[一二三四五]、/,'、');parentSkipped=false}else if(!isSub)parentSkipped=false;title=renum(title)}pn++;pages.push(`<section class="rpage"><header class="rph"><span>${cn}・財務規劃報告書</span><span>${date}</span></header><h2 class="rh2">${title}</h2>${lead?`<p class="rlead">${lead}</p>`:''}${body}<footer class="rpf"><span>${adv?`規劃顧問 ${adv}`:brand}</span><span>${pn}</span></footer></section>`)};
 
   /* 封面 */
   const ppl=[`<div><span class="pe">🧑</span><b>${esc(S.client||'本人')}</b><small>${S.age} 歲</small></div>`,...(spOn()?[`<div><span class="pe">👩</span><b>${esc(SP().name)}</b><small>${num(SP().age)} 歲</small></div>`]:[]),...(S.family.kids||[]).map(k=>`<div><span class="pe">${num(k.age)<6?'👶':num(k.age)<18?'🧒':'🧑‍🎓'}</span><b>${esc(k.name)}</b><small>${num(k.age)} 歲</small></div>`)].join('');
