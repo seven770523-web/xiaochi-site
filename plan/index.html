@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="從每月收支開始，逐步盤點資產與退休預算，整理成自己的財務報表。">
+<title>財務規劃</title>
+<link rel="stylesheet" href="home.css?v=cash-dashboard">
+<script src="launch.js?v=rocket-start" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>財務規劃</a>
+    <a class="home-back" href="../">← 回小漆學長首頁</a>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <h1 id="hero-title">每個月剩下的錢，<br><span>能為你準備什麼？</span></h1>
+        <p>直接從收入、生活費和貸款月付開始，立即看見每月結餘。再補上現在的錢與退休預算，整理成一份自己的財務報表。</p>
+        <div class="hero-actions">
+          <a class="button primary launch-start" id="launchStart" href="desk.html?input=new">
+            <span class="launch-start-icon" aria-hidden="true">🚀</span>
+            <span id="launchLabel">發射火箭，開始規劃</span>
+          </a>
+          <a class="button secondary" href="desk.html?input=continue">繼續目前案件</a>
+        </div>
+        <small>收入與支出可以先填估算值。資料存在此瀏覽器，可隨時回來補填。</small>
+      </div>
+      <div class="launch-visual">
+        <div class="launch-sky" id="launchRocket" aria-hidden="true">
+          <span class="launch-art">
+            <span class="launch-orbit"></span>
+            <span class="launch-spark spark-a"></span>
+            <span class="launch-spark spark-b"></span>
+            <span class="launch-spark spark-c"></span>
+            <span class="launch-rocket">
+              <span class="rocket-fin fin-left"></span><span class="rocket-fin fin-right"></span>
+              <span class="rocket-flame"></span>
+              <span class="rocket-body"><span class="rocket-window"></span></span>
+            </span>
+          </span>
+        </div>
+        <figure class="example cash-dashboard">
+          <figcaption><span class="example-mark" aria-hidden="true"><i></i><i></i><i></i></span>家庭收支範例</figcaption>
+          <div class="income-tile">
+            <span class="income-icon" aria-hidden="true">＄</span>
+            <span>每月實領收入</span>
+            <b>NT$ 100,000</b>
+          </div>
+          <div class="balance">
+            <span>每月儲蓄・收入的 30%</span>
+            <strong><small>NT$</small>30,000</strong>
+            <p class="yearly-balance">照這個收支，一年可存下 <b>36 萬元</b>。</p>
+          </div>
+          <div class="cash-bar" aria-hidden="true"><i></i><i></i></div>
+          <dl class="cash-legend">
+            <div><dt>每月支出 70%</dt><dd>70,000</dd></div>
+            <div><dt>每月儲蓄 30%</dt><dd>30,000</dd></div>
+          </dl>
+          <p class="example-next">範例的 7 萬元支出包含 5.8 萬元生活費及 1.2 萬元貸款月付。</p>
+          <a class="button secondary example-link" href="desk.html?input=example">查看家庭範例結果</a>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <div class="shell">
+    <section class="risk-card" aria-labelledby="risk-card-title">
+      <span class="risk-card-icon" aria-hidden="true">🛡️</span>
+      <div>
+        <h2 id="risk-card-title">你的財務，經得起人生的變化嗎？</h2>
+        <ul class="risk-card-checks">
+          <li>現在的收入，<strong>能累積多少財富？</strong></li>
+          <li>如果收入中斷，<strong>存款能撐多久？</strong></li>
+          <li>按照目前的準備速度，<strong>退休目標還差多少？</strong></li>
+        </ul>
+        <p>財務規劃不是預測未來，而是讓未來多一點選擇權。</p>
+      </div>
+    </section>
+  </div>
+  <section class="shell journey" aria-labelledby="journey-title">
+    <h2 id="journey-title">從年齡與每月收支開始</h2>
+    <ol class="journey-list">
+      <li><span class="step-icon" aria-hidden="true">↔</span><b>每月收支</b><p>確認現在年齡，再填收入與支出。</p></li>
+      <li><span class="step-icon" aria-hidden="true">▤</span><b>現在的錢</b><p>填今天的存款、投資市值或房屋估值。</p></li>
+      <li><span class="step-icon" aria-hidden="true">◷</span><b>退休生活</b><p>想想退休後每月需要多少生活費。</p></li>
+      <li><span class="step-icon" aria-hidden="true">▧</span><b>財務報表</b><p>看總覽，或把完整報告存成 PDF。</p></li>
+    </ol>
+    <div class="more">
+      <details>
+        <summary>準備哪些資料能讓報表更完整？</summary>
+        <dl>
+          <div><dt>收支與家庭</dt><dd>月收入、生活費和家庭成員年齡。</dd></div>
+          <div><dt>資產與貸款</dt><dd>存款、投資與房產，以及貸款剩餘本金與月付。</dd></div>
+          <div><dt>保障與退休</dt><dd>保單保額、保費、社保給付和退休生活預算。</dd></div>
+          <div><dt>規劃目標</dt><dd>預計用錢的時間、金額和已準備的資金。</dd></div>
+        </dl>
+      </details>
+      <a href="quick-check.html">先做七題財務快照</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
