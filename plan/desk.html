@@ -4237,6 +4237,7 @@ $('clearBtn').onclick=()=>{if(!confirm('要把所有數字歸零，從第 ① �
 function applyBig(){document.documentElement.classList.toggle('big',!!S.big);$('bigBtn').classList.toggle('on',!!S.big)}
 let RT;window.addEventListener('resize',()=>{clearTimeout(RT);RT=setTimeout(()=>refresh(true),150)});
 const entryMode=new URLSearchParams(location.search).get('input')||'continue';
+const HAS_FORMS=/(^|\.)netlify\.app$/.test(location.hostname);
 const reportContactRoute=document.documentElement.dataset.reportContactRoute==='/api/report-contact'?'/api/report-contact':null;
 const unlockedReportCases=new Set(),unlockedGrowthCases=new Set();
 $('reportEmailForm').onsubmit=submitReportEmail;
@@ -4560,11 +4561,14 @@ async function submitReportEmail(event){
   submit.disabled=true;
   status.textContent='正在處理…';
   try{
-    const response=await fetch('/',{
-      method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-      body:new URLSearchParams({'form-name':'plan-email',email,purpose}).toString()
-    });
-    if(!response.ok)throw new Error('Report request could not be saved');
+    // 只有 Netlify 網址有表單後台；其他網址（如 GitHub Pages）不送出 Email，直接解鎖
+    if(HAS_FORMS){
+      const response=await fetch('/',{
+        method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({'form-name':'plan-email',email,purpose}).toString()
+      });
+      if(!response.ok)throw new Error('Report request could not be saved');
+    }
     (purpose==='growth'?unlockedGrowthCases:unlockedReportCases).add(caseId);
     if(purpose==='growth')try{localStorage.setItem(`fp-growth-unlocked:${caseId}`,'1')}catch{}
     if(purpose==='growth'&&caseId===CS.cur)updateLifestyleSelection();
@@ -4619,6 +4623,18 @@ async function submitReportContact(event){
   if(form.consultation?.signature!==signature)form.consultation={signature,id:crypto.randomUUID()};
   submit.disabled=true;
   $('reportContactCancel').disabled=true;
+  if(!HAS_FORMS){
+    // 沒有表單後台：整理好內容，讓訪客自己用 Email 或 LINE 傳給小漆
+    const text=`小漆你好，我想請你一起看我的財務規劃。\n稱呼：${name}\n聯絡方式：${method==='phone'?'電話':'Email'} ${address}`+(summary?`\n現在 ${summary.age} 歲，預計 ${summary.retireAge} 歲退休\n每月結餘約 ${summary.surplus.toLocaleString()} 元\n退休後每月生活預算 ${summary.retirementBudget.toLocaleString()} 元`:'');
+    let copied=false;try{await navigator.clipboard.writeText(text);copied=true}catch{}
+    status.replaceChildren();
+    const p=document.createElement('p');p.textContent=(copied?'內容已複製。':'')+'網站不會自動送出，請用 Email 或 LINE 傳給小漆，小漆收到後才會回覆。';
+    const pre=document.createElement('pre');pre.textContent=text;pre.style.cssText='white-space:pre-wrap;font:inherit;font-size:13px;margin:6px 0;padding:8px;border:1px solid #d0d7e2;border-radius:8px;user-select:all';
+    const ml=document.createElement('a');ml.href='mailto:seven770523@gmail.com?subject='+encodeURIComponent('【財務航線】想請顧問一起看')+'&body='+encodeURIComponent(text);ml.textContent='用 Email 寄出';
+    const ln=document.createElement('a');ln.href='https://line.me/ti/p/d-mvnD2T2r';ln.target='_blank';ln.rel='noopener';ln.textContent='加 LINE 傳給小漆';
+    const row=document.createElement('p');row.style.cssText='display:flex;gap:14px;flex-wrap:wrap;margin:0';row.append(ml,ln);
+    status.append(p,pre,row);submit.disabled=false;$('reportContactCancel').disabled=false;return;
+  }
   status.textContent='正在送出…';
   try{
     const response=await fetch('/',{

@@ -848,8 +848,22 @@ let FUND_DATA = [];
     gv.type = ph ? 'tel' : 'email'; gv.inputMode = ph ? 'tel' : 'email'; gv.autocomplete = ph ? 'tel' : 'email';
     gv.placeholder = ph ? '0912-345-678' : 'you@example.com'; gv.value = '';
   }));
-  // 送到 Netlify Forms（表單資料存在 Netlify 後台，並寄 Email 通知）
+  // 送到 Netlify Forms（表單資料存在 Netlify 後台，並寄 Email 通知）；GitHub Pages 等沒有表單後台的網址不送出
+  const HAS_FORMS = /(^|\.)netlify\.app$/.test(location.hostname);
+  // 沒有表單後台時：把內容整理好，讓訪客自己用 Email 或 LINE 傳給小漆
+  function handOff(where, intro, subject, text) {
+    const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'margin-top:14px;display:grid;gap:10px';
+    const p = document.createElement('p'); p.style.margin = '0'; p.textContent = intro + '網站不會自動送出，請寄到 seven770523@gmail.com 或用 LINE 傳給小漆，小漆收到後才會回覆。';
+    const pre = document.createElement('pre'); pre.textContent = text; pre.style.cssText = 'white-space:pre-wrap;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--fg);font:inherit;font-size:14px';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap';
+    const ml = document.createElement('a'); ml.className = 'btn btn-primary'; ml.textContent = '用 Email 寄出'; ml.href = 'mailto:seven770523@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+    const ln = document.createElement('a'); ln.className = 'btn btn-ghost'; ln.textContent = '加 LINE 傳給小漆'; ln.href = 'https://line.me/ti/p/d-mvnD2T2r'; ln.target = '_blank'; ln.rel = 'noopener';
+    const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn btn-ghost'; cp.textContent = '複製內容';
+    cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text); cp.textContent = '已複製'; } catch { cp.textContent = '請手動選取複製'; } });
+    row.append(ml, ln, cp); box.append(p, pre, row); where.replaceChildren(box);
+  }
   async function sendForm(form) {
+    if (!HAS_FORMS) return false;
     try {
       const r = await fetch('/', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams(new FormData(form)).toString()});
       return r.ok;
@@ -868,6 +882,13 @@ let FUND_DATA = [];
       $('#fund-watch .disc').before(n); swap(bst, 'thumbs'); return;
     }
     if (!$('#gate-ok').checked) { gm.textContent = '請勾選同意後再解鎖'; return; }
+    if (!HAS_FORMS) {
+      try { localStorage.setItem('fw-unlocked', '1'); } catch {}
+      unlock(); gm.textContent = '';
+      const w = document.createElement('div'); $('#fund-watch .disc').before(w);
+      handOff(w, '已解鎖！想讓小漆收到你的聯絡方式，', '【網站】基金觀察解鎖', `小漆你好，我想收到基金觀察與財務交流資訊。\n我的${kind === 'email' ? 'Email' : '電話'}：${v}`);
+      swap(bst, 'thumbs'); return;
+    }
     const btn = gate.querySelector('button[type=submit]'); btn.disabled = true; gm.textContent = '解鎖中⋯';
     const ok = await sendForm(gate);
     btn.disabled = false;
@@ -938,6 +959,11 @@ let FUND_DATA = [];
     if (!f.checkValidity()) { m.className = 'warn'; m.textContent = '請填寫必填欄位並勾選同意。'; return; }
     const via = f.querySelector('input[name=via]:checked').value, cv = f.elements.contact.value.trim();
     if ((via === 'Email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cv)) || (via === '電話' && !/^\+?[\d\s()-]{8,15}$/.test(cv))) { m.className = 'warn'; m.textContent = via === 'Email' ? '請輸入正確的 Email。' : '請輸入正確的電話號碼。'; return; }
+    if (!HAS_FORMS) {
+      const d = new FormData(f);
+      handOff(m, '內容已整理好。', '【網站詢問】' + d.get('topic'), `稱呼：${d.get('name')}\n聯繫方式：${via} ${cv}\n主題：${d.get('topic')}\n\n${d.get('msg') || ''}`.trim());
+      m.className = ''; swap(bst, 'thumbs'); return;
+    }
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; m.className = 'fine'; m.textContent = '送出中⋯';
     const ok = await sendForm(f);
     btn.disabled = false;

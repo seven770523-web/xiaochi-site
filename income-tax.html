@@ -366,7 +366,8 @@ function calc() {
   lastText = `【所得稅試算 ${v.yr} 年度】\n` + rows.map(([k, val]) => k + (val === null ? '' : '：' + fmt(Math.abs(val)))).join('\n') + `\n適用稅率 ${b[1] * 100}%，有效稅率 ${$('eff').textContent}（簡化估算，僅供參考）`;
 }
 // 表單後端：'netlify' = 送進 Netlify Forms；'mailto' = 沒有後端的主機，直接開寄信程式
-const FORM_BACKEND = 'netlify';
+// 只有 Netlify 網址有表單後台；GitHub Pages 等其他網址自動改成寄信／複製
+const FORM_BACKEND = /(^|\.)netlify\.app$/.test(location.hostname) ? 'netlify' : 'mailto';
 // 把試算結果寄給小漆：Netlify 上直接送進表單後台並寄通知信；沒有表單後端的主機（例如預覽）改開寄信程式
 $('send').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -386,8 +387,9 @@ $('send').addEventListener('submit', async (e) => {
   if (ok) { msg.textContent = '已寄給小漆！會盡快回信給你。'; sf.reset(); return; }
   const name = sf.elements.name.value.trim();
   const body = `小漆你好，這是我的所得稅試算結果，想請你幫我看看。\n稱呼：${name || '（未填）'}\nEmail：${em}\n\n${lastText}`;
-  location.href = 'mailto:seven770523@gmail.com?subject=' + encodeURIComponent('【網站】所得稅試算結果') + '&body=' + encodeURIComponent(body);
-  msg.textContent = '已開啟你的寄信程式，按「傳送」就會寄給小漆（seven770523@gmail.com）。';
+  let copied = false; try { await navigator.clipboard.writeText(body); copied = true; } catch {}
+  try { location.href = 'mailto:seven770523@gmail.com?subject=' + encodeURIComponent('【網站】所得稅試算結果') + '&body=' + encodeURIComponent(body); } catch {}
+  msg.textContent = (copied ? '試算內容已複製。' : '') + '如果有跳出寄信程式，按「傳送」就會寄給小漆；沒有跳出來的話，請' + (copied ? '把內容貼到' : '按「複製試算結果」，再貼到') + ' Email（seven770523@gmail.com）或 LINE 傳給小漆。你送出後小漆才會收到。';
 });
 // 範例：三個常見情境（示意數字）＋小漆學長自己的 2026 年度預估
 const CASES = {
