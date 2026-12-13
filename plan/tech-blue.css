@@ -632,3 +632,11 @@ body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif}
 .entry-top .tbtn:hover{background:rgba(181,209,228,.12)}
 .top{background:linear-gradient(180deg,#0c1b2c,#08131f);border-color:rgba(173,205,232,.16)}
 .entry-nav .entry-top a,body .entry-top a{color:#edf3fa}
+/* 財務航線簡化：快速填資產、一鍵帶入退休生活費、報告附錄 */
+.entry-quick-assets{margin:4px 0 12px;padding:12px 14px;border:1px solid #c9dcef;border-radius:14px;background:#f4f9ff}
+.entry-quick-assets .hint{margin:0 0 8px}
+.entry-budget-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 12px}
+.entry-budget-chips>span{width:100%;font-size:.9rem;color:#4b5f73}
+.entry-budget-chips .tbtn.on{background:#10233a;border-color:#10233a;color:#fff}
+.rnextbox{margin-top:18px;padding:14px 16px;border:1px solid #e3c58a;border-left-width:4px;border-radius:10px;background:#fbf6ec}
+.rnextbox p{margin:6px 0 0}

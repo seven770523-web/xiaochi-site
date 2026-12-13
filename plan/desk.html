@@ -1950,13 +1950,21 @@ function renderEntryAssets(el){
   const open=key=>opened.has(key)?' open':'';
   el.classList.remove('entry-basics','entry-detail');
   el.innerHTML=`<h2>你現在手上有多少錢？</h2>
-    <p class="lead">先填你知道的存款餘額、投資市值或房屋估值。房屋填目前估值，貸款餘額在「貸款與負債」另外填。</p>
+    <p class="lead">${S.assets.every(a=>a.quick)?'填大概金額就好：存款一個數字、投資一個數字。房屋、保單想算更準再逐筆填。':'先填你知道的存款餘額、投資市值或房屋估值。房屋填目前估值，貸款餘額在「貸款與負債」另外填。'}</p>
     <div class="entry-assets-total"><span>現在的錢合計</span><strong id="entryAssetTotal"></strong><small>這是今天填入的資產總額，尚未扣除貸款。</small><small id="entryAssetCashTotal"></small></div>
     <div id="entryAssetMix"></div>
+    ${S.assets.every(a=>a.quick)?`<div class="entry-quick-assets">
+      <p class="hint">不用逐筆填，先填大概金額就能算。</p>
+      <div class="row2">
+        <label class="entry-allocation-field">存款、定存大約（元）<input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="certain" value="${num(S.assets.find(a=>a.quick==='certain')?.amt)||''}" placeholder="例如 300000"></label>
+        <label class="entry-allocation-field">股票、基金、ETF 大約（元）<input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="grow" value="${num(S.assets.find(a=>a.quick==='grow')?.amt)||''}" placeholder="沒有就留空"></label>
+      </div></div>
+    <details class="entry-disclosure" data-asset-section="itemized"${open('itemized')}><summary>想算更準：逐筆填寫存款、投資、房屋</summary>`:''}
     <div class="entry-assets-list">
-    ${S.assets.map(a=>assetEntryFields(a,opened)).join('')||'<p class="muted">還沒有資產。可以先加一筆存款，其他資料之後再補。</p>'}
+    ${S.assets.filter(a=>!a.quick||!S.assets.every(x=>x.quick)).map(a=>assetEntryFields(a,opened)).join('')||(S.assets.length?'':'<p class="muted">還沒有資產。可以先加一筆存款，其他資料之後再補。</p>')}
     </div>
     <button class="btn" type="button" data-add="assets">新增一筆資產</button>
+    ${S.assets.every(a=>a.quick)?'</details>':''}
     ${!S.detail?'<p class="hint">租金、配息或利息，請在對應資產的「是否定期收到金流？」填寫。</p>':''}
     ${!S.detail?`<details class="entry-disclosure" data-asset-section="other-income"${open('other-income')||num(S.simplePassive)>0?' open':''}>
       <summary>其他固定收入（選填）</summary>
@@ -1969,6 +1977,7 @@ function renderEntryAssets(el){
       ${fld('emerg.months','想預留幾個月的支出','個月',S.emerg.months)}
       <div class="callout" id="entryAssetReserve"></div>
     </details>
+    <details class="entry-disclosure" data-asset-section="invest"${open('invest')}><summary>每月投資設定（選填，預設年報酬 ${num(S.assume.rGrow)}%）</summary>
     <section class="entry-invest" aria-labelledby="entryInvestTitle">
       <h3 id="entryInvestTitle">每月投資多少？剩下多少存戶頭？</h3>
       <p class="hint">月結餘會自動帶入，已扣除生活支出、貸款及其他已列支出。</p>
@@ -1979,7 +1988,7 @@ function renderEntryAssets(el){
         <label class="entry-allocation-field">未來每月新投入的預估年報酬率（%）
           <input type="number" inputmode="decimal" min="${INVESTMENT_RATE_MIN}" max="${investmentRateMax()}" step="any" aria-describedby="entryInvestRateHint" data-invest-return value="${num(S.assume.rGrow)}"></label>
       </div>
-      <p class="hint${growthScenarioLocked()?'':' warn'}" id="entryInvestRateHint">${growthScenarioLocked()?'免費試算可填到 8%；輸入更高數字時會先說明並邀請留下 Email 解鎖，不會再無提示改回 8%。':'已解鎖進階試算，可填到 30%。超過 8% 屬高報酬假設，請同時查看較低報酬情境。'}可以填負值反映下跌；這也會套用到未個別設定報酬率的增值型資產。</p>
+      <p class="hint${growthScenarioLocked()?'':' warn'}" id="entryInvestRateHint">${growthScenarioLocked()?'免費試算可填到 8%；輸入更高數字時會先說明並邀請留下 Email 解鎖，不會再無提示改回 8%。':'可填到 30%。超過 8% 屬高報酬假設，請同時查看較低報酬情境。'}可以填負值反映下跌；這也會套用到未個別設定報酬率的增值型資產。</p>
       ${S.entryFull?`<details class="entry-disclosure" data-asset-section="allocation"${open('allocation')}>
         <summary>原有的存款與配息設定</summary>
         ${['certain','income'].map(type=>`<label class="entry-allocation-field">${ENTRY_ASSET_LABELS[type][0]}・每月金額（元）
@@ -1987,7 +1996,7 @@ function renderEntryAssets(el){
         ${srcSeg(S.assume.incSrc,'data-asrc-alloc="1"','配息來源')}
         <div class="row2">${fld('assume.rIncNav','每年價格變動','%/年',S.assume.rIncNav)}${fld('assume.rIncY','每年收到的配息占比','%/年',S.assume.rIncY)}</div>
       </details>`:''}
-    </section>`;
+    </section></details>`;
   updateEntryAssets();
 }
 function updateEntryAssets(){
@@ -2531,11 +2540,18 @@ function updateEntryRetireEstimate(){
     : `${period}填入退休預算後，即可試算每月需要準備多少。`;
 }
 
+/* 退休生活費不知道填多少：一鍵帶入常見的估法 */
+function retireBudgetChips(){
+  const now=nonLoanExpM(),r1000=v=>Math.round(v/1000)*1000;
+  const opts=[...(now>0?[['和現在生活費一樣',r1000(now)],['現在的 8 成',r1000(now*.8)]]:[]),['每月 3 萬',30000],['每月 5 萬',50000]];
+  return `<div class="entry-budget-chips" role="group" aria-label="快速帶入退休生活費"><span>不確定？點一個先算：</span>${opts.map(([l,v])=>`<button class="tbtn sm${num(S.retire.expM)===v?' on':''}" type="button" data-setp="retire.expM" data-val="${v}">${l}${l.startsWith('每月')?'':`（${fmt(v)}）`}</button>`).join('')}</div>`;
+}
 function renderTlSide(){const el=$('tlSide');
   if(entryMode&&!S.entryFull){
     el.innerHTML=`<h2>退休後，每月想留多少生活費？</h2>
     <p class="lead">用今天的物價估算每月餐費、交通、休閒和日常開銷。退休後仍要繳的貸款與保費會依已填資料另外計入。</p>
     ${retirementYearsFields()}
+    ${retireBudgetChips()}
     <button class="tbtn" type="button" data-edit="retire:">調整退休專款與假設</button>
     <p class="hint">退休金、社保與其他目標會影響缺口，可以在完整輸入中繼續補充。</p>`;
     updateEntryRetireEstimate();
@@ -3353,7 +3369,7 @@ function cardPNG(){const H=healthItems(),N=nextSteps(H),sim=lifeSim(),rc=calcRet
   y=1200;txt('接下來可以先做的事',70,y,44,'#122744',900);y+=30;
   (N.length?N:[{icon:'✅',t:'六個燈都很健康',d:'接下來每年檢查一次，跟著人生調整'}]).forEach((n,i)=>{rr(70,y+20,940,160,24,'#fff');txt(`${i+1}. ${n.icon} ${n.t}`,100,y+80,36,'#103e98',800);wrap(n.d,100,y+130,880,30,'#405879',40);y+=175});
   txt(S.advisor?`規劃顧問　${S.advisor}`:'小漆學長｜特許財務規劃師 FChFP',70,1825,34,'#122744',700);
-  wrap('本圖卡為財務規劃教學試算，依客戶提供的資料與假設計算，不代表任何商品的報酬或保證。',70,1866,940,24,'#7a8a86',32);
+  wrap('本圖卡為財務規劃教學試算，依你提供的資料與假設計算，不代表任何商品的報酬或保證。',70,1866,940,24,'#7a8a86',32);
   return cv.toDataURL('image/png')}
 function downloadCard(){const url=cardPNG(),a=document.createElement('a'),d=new Date();a.href=url;a.download=`${(S.client||'客戶').replace(/[\\/:*?"<>|（）()]/g,'')}_財務健康卡_${d.getFullYear()}${d.getMonth()+1}${d.getDate()}.png`;document.body.appendChild(a);a.click();a.remove();
   toast('已產生手機圖卡；若裝置開啟圖片預覽，可長按圖片儲存或分享。')}
@@ -3631,7 +3647,7 @@ function openSummary(){const{url,sim}=chartImage();const rc=calcRetire(),em=calc
     <section class="sbox"><h2>目標與風險缺口</h2>${tbl}</section>
     <section class="sbox"><h2>現有保障（隱形資產）</h2><div class="sprot">${prot}</div></section>
     ${tax}
-    <footer class="sf">本摘要為財務規劃教學試算，依客戶提供的資料與假設計算（通膨、報酬率、社會保險依截至 115 年 11 月的法規），不代表任何商品的報酬或保證；實際給付以各主管機關核定、實際保費以商品費率表為準。</footer>
+    <footer class="sf">本摘要為財務規劃教學試算，依你提供的資料與假設計算（通膨、報酬率、社會保險依截至 115 年 11 月的法規），不代表任何商品的報酬或保證；實際給付以各主管機關核定、實際保費以商品費率表為準。</footer>
   </div>`;
   let el=$('summary');if(!el){el=document.createElement('div');el.id='summary';document.body.appendChild(el)}
   el.innerHTML=html;el.hidden=false;document.body.classList.add('sumopen');
@@ -3702,15 +3718,15 @@ function rTimelineSVG(sim){const a0=S.age,a1=S.lifeEnd,LW=118,W=760,X=a=>LW+(cla
 const rSay=t=>`<p class="rsay">💬 ${t}</p>`;
 
 function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healthItems(),R=ratioItems(),d=new Date(),date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
-  const cn=esc(S.client||'我的規劃'),adv=esc(S.advisor||''),fam=hasFam(),on=k=>esc(ownName(k));
+  const cn=esc(S.client||'我的規劃'),adv=esc(S.advisor||''),fam=hasFam(),on=k=>esc(ownName(k)),V=document.body.classList.contains('guided-entry'),brand=V&&!adv?'小漆學長・特許財務規劃師 FChFP':'';
   const inc=incM(),exp=expM(),sur=inc-exp,liq=liqSum(),oth=assetSum('other'),dT=debtSum(),ta=assetSum(),net=ta-dT,last=sim.astT[sim.astT.length-1];
   const astImg=chartImage().url;
-  const pages=[];let pn=0;const page=(title,lead,body)=>{pn++;pages.push(`<section class="rpage"><header class="rph"><span>${cn}・財務規劃報告書</span><span>${date}</span></header><h2 class="rh2">${title}</h2>${lead?`<p class="rlead">${lead}</p>`:''}${body}<footer class="rpf"><span>${adv?`規劃顧問 ${adv}`:''}</span><span>${pn}</span></footer></section>`)};
+  const pages=[];let pn=0;const page=(title,lead,body)=>{pn++;pages.push(`<section class="rpage"><header class="rph"><span>${cn}・財務規劃報告書</span><span>${date}</span></header><h2 class="rh2">${title}</h2>${lead?`<p class="rlead">${lead}</p>`:''}${body}<footer class="rpf"><span>${adv?`規劃顧問 ${adv}`:brand}</span><span>${pn}</span></footer></section>`)};
 
   /* 封面 */
   const ppl=[`<div><span class="pe">🧑</span><b>${esc(S.client||'本人')}</b><small>${S.age} 歲</small></div>`,...(spOn()?[`<div><span class="pe">👩</span><b>${esc(SP().name)}</b><small>${num(SP().age)} 歲</small></div>`]:[]),...(S.family.kids||[]).map(k=>`<div><span class="pe">${num(k.age)<6?'👶':num(k.age)<18?'🧒':'🧑‍🎓'}</span><b>${esc(k.name)}</b><small>${num(k.age)} 歲</small></div>`)].join('');
   pages.push(`<section class="rpage rcover"><div class="smark big"><i></i><i></i><i></i><i></i></div><h1>財務規劃報告書</h1><p class="rcl">${cn}</p><div class="ppl big">${ppl}</div>
-    <div class="rcmeta"><div><span>規劃期間</span><b>${S.age}～${S.lifeEnd} 歲</b></div><div><span>預計退休</span><b>${S.retireAge} 歲</b></div><div><span>報告日期</span><b>${date}</b></div>${adv?`<div><span>規劃顧問</span><b>${adv}</b></div>`:''}</div>
+    <div class="rcmeta"><div><span>規劃期間</span><b>${S.age}～${S.lifeEnd} 歲</b></div><div><span>預計退休</span><b>${S.retireAge} 歲</b></div><div><span>報告日期</span><b>${date}</b></div>${adv?`<div><span>規劃顧問</span><b>${adv}</b></div>`:brand?`<div><span>想一起討論</span><b>小漆學長（FChFP）</b></div>`:''}</div>
     <p class="rcnote">本報告依您提供的資料與假設試算，作為財務規劃討論之用，不代表任何商品的報酬或保證。</p></section>`);pn++;
 
   /* 1 健康檢查 */
@@ -3765,6 +3781,13 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
 
   /* 8 傳承 */
   if(typeof legacyReport==='function')legacyReport(page,S.risks.length?'八':'七');
+
+  /* 資料完整度與下一步：讓看報告的人知道哪些數字是估的、下一步找誰 */
+  if(V){const P=S.prot||{},hasIns=['life','ci','med','acc','ltc'].some(k=>P[k]?.on&&protValue(k)>0);
+    const chk=[['每月收支',incM()>0,'收入、生活費、貸款'],['現在的錢',S.assets.length>0,S.assets.some(a=>a.quick)?'目前是概估金額，逐筆填會更準':'存款、投資、房屋'],['退休生活費',num(S.retire.expM)>0,'退休後每月想花多少'],['勞保、國保與退休金',hasRetirementIncome(),'沒填時，退休缺口會被高估'],['保單與保障',hasIns,'沒填時，保障會顯示不足'],['家人',hasFam(),'配偶、小孩的年齡與保障'],['其他目標',S.goals.length>0,'買房、教育金、旅遊等']];
+    const done=chk.filter(x=>x[1]).length;
+    page('附錄、這份報告的資料完整度',`已填 ${done}／${chk.length} 項。沒填的項目會用預設值或零計算，數字僅供參考。`,`${rTbl(['項目','狀態','說明'],chk.map(([n,ok,d])=>[n,ok?'<b class="good">✓ 已填</b>':'<b class="bad">待補</b>',d]),'big')}
+      <div class="rnextbox"><h3 class="rh3">想讓這份報告更準，或想聽聽建議</h3><p>把這份 PDF 傳給小漆學長，或在財務航線結果頁按「傳給小漆看」。小漆會親自看過，用文字回你建議；要不要再聊，由你決定。</p><p>LINE：<a href="https://line.me/ti/p/d-mvnD2T2r">line.me/ti/p/d-mvnD2T2r</a>　網站：<a href="https://seven770523-web.github.io/xiaochi-site/">seven770523-web.github.io/xiaochi-site</a></p></div>`)}
 
   /* 假設與聲明 */
   const A=S.assume;
@@ -4178,6 +4201,13 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
     }
     return;
   }
+  if(d.quickAsset){
+    /* 「現在的錢」快速填：用一筆概估資產代表存款或投資，填 0 就移除 */
+    const type=d.quickAsset,v=Math.max(0,Math.round(num(el.value)));let a=S.assets.find(x=>x.quick===type);
+    if(v>0){if(!a){a={id:uid(),name:type==='grow'?'股票基金（概估）':'存款（概估）',type,amt:0,quick:type};S.assets.push(a)}a.amt=v}
+    else if(a)S.assets=S.assets.filter(x=>x!==a);
+    save();updateEntryAssets();return;
+  }
   if(d.own){const it=S[d.own].find(x=>x.id===d.id);if(it){it.who=el.value;save();refresh()}return}
   if(d.protmOn){const[key,k]=d.protmOn.split('|');const ph0=premHaveM();famProt(key)[k].on=el.checked;syncPremSimple(ph0);save();renderBoard();renderBoardSide();return}
   if(d.protOn){const ph0=premHaveM();S.prot[d.protOn].on=el.checked;syncPremSimple(ph0);save();renderBoard();renderBoardSide();return}
@@ -4241,7 +4271,7 @@ $('clearBtn').onclick=()=>{if(!confirm('要把所有數字歸零，從第 ① �
 function applyBig(){document.documentElement.classList.toggle('big',!!S.big);$('bigBtn').classList.toggle('on',!!S.big)}
 let RT;window.addEventListener('resize',()=>{clearTimeout(RT);RT=setTimeout(()=>refresh(true),150)});
 const entryMode=new URLSearchParams(location.search).get('input')||'continue';
-const reportContactRoute=document.documentElement.dataset.reportContactRoute==='/api/report-contact'?'/api/report-contact':null;
+const reportContactRoute=HAS_FORMS&&document.documentElement.dataset.reportContactRoute==='/api/report-contact'?'/api/report-contact':null;
 const unlockedReportCases=new Set(),unlockedGrowthCases=new Set();
 $('reportEmailForm').onsubmit=submitReportEmail;
 $('reportEmailCancel').onclick=()=>$('reportEmailDialog').close();
@@ -4323,10 +4353,10 @@ function updateEntryNav(){
     :!S.entryFull&&next?.[0]==='timeline'?'下一步：退休':'下一步';
   $('entryReport').hidden=page[0]!=='overview';
   const example=Object.hasOwn(curCase()||{},'exampleReturn');
-  $('entryStickyContact').hidden=!reportContactRoute||example||page[0]!=='overview';
+  $('entryStickyContact').hidden=(HAS_FORMS&&!reportContactRoute)||example||page[0]!=='overview';
   const locked=reportContactRoute&&!example&&!unlockedReportCases.has(CS.cur);
   $('entryFullReport').textContent=locked?'填 Email，查看完整報告':'查看完整報告';
-  $('entryReportAccess').textContent=locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':'報告可直接查看並存成 PDF。';
+  $('entryReportAccess').textContent=locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':'一頁摘要和完整報告都可以直接查看，並存成 PDF。';
   $('entryExamplePrompt').hidden=example||page[0]==='overview';
   $('entryExampleActive').hidden=!example;
   $('entryExampleInputs').hidden=page[0]==='board'&&page[1]===1;
@@ -4343,6 +4373,10 @@ function openEntryPage(index){
   ($('entryTrail').querySelector('[aria-current="step"]')||$('entryResult')).focus({preventScroll:true});
 }
 function entryLoanFields(){
+  if(!S.debts.length)return `<details class="entry-disclosure"><summary>有貸款嗎？房貸、車貸、信貸（選填）</summary>${entryLoanBody()}</details>`;
+  return entryLoanBody();
+}
+function entryLoanBody(){
   return `<section class="grp"><h3>每月貸款還款</h3>
     <p class="hint">照帳單輸入。每月結餘會扣掉這裡的月付；剩餘本金和剩餘年數用於未來支出試算。</p>
     ${S.debts.map(d=>d.method==='manual'?`<div class="entry-asset-row">
@@ -4731,7 +4765,12 @@ function setupEntryNav(){
     url.searchParams.set('input','continue');
     history.replaceState(null,'',url);
     if(entryMode==='example')openGuidedExample();
-    else caseCreate({from:'blank',name:'我的財務規劃',stage:STAGES[0],next:'',contact:'',note:''});
+    else{
+      /* 已經有一份還沒填的空白規劃，就直接打開它，不要每按一次就多一份 */
+      const blank=CS.list.find(c=>c.name==='我的財務規劃'&&!c.data?.assets?.length&&!num(c.data?.simpleInc)&&!num(c.data?.simpleExp));
+      if(blank){if(blank.id!==CS.cur)caseOpen(blank.id);openEntryPage(0)}
+      else caseCreate({from:'blank',name:'我的財務規劃',stage:STAGES[0],next:'',contact:'',note:''});
+    }
   }else if(entryIndex(entryPages())<0){S.entryFull=true;updateEntryNav()}
   else updateEntryNav();
 }
