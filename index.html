@@ -552,7 +552,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <label><span id="via-label">Email *</span><input name="contact" required maxlength="80"></label>
       <label>想了解的主題 *<select name="topic" required><option value="">請選擇一個主題</option><option>保單資料整理</option><option>家庭收支</option><option>退休準備</option><option>財務目標</option><option>其他交流</option></select></label>
       <label>想先說的話（選填）<textarea name="msg" rows="4" maxlength="500" placeholder="例如：想了解家裡的保障夠不夠（最多 500 字）"></textarea></label>
-      <label class="chk"><input type="checkbox" name="agree" required>我已閱讀聯絡資料使用說明，同意小漆學長就本次詢問與我聯繫。</label>
+      <label class="chk"><input type="checkbox" name="agree" required><span>我已閱讀<a href="privacy.html" style="color:var(--accent)">資料與隱私說明</a>，同意小漆學長就本次詢問與我聯繫。</span></label>
       <button class="btn btn-primary" type="submit">請小漆聯絡我</button>
       <div id="fmsg" aria-live="polite"></div>
     </form>
@@ -936,6 +936,8 @@ let FUND_DATA = [];
     e.preventDefault();
     const m = $('#fmsg');
     if (!f.checkValidity()) { m.className = 'warn'; m.textContent = '請填寫必填欄位並勾選同意。'; return; }
+    const via = f.querySelector('input[name=via]:checked').value, cv = f.elements.contact.value.trim();
+    if ((via === 'Email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cv)) || (via === '電話' && !/^\+?[\d\s()-]{8,15}$/.test(cv))) { m.className = 'warn'; m.textContent = via === 'Email' ? '請輸入正確的 Email。' : '請輸入正確的電話號碼。'; return; }
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; m.className = 'fine'; m.textContent = '送出中⋯';
     const ok = await sendForm(f);
     btn.disabled = false;
