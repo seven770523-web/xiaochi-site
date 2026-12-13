@@ -98,18 +98,18 @@ function showReport() {
     <h1 tabindex="-1">你的財務初估</h1><p>${report.scope} · 根據這次選擇的答案整理</p>
     <section class="priority"><h2>可以先做什麼</h2><ol>${report.priorities.map(([title,tip]) => `<li><strong>${title}</strong><p>${tip}</p></li>`).join('')}</ol></section>
     <h2>財務現況</h2><dl>${report.rows.map(row => `<div><dt>${row.label}</dt><dd>${row.answer}</dd></div>`).join('')}</dl>
-    <section class="ask-line"><h2>想聽聽小漆怎麼看？</h2><p>一鍵把這次的重點傳到 LINE，不含你的姓名和聯絡方式。LINE 打開後選「小漆學長」按傳送就好。</p>
-      <a class="line-go" id="lineGo" target="_blank" rel="noopener">傳到 LINE 問小漆</a>
-      <p class="note">還沒加好友？<a href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">先加小漆的 LINE</a>。想算出精確金額和退休缺口，可以<a href="desk.html?input=new">繼續用財務航線算得更細</a>。</p></section>
+    <section class="ask-line"><h2>想聽聽小漆怎麼看？</h2><p>小漆會親自看過，用文字回你建議。訊息不含你的姓名和電話，小漆不會主動打給你；要不要再聊，由你決定。</p>
+      <button type="button" class="line-go" id="lineGo">傳給小漆看</button>
+      <p class="note">想算出精確金額和退休缺口，可以<a href="desk.html?input=new">繼續用財務航線算得更細</a>。</p></section>
     <div class="actions report-actions">
       <button type="button" id="edit">修改答案</button><button type="button" id="restart">重新評估</button><button type="button" id="print">列印／儲存 PDF</button>
     </div>
   </section>`;
   const pick = id => questions.find(q => q.id === id).choices.find(([v]) => v === answers[id])[1];
-  const lineText = `小漆你好，我在你的網站做了七題財務快照，想請你幫我看看：\n・每月收支：${pick('cash')}\n・緊急預備金：${pick('reserve')}\n・最想先了解：${pick('goal')}`;
-  const go = document.getElementById('lineGo');
-  go.href = 'https://line.me/R/share?text=' + encodeURIComponent(lineText);
-  go.onclick = () => { try { navigator.clipboard.writeText(lineText); } catch {} };
+  document.getElementById('lineGo').onclick = () => window.LineAsk.open({
+    source:'七題財務快照', did:'做了七題財務快照',
+    numbers:[`每月收支：${pick('cash')}`, `緊急預備金：${pick('reserve')}`, `最想先處理：${pick('goal')}`]
+  });
   document.getElementById('edit').onclick = () => { step=0; showQuestion(); };
   document.getElementById('restart').onclick = () => {
     for (const key of Object.keys(answers)) delete answers[key];

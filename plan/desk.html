@@ -818,6 +818,7 @@ body.casesopen{overflow:hidden}
 
 </style>
 <link rel="stylesheet" href="tech-blue.css?v=site-theme">
+<script src="line-ask.js?v=ask1"></script>
 </head>
 <body>
 <header class="top">
@@ -4603,33 +4604,12 @@ function updateContactMethod(){
 }
 
 /* 沒有表單後台（GitHub Pages）：把 3 行重點帶進 LINE，訪客選小漆、按傳送就好 */
-const XIAOCHI_LINE='https://line.me/ti/p/d-mvnD2T2r';
 function lineSummary(){
   const r=calcRetire(),s=surplusM(),one=!Number.isFinite(r.addM),hasBudget=num(S.retire.expM)>0;
   const gapLine=!hasBudget?'退休生活預算還沒填':r.gap>0?`退休時還差約 ${wan(r.gap)}，${one?'需要一次補足':`每月需多存約 ${fmt(Math.ceil(r.addM))} 元`}`:'依目前設定，退休資金預估可達標';
-  return `小漆你好，我在你的網站用財務航線算了一下，想請你幫我看看：\n・現在 ${S.age} 歲，預計 ${S.retireAge} 歲退休\n・每月結餘約 ${fmt(Math.round(s))} 元\n・${gapLine}`;
+  return [`現在 ${S.age} 歲，預計 ${S.retireAge} 歲退休`,`每月結餘約 ${fmt(Math.round(s))} 元`,gapLine];
 }
-function showLineShare(){
-  let d=$('lineShare');
-  if(!d){
-    d=document.createElement('dialog');d.id='lineShare';d.setAttribute('aria-labelledby','lineShareTitle');
-    d.innerHTML=`<h2 id="lineShareTitle">傳給小漆一起看</h2><p>下面是這次試算的重點，不含你的姓名和聯絡方式。</p>
-      <pre id="lineShareText" style="white-space:pre-wrap;font:inherit;font-size:.95em;margin:8px 0 14px;padding:12px 14px;border:1px solid #c6d9f3;border-radius:12px;background:#f4f8ff"></pre>
-      <a class="btn" id="lineShareGo" target="_blank" rel="noopener" style="display:flex;justify-content:center;align-items:center;gap:8px;background:#06c755;border-color:#06c755;color:#fff;text-decoration:none;min-height:48px;font-weight:700">傳到 LINE 問小漆</a>
-      <p class="hint" style="margin:10px 0 0">LINE 打開後，選「小漆學長」再按傳送就好。還沒加好友？<a href="${XIAOCHI_LINE}" target="_blank" rel="noopener">先加小漆的 LINE</a>。</p>
-      <p class="hint" id="lineShareMsg" role="status" style="margin:6px 0 0"></p>
-      <div class="entry-report-actions"><a class="tbtn" id="lineShareMail" style="text-decoration:none">改用 Email</a><button class="tbtn" id="lineShareClose" type="button">返回結果</button></div>`;
-    document.body.append(d);
-    $('lineShareClose').addEventListener('click',()=>d.close());
-    $('lineShareGo').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('lineShareText').textContent);$('lineShareMsg').textContent='內容也已複製，LINE 沒帶入文字的話，直接貼上即可。'}catch{}});
-  }
-  const text=lineSummary();
-  $('lineShareText').textContent=text;$('lineShareMsg').textContent='';
-  $('lineShareGo').href='https://line.me/R/share?text='+encodeURIComponent(text);
-  $('lineShareMail').href='mailto:seven770523@gmail.com?subject='+encodeURIComponent('【財務航線】想請小漆一起看')+'&body='+encodeURIComponent(text);
-  d.showModal();
-}
-
+function showLineShare(){window.LineAsk?.open({source:'財務航線',numbers:lineSummary()})}
 function showReportContact(){
   if(!HAS_FORMS){showLineShare();return}
   if(!reportContactRoute)return;
