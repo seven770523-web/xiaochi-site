@@ -335,7 +335,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       </button>
       <div class="looks" id="looks">
         <img class="look on" src="assets/portrait.webp" alt="小漆學長形象照：專業">
-        <img class="look" src="assets/me/me-mdrt.webp" alt="小漆學長形象照：2026 MDRT">
+        <img class="look" src="assets/me/me-mdrt.webp" alt="小漆學長形象照：2026 MDRT COT">
         <img class="look" src="assets/me/me-suit.webp" alt="小漆學長形象照：西裝">
         <img class="look" src="assets/me/me-cafe.webp" alt="小漆學長形象照：咖啡廳工作">
         <img class="look" src="assets/me/me-travel.webp" alt="小漆學長形象照：旅行">
@@ -464,7 +464,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <li class="reveal"><span class="y">2023</span><p>轉入保險經紀通路。依個人紀錄，當年達成 MDRT、IDA。</p></li>
       <li class="reveal"><span class="y">2024</span><p>依個人紀錄，再次達成 MDRT、IDA。</p></li>
       <li class="reveal"><span class="y">2025</span><p>持續服務客戶並與同業交流。依個人紀錄，連續三年達成 MDRT。</p></li>
-      <li class="reveal"><span class="y">2026</span><p>依個人提供資料，取得 FChFP 資格。</p></li>
+      <li class="reveal"><span class="y">2026</span><p>依個人紀錄，達成 MDRT 的 COT（Court of the Table）；依個人提供資料，取得 FChFP 資格。</p></li>
     </ol>
   </div>
 </section>
@@ -491,7 +491,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div>
         <div class="eyebrow">Professional development</div>
         <h2>把專業學好<br>才能把話說清楚</h2>
-        <div class="pills"><span class="pill">FChFP</span><span class="pill">MDRT 2023–2025</span><span class="pill">IDA</span></div>
+        <div class="pills"><span class="pill">FChFP</span><span class="pill">COT 2026</span><span class="pill">MDRT 2023–2025</span><span class="pill">IDA</span></div>
         <p style="color:var(--muted);margin:0">Fellow Chartered Financial Practitioner。證書所載日期為 2026 年 8 月 22 日。</p>
         <p class="fine">隱私保護版本：英文姓名僅保留 Chi，證書編號保留。資格與獎項依本人提供的資料列示，僅供查閱學習與經歷紀錄。</p>
       </div>
@@ -924,7 +924,7 @@ let FUND_DATA = [];
   // 不同的小漆：自動輪播，點按鈕切換
   {
     const looks = [...document.querySelectorAll('#looks .look')], tabs = [...document.querySelectorAll('.look-tabs button')];
-    const subs = ['特許財務規劃師', '2026 MDRT 會員', '把每一份規劃當正事', '咖啡廳裡整理保單', '旅行也是生活的一部分', '下班後的小漆'];
+    const subs = ['特許財務規劃師', '2026 MDRT COT', '把每一份規劃當正事', '咖啡廳裡整理保單', '旅行也是生活的一部分', '下班後的小漆'];
     let li = 0, timer;
     const show = (i) => { li = i; looks.forEach((im, k) => im.classList.toggle('on', k === i)); tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#look-sub').textContent = subs[i]; };
     const auto = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if (!document.hidden) show((li + 1) % looks.length); }, 3800); };
