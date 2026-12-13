@@ -3020,43 +3020,89 @@ function overviewSnapshot(){
 function instantAnswer(){
   const missing=entryMissing();
   if(missing.includes('每月收支'))return {tone:'info',head:'先填每月收入和支出，才能給你結論。',acts:[],notes:[]};
-  const inc=incM(),exp=expM(),sur=surplusM(),dp=debtPay(),liq=liqSum(),hasAssets=!missing.includes('現在的錢');
-  const r100=v=>Math.ceil(v/100)*100,pct=v=>Math.round(v*100)+'%',dur=m=>m<12?`約 ${m} 個月`:`約 ${Math.floor(m/12)} 年${m%12?`又 ${m%12} 個月`:''}`;
-  const em=exp>0?liq/exp:99,emTxt=em<1?'不到 1':em.toFixed(1).replace(/\.0$/,'');
-  const debtRatio=inc>0?dp/inc:0,hasBudget=num(S.retire.expM)>0;
-  const rx=hasBudget?retirementImprovementData():null,r=rx?.current,addM=rx?.currentMonthly;
-  const acts=[],notes=[];let tone='good',head='';
+  const inc=incM(),exp=expM(),sur=surplusM(),dp=debtPay(),liq=liqSum(),cash=assetSum('certain'),hasAssets=!missing.includes('現在的錢');
+  const r100=v=>Math.ceil(v/100)*100,pct=v=>Math.round(v*100)+'%';
+  const dur=m=>m<12?`約 ${m} 個月`:`約 ${Math.floor(m/12)} 年${m%12?`又 ${m%12} 個月`:''}`;
+  const span=m=>m<12?`約 ${Math.max(1,Math.round(m))} 個月`:`約 ${(m/12).toFixed(1).replace(/\.0$/,'')} 年`;
+  const mos=v=>v<1?'不到 1 個月':`${v.toFixed(1).replace(/\.0$/,'')} 個月`;
+  const acts=[],minor=[],notes=[];let tone='good',head='';
+  const RANK={good:0,info:1,watch:2,urgent:3};
+  /* 規則由重要到次要排；第一個成立的規則決定結論句，燈號取最嚴重的 */
+  const flag=(t,h)=>{if(!head){head=h;tone=t}else if(RANK[t]>RANK[tone])tone=t};
 
-  /* 1. 入不敷出：最優先 */
-  if(sur<0){tone='urgent';head=`每月入不敷出約 ${fmt(-sur)} 元，先止血，再談存錢和退休。`;
-    acts.push({t:`先把每月短少的 ${fmt(-sur)} 元補起來`,d:`現在每月總支出 ${fmt(exp)} 元，比收入多。先拿最近三個月的帳單，把支出分成「一定要付」和「可以少一點」兩欄；這段期間先不要增加投資或新的貸款。`})}
-  /* 2. 貸款壓力 */
-  if(debtRatio>.4){if(tone==='good'){tone='watch';head='貸款壓力偏重，先把每月還款降下來，會比急著投資更有感。'}
+  /* 0. 支出是 0：資料有問題，不下結論 */
+  if(exp<=0)return {tone:'info',head:'每月支出是 0 元，請回到第一步確認生活費有沒有填。',acts:[{t:'確認每月生活支出',d:'生活費、房租、保費都算在內。支出是 0 的話，結餘和退休都會被算得太樂觀。'}],notes:[]};
+  const em=liq/exp,cashEm=cash/exp,debtRatio=inc>0?dp/inc:0;
+  const budget=num(S.retire.expM),hasBudget=budget>0,yearsLeft=S.retireAge-S.age;
+
+  /* 1. 已經退休：花存款是正常的，看存款撐到幾歲 */
+  if(yearsLeft<=0&&(sur>=0||liq>0)){
+    if(sur>=0){flag('good','你已經在退休階段，每月收入還夠付生活費。');
+      acts.push({t:'每月收入夠用',d:'建議每年檢查一次；遇到醫療、照護支出時，回來重算一次。'})}
+    else{const drain=-sur,dep=lifeSim().depleted;
+      if(dep==null){flag('good',`已經在退休階段：每月從存款拿約 ${fmt(drain)} 元，依目前設定可以撐到 ${S.lifeEnd} 歲。`);
+        acts.push({t:`存款夠用到 ${S.lifeEnd} 歲`,d:'建議每年檢查一次每月提領的金額；生活費變多或遇到醫療支出時，回來重算一次。'})}
+      else{flag('watch',`已經在退休階段：照每月從存款拿約 ${fmt(drain)} 元，存款大約在 ${dep} 歲用完。`);
+        acts.push({t:`存款可能在 ${dep} 歲用完`,d:`想撐到 ${S.lifeEnd} 歲，可以比較：每月少花一些、保留一份兼職收入，或確認有沒有還沒申請的年金給付。`})}}
+    if(!hasRetirementIncome())notes.push('還沒填勞保、國保年金或退休金；有的話補上，結果會更準。');
+    if(S.assets.some(a=>a.quick))notes.push('「現在的錢」是概估金額，逐筆填會更準。');
+    return {tone,head,acts,notes};
+  }
+
+  /* 2. 入不敷出 */
+  if(sur<0){
+    if(inc<=0)flag('urgent',`目前沒有工作收入，每月要從存款拿約 ${fmt(-sur)} 元。`);
+    else flag('urgent',`每月入不敷出約 ${fmt(-sur)} 元，先止血，再談存錢和退休。`);
+    acts.push(inc<=0?{t:'先把每月支出降到最低必要',d:`現在每月要花 ${fmt(exp)} 元。先列出一定要付的項目，其他能停的先停，並估計多久能恢復收入。`}
+      :{t:`先把每月短少的 ${fmt(-sur)} 元補起來`,d:`現在每月總支出 ${fmt(exp)} 元，比收入多。先拿最近三個月的帳單，把支出分成「一定要付」和「可以少一點」兩欄；這段期間先不要增加投資或新的貸款。`});
+    if(liq>0)acts.push({t:`照現在的速度，存款${span(liq/-sur)}會用完`,d:'這是你調整的時間；越早把每月收支打平，存款就越不會被吃掉。'});
+  }
+  /* 3. 幾乎沒有結餘 */
+  const thin=sur>=0&&sur<Math.max(3000,inc*.05);
+  if(thin){flag('watch',sur===0?'收支剛好打平，每月沒有餘力存錢，先替自己找出一點空間。':`收支幾乎打平（每月只剩 ${fmt(sur)} 元），先替自己找出一點存錢的空間。`);
+    acts.push({t:'先找出每月 3,000～5,000 元的空間',d:'從固定支出下手最有效：電信費、保費、訂閱、車貸。每月多出來的錢，先存成緊急預備金。'})}
+  /* 4. 貸款 */
+  if(debtRatio>.4){flag('watch','貸款壓力偏重，先把每月還款降下來，會比急著投資更有感。');
     acts.push({t:`貸款月付占收入 ${pct(debtRatio)}，偏高`,d:'一般建議控制在收入的 3 成以內。可以先把每筆貸款的利率排出來，優先處理利率最高的那筆，或詢問能不能整合、延長年限降低月付。'})}
-  /* 3. 緊急預備金 */
-  if(hasAssets&&em<3){const need=Math.max(0,6*exp-liq),save=sur>0?r100(sur/2):0;
-    if(tone==='good'){tone='watch';head=`每月有結餘，但手上的錢只夠 ${emTxt} 個月生活，先把安全網補起來。`}
-    acts.push({t:`先存緊急預備金，還差約 ${wan(need)}`,d:`你可以動用的錢${em<1?'不到 1 個月的生活費':`約夠 ${emTxt} 個月生活`}，建議先準備 6 個月（約 ${wan(6*exp)}），放在隨時領得出來的活存或定存。${save>0?`每月先撥結餘的一半 ${fmt(save)} 元，${dur(Math.ceil(need/save))}可以存到。`:sur<0?'等每月收支打平後再開始存。':''}`})}
-  /* 4. 退休 */
+  else if(debtRatio>.3)minor.push({t:`貸款月付占收入 ${pct(debtRatio)}，在上限邊緣`,d:'還在可以接受的範圍，但先別再增加新的貸款；有加薪時，優先提高存錢的比例。'});
+  /* 5. 緊急預備金 */
+  const lowEm=hasAssets&&em<3;
+  if(lowEm){const need=Math.max(0,6*exp-liq),save=sur>0?r100(sur/2):0,months=save>0?Math.ceil(need/save):0;
+    flag('watch',em<1?'每月有結餘，但手上的錢不到 1 個月生活費，先把安全網補起來。':`每月有結餘，但手上的錢只夠 ${mos(em)}生活，先把安全網補起來。`);
+    acts.push({t:`先存緊急預備金，還差約 ${wan(need)}`,d:`你可以動用的錢${em<1?'不到 1 個月的生活費':`約夠 ${mos(em)}生活`}，建議先準備 6 個月（約 ${wan(6*exp)}），放在隨時領得出來的活存或定存。${
+      sur<0?'等每月收支打平後再開始存。':save<=0?'先照上一點找出每月可以存的錢。':months>36?`照每月撥一半結餘 ${fmt(save)} 元要${dur(months)}，時間太長；建議先處理支出或貸款，讓每月結餘變多。`:`每月先撥結餘的一半 ${fmt(save)} 元，${dur(months)}可以存到。`}`})}
+  else if(hasAssets&&cashEm<3&&liq-cash>0){if(cashEm<1)flag('watch','資產不少，但現金不到 1 個月生活費；急用時可能要在下跌時賣股票。');
+    (cashEm<1?acts.push.bind(acts):minor.unshift.bind(minor))({t:'預備金大多放在投資裡',d:`現金和存款${cashEm<1?'不到 1 個月生活費':`約夠 ${mos(cashEm)}`}，其他是股票、基金。急用時如果剛好遇到下跌，可能要賠錢賣。建議至少留 3～6 個月生活費在存款裡。`})}
+  else if(hasAssets&&em<6&&sur>=0)minor.push({t:`預備金約 ${mos(em)}，可以慢慢補到 6 個月`,d:`目標約 ${wan(6*exp)}。不急，每月結餘撥一小部分就好。`});
+  else if(hasAssets&&cashEm>=36&&sur>0&&yearsLeft>10)minor.push({t:`存款約夠 ${Math.floor(cashEm/12)} 年生活費`,d:'已經遠超過預備金需要。多出來的部分一直放在存款，長期會被通膨慢慢吃掉，可以想想要不要做長期規劃。'});
+  /* 6. 沒填現在的錢 */
+  if(!hasAssets){flag('info',`每月結餘約 ${fmt(sur)} 元。補上存款金額，才能判斷安全網夠不夠。`);
+    acts.push({t:'補上現在手上有多少錢',d:'存款和投資各填一個大概的數字，就能算出預備金夠不夠、退休已經準備了多少。'})}
+  /* 7. 退休 */
   if(hasBudget&&sur>=0){
-    if(r.gap<=0){if(tone==='good')head='依目前設定，收支和退休都在軌道上。';
+    const rx=retirementImprovementData(),r=rx.current,addM=rx.currentMonthly;
+    const altTxt=(lab,m)=>m===null?'':m<=0?`${lab}就不需要另外存`:`${lab}，每月需存 ${fmt(r100(m))} 元`;
+    const alt=[rx.later?altTxt(`晚 ${rx.delay} 年退休`,rx.laterMonthly):'',altTxt('退休生活費調為 9 成',rx.leanMonthly)].filter(Boolean);
+    if(r.gap<=0){flag('good','依目前設定，收支和退休都在軌道上。');
       acts.push({t:'退休目標依目前設定可以達標',d:'保持每月存錢的習慣就好。建議每年或換工作、結婚、生小孩時，回來更新一次數字。'})}
-    else if(addM===null){if(tone==='good')tone='watch';head=head||`已到退休年齡，退休資金還差約 ${wan(r.gap)}。`;
-      acts.push({t:`退休資金還差約 ${wan(r.gap)}，需要一次補足`,d:'可以比較延後幾年退休、或把退休生活費調低一些，差距會改變多少。'})}
-    else{const need=r100(addM),forEm=hasAssets&&em<3,avail=forEm?sur/2:sur,share=avail>0?need/avail:Infinity;
-      const altTxt=(lab,m)=>m===null?'':m<=0?`${lab}就不需要另外存`:`${lab}，每月需存 ${fmt(r100(m))} 元`,alt=[rx.later?altTxt(`晚 ${rx.delay} 年退休`,rx.laterMonthly):'',altTxt('退休生活費調為 9 成',rx.leanMonthly)].filter(Boolean),laterOk=rx.later&&rx.laterMonthly!==null&&rx.laterMonthly<=Math.max(0,avail)*.5;
-      if(share<=.5){if(tone==='good')head=`整體不錯：每月多存 ${fmt(need)} 元，就能補上退休缺口。`;
-        acts.push({t:`退休：每月多存 ${fmt(need)} 元就能補上`,d:`這大約是${forEm?`存完預備金後，每月剩下 ${fmt(avail)} 元中` :'你每月結餘'}的 ${pct(share)}，做得到。建議在薪水入帳當天自動轉存，不要等月底剩多少再存。`})}
-      else if(share<=1){if(tone==='good'){tone='watch';head='退休做得到，但會很吃緊；先決定哪一項可以讓一步。'}
-        acts.push({t:`退休：每月要多存 ${fmt(need)} 元，有點吃緊`,d:`存${forEm?`完預備金後每月只剩 ${fmt(avail)} 元，這會用掉其中` :'這筆錢會用掉你每月結餘'}的 ${pct(share)}，萬一有突發支出就很難持續。${alt.length?'可以比較：'+alt.join('；')+'。':''}`})}
-      else{if(tone==='good'){tone='watch';head=laterOk?`照現在的存法還不夠退休；如果晚 ${rx.delay} 年退休，${rx.laterMonthly<=0?'就不需要另外存':`每月多存 ${fmt(r100(rx.laterMonthly))} 元就做得到`}。`:'照現在的存法還不夠退休，需要在退休年齡、生活費或收入之中調整一項。'}
-        acts.push({t:`退休：目前的結餘不夠補，每月還差約 ${fmt(r100(need-Math.max(0,avail)))} 元`,d:`要補上缺口，每月需存 ${fmt(need)} 元，比${forEm?'存完預備金後剩下的結餘':'現在的結餘'}還多。比較實際的作法是組合調整${alt.length?'，例如：'+alt.join('；'):''}，或想辦法提高收入。`})}}
-  }else if(!hasBudget&&sur>=0){if(tone==='good')head=`每月結餘約 ${fmt(sur)} 元。填上退休後的生活費，就能看出夠不夠退休。`;tone=tone==='good'?'info':tone;
+    else if(yearsLeft<=5||addM===null){
+      flag('watch',`離退休只剩 ${yearsLeft} 年，退休資金還差約 ${wan(r.gap)}。`);
+      acts.push({t:`離退休 ${yearsLeft} 年，還差約 ${wan(r.gap)}`,d:`時間不多，光靠每月存錢很難補完。${(()=>{const cap=Math.max(0,sur),ok=[rx.later&&rx.laterMonthly!==null&&rx.laterMonthly<=cap?altTxt(`晚 ${rx.delay} 年退休`,rx.laterMonthly):'',rx.leanMonthly!==null&&rx.leanMonthly<=cap?altTxt('退休生活費調為 9 成',rx.leanMonthly):''].filter(Boolean);
+        return ok.length?'比較做得到的是：'+ok.join('；')+'，或退休後保留一份兼職收入。':'比較實際的作法是延後幾年退休、調低退休生活費，或退休後保留一份兼職收入，通常要幾項一起調整。'})()}`})}
+    else{const need=r100(addM),avail=lowEm?sur/2:sur,share=avail>0?need/avail:Infinity;
+      const laterOk=rx.later&&rx.laterMonthly!==null&&rx.laterMonthly<=Math.max(0,avail)*.5;
+      if(share<=.5){flag('good',`整體不錯：每月多存 ${fmt(need)} 元，就能補上退休缺口。`);
+        acts.push({t:`退休：每月多存 ${fmt(need)} 元就能補上`,d:`這大約是${lowEm?`存完預備金後，每月剩下 ${fmt(avail)} 元中`:'你每月結餘'}的 ${pct(share)}，做得到。建議在薪水入帳當天自動轉存，不要等月底剩多少再存。`})}
+      else if(share<=1){flag('watch','退休做得到，但會很吃緊；先決定哪一項可以讓一步。');
+        acts.push({t:`退休：每月要多存 ${fmt(need)} 元，有點吃緊`,d:`${lowEm?`存完預備金後每月只剩 ${fmt(avail)} 元，這會用掉其中`:'這筆錢會用掉你每月結餘'}的 ${pct(share)}，萬一有突發支出就很難持續。${alt.length?'可以比較：'+alt.join('；')+'。':''}`})}
+      else{flag('watch',laterOk?`照現在的存法還不夠退休；如果晚 ${rx.delay} 年退休，${rx.laterMonthly<=0?'就不需要另外存':`每月多存 ${fmt(r100(rx.laterMonthly))} 元就做得到`}。`:'照現在的存法還不夠退休，需要在退休年齡、生活費或收入之中調整一項。');
+        acts.push({t:`退休：每月要存 ${fmt(need)} 元，比${lowEm?'存完預備金後剩下的':'現在的'}結餘多`,d:`${avail>0?`每月還差約 ${fmt(r100(need-avail))} 元。`:''}比較實際的作法是組合調整${alt.length?'，例如：'+alt.join('；'):''}，或想辦法提高收入。`})}}
+    if(budget<nonLoanExpM()*.5)notes.push(`退休生活費只填了現在生活費的 ${pct(budget/nonLoanExpM())}；如果低估，退休缺口也會被低估。`);
+  }else if(!hasBudget&&sur>=0){flag('info',`每月結餘約 ${fmt(sur)} 元。填上退休後的生活費，就能看出夠不夠退休。`);
     acts.push({t:'填退休後每月想花多少',d:'不確定的話，先用「現在生活費的 8 成」試算就好，之後隨時可以改。'})}
-  /* 5. 預備金 3～6 個月：次要提醒 */
-  if(hasAssets&&em>=3&&em<6&&sur>=0)acts.push({t:`預備金約 ${emTxt} 個月，可以慢慢補到 6 個月`,d:`目標約 ${wan(6*exp)}。不急，每月結餘撥一小部分就好。`});
-  if(!hasAssets)acts.push({t:'補上現在手上有多少錢',d:'存款和投資各填一個大概的數字，就能算出預備金夠不夠、退休已經準備了多少。'});
-  /* 一切都好時，給一個能做的事 */
+
+  /* 8. 次要提醒；都很好時給一個能做的事 */
+  acts.push(...minor);
   if(acts.length<2&&tone==='good'&&sur>0)acts.push(hasAssets&&em>=6?{t:'預備金已經夠了，結餘可以分兩份',d:'一份做長期投資，一份留給想完成的目標（換屋、旅行、進修、孩子教育）。'}:{t:'把每月結餘分成三份',d:'一份補預備金、一份長期投資、一份留給想完成的目標（買房、旅行、進修）。'});
 
   if(hasBudget&&!hasRetirementIncome())notes.push('還沒算勞保、國保和勞退。多數上班族退休後每月能領到一些，補上後退休缺口通常會變小。');
