@@ -3,11 +3,11 @@
    還沒設定 Google 表單（ACTION 空白）時，表單不出現，按鈕改走 LINE。 */
 (() => {
   const CFG = {
-    ACTION: '', // Google 表單的 formResponse 網址，例如 https://docs.google.com/forms/d/e/XXXX/formResponse
-    F: { name: '', phone: '', age: '', time: '', note: '' } // 各題的 entry.xxxxx
+    // 小漆的 Google 表單「財務航線｜請小漆打給我」，回覆在表單的「回覆」分頁
+    ACTION: 'https://docs.google.com/forms/d/e/1FAIpQLSeKZJULUgrqdf8v28oyc9XyWsCkpXoQUNh7z-wjhFoboGw1wA/formResponse',
+    F: { name: 'entry.1493902791', phone: 'entry.1828123053', age: 'entry.1326419832', time: 'entry.398069359', note: 'entry.645017715' }
   };
-  const test = /[?&]leadtest=1/.test(location.search);
-  const on = !!CFG.ACTION || test;
+  const on = !!CFG.ACTION;
   const css = `
 #leadForm{width:min(94vw,440px);max-height:94vh;padding:22px 20px 18px;border:0;border-radius:20px;color:#13283f;background:#fff;box-shadow:0 30px 80px -20px #08131f99;font-family:"Noto Sans TC",system-ui,sans-serif}
 #leadForm::backdrop{background:#08131fb3}
