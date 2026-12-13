@@ -691,3 +691,18 @@ body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif}
 .ia-lv{font-size:.76rem;font-weight:800;color:var(--rc)}
 .ia-ratio small{font-size:.68rem;color:#8a97a5;line-height:1.3}
 .ia-sub{margin:12px 0 2px;font-size:.8rem;font-weight:800;color:#4b5f73;letter-spacing:.03em}
+/* ===== 快速結論：本月一件事、結餘分配 ===== */
+.ia-now{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,#10233a,#173554);color:#edf3fa}
+.ia-now span{display:block;font-size:.74rem;font-weight:800;color:#e3c58a;letter-spacing:.05em;margin-bottom:2px}
+.ia-now p{margin:0;font-size:.9rem;line-height:1.55}
+.ia-plan{margin:10px 0 2px;padding:10px 12px;border:1px solid #e2e9f1;border-radius:10px;background:#fff}
+.ia-plan .ia-sub{margin:0 0 7px}
+.ia-stack{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;background:#eef2f6}
+.ia-stack i{display:block;min-width:6px}
+.ia-plan ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.ia-plan li{display:grid;grid-template-columns:10px auto 1fr;column-gap:7px;align-items:center}
+.ia-plan li>i{width:10px;height:10px;border-radius:3px}
+.ia-plan li b{font-size:.86rem}
+.ia-plan li em{justify-self:end;font:800 .92rem Inter,"Noto Sans TC",sans-serif;font-style:normal;font-variant-numeric:tabular-nums;color:#17283a}
+.ia-plan li span{grid-column:2/4;font-size:.76rem;color:#6b7a89;line-height:1.4}
+.ia-after{margin:9px 0 0;padding-top:8px;border-top:1px dashed #d5dee8;font-size:.84rem;font-weight:700;color:#1f6b4c}

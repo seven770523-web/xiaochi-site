@@ -817,10 +817,10 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=r1">
+<link rel="stylesheet" href="tech-blue.css?v=r2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
-<script src="advice-lib.js?v=r1"></script>
+<script src="advice-lib.js?v=r3"></script>
 <script src="entry-fx.js?v=fx1" defer></script>
 </head>
 <body>
@@ -3026,7 +3026,7 @@ function instantAnswer(){
   const dur=m=>m<12?`約 ${m} 個月`:`約 ${Math.floor(m/12)} 年${m%12?`又 ${m%12} 個月`:''}`;
   const span=m=>m<12?`約 ${Math.max(1,Math.round(m))} 個月`:`約 ${(m/12).toFixed(1).replace(/\.0$/,'')} 年`;
   const mos=v=>v<1?'不到 1 個月':`${v.toFixed(1).replace(/\.0$/,'')} 個月`;
-  const acts=[],minor=[],notes=[];let tone='good',head='',retTone='good';
+  const acts=[],minor=[],notes=[];let tone='good',head='',retTone='good',retNeedM=null;
   const RANK={good:0,info:1,watch:2,urgent:3};
   /* 規則由重要到次要排；第一個成立的規則決定結論句，燈號取最嚴重的 */
   const flag=(t,h)=>{if(!head){head=h;tone=t}else if(RANK[t]>RANK[tone])tone=t};
@@ -3081,7 +3081,7 @@ function instantAnswer(){
     acts.push({t:'補上現在手上有多少錢',d:'存款和投資各填一個大概的數字，就能算出預備金夠不夠、退休已經準備了多少。'})}
   /* 7. 退休 */
   if(hasBudget&&sur>=0){
-    const rx=retirementImprovementData(),r=rx.current,addM=rx.currentMonthly;
+    const rx=retirementImprovementData(),r=rx.current,addM=rx.currentMonthly;retNeedM=r.gap<=0?0:addM;
     const altTxt=(lab,m)=>m===null?'':m<=0?`${lab}就不需要另外存`:`${lab}，每月需存 ${fmt(r100(m))} 元`;
     const alt=[rx.later?altTxt(`晚 ${rx.delay} 年退休`,rx.laterMonthly):'',altTxt('退休生活費調為 9 成',rx.leanMonthly)].filter(Boolean);
     if(r.gap<=0){retTone='good';flag('good','依目前設定，收支和退休都在軌道上。');
@@ -3110,15 +3110,19 @@ function instantAnswer(){
   if(S.assets.some(a=>a.quick))notes.push('「現在的錢」是概估金額，逐筆填會更準。');
   /* 三個比率：有收入、有填存款時，用體質類型當結論，建議依嚴重程度和退休交錯排 */
   if(window.AdviceLib&&hasAssets&&inc>0){
-    const A=AdviceLib.assess({inc,exp,sur,dp,cash,inv:Math.max(0,liq-cash),age:S.age,yearsLeft,fmt,wan});
+    const A=AdviceLib.assess({inc,exp,sur,dp,cash,inv:Math.max(0,liq-cash),age:S.age,yearsLeft,fmt,wan,retNeed:retNeedM});
     const ret=acts.find(a=>a.k==='ret'),drain=acts.find(a=>a.k==='drain'),lib=A.acts.slice();
     const out=[];const first=lib.shift();
     if(first&&first.sev>=2){out.push(first);if(drain)out.push(drain);if(ret)out.push(ret)}
     else{if(ret)out.push(ret);if(first)out.push(first)}
     out.push(...lib);
+    /* 分配表已經把退休算進去且補得上時，不再重複；有分配表時建議只留 2 項，卡片不要太長 */
+    const covered=A.plan&&A.plan.parts.some(p=>p.key==='ret'&&p.why.startsWith('每月存這些'));
+    if(covered){const i=out.indexOf(ret);if(i>=0)out.splice(i,1)}
+    if(A.plan&&A.plan.parts.length)out.splice(2);
     const t2=RANK[retTone]>RANK[A.tone]&&sur>=0?retTone:A.tone;
     const retNote=ret&&retTone==='watch'&&A.maxSev<2&&sur>=0?(yearsLeft<=5?' 不過離退休時間不多，退休資金還有缺口。':' 不過照現在的存法，退休準備還要再加把勁。'):'';
-    return {tone:t2,head:A.head+retNote,profile:A.profile,ratios:A.ratios,band:A.band,acts:out.slice(0,3),notes};
+    return {tone:t2,head:A.head+retNote,profile:A.profile,ratios:A.ratios,band:A.band,now:A.now,plan:A.plan,acts:out.slice(0,3),notes};
   }
   return {tone,head,acts:acts.slice(0,3),notes};
 }
@@ -3128,6 +3132,10 @@ function instantAnswerHTML(){
     <p class="ia-kicker">依你填的數字，快速結論${a.profile?`<span class="ia-type">${a.profile.name}</span>`:''}</p>
     <h2 id="iaHead">${a.head}</h2>
     ${a.ratios?`<div class="ia-ratios">${a.ratios.map(r=>`<div class="ia-ratio" style="--rc:${r.color}"><span class="ia-rl">${r.label}</span><b>${r.value}</b><i class="ia-bar"><em style="width:${r.bar}%"></em></i><span class="ia-lv">${r.level}</span><small>${r.bench}</small></div>`).join('')}</div>`:''}
+    ${a.now?`<div class="ia-now"><span>這個月先做一件事</span><p>${a.now}</p></div>`:''}
+    ${a.plan&&a.plan.parts.length?(()=>{const tot=a.plan.parts.reduce((s,p)=>s+p.amt,0),C={em:'#2e7d5b',debt:'#c0392b',ret:'#2f6fae',goal:'#c9a24e'};
+      return `<div class="ia-plan"><p class="ia-sub">每月結餘 ${fmt(tot)} 元，建議這樣分</p><div class="ia-stack">${a.plan.parts.map(p=>`<i style="width:${p.amt/tot*100}%;background:${C[p.key]}"></i>`).join('')}</div>
+      <ul>${a.plan.parts.map(p=>`<li><i style="background:${C[p.key]}"></i><b>${p.label}</b><em>${fmt(p.amt)} 元</em><span>${p.why}</span></li>`).join('')}</ul>${a.plan.after?`<p class="ia-after">${a.plan.after}</p>`:''}</div>`})():''}
     ${a.ratios?`<p class="ia-sub">給你的建議（${a.band}）</p>`:''}
     ${a.acts.length?`<ol class="ia-acts">${a.acts.map(x=>`<li><b>${x.t}</b><span>${x.d}</span></li>`).join('')}</ol>`:''}
     ${a.notes.length?`<p class="ia-note">${a.notes.join(' ')}</p>`:''}

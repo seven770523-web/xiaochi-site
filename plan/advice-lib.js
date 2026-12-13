@@ -94,6 +94,49 @@
     late: { t: '下一步：規劃退休後每月怎麼領', d: '算好退休後每月要從存款拿多少、勞保勞退能領多少，退休後才不會越花越慌。' }
   };
 
+  /* 這個月先做的一件事：小到今天就能動手 */
+  const NOW = {
+    deficit: c => `這週把最近 3 個月的帳單拿出來，圈出 3 項可以少一點的支出，先求每月打平。`,
+    heavy: c => `把每筆貸款的利率和剩餘年限寫在同一張紙上，打電話問銀行利率最高的那筆能不能降息或整合。`,
+    allin: c => `之後每月的結餘先放活存，直到存款夠 3 個月生活費（約 ${c.wan(3 * c.exp)}）為止。`,
+    paycheck: c => `設定「薪水入帳隔天自動轉帳 ${c.fmt(Math.max(1000, r100(c.inc * .05)))} 元」到另一個不常用的帳戶，先存再花。`,
+    oldmoney: c => `記帳一個月，只要記大筆的就好，看看每月的錢主要花到哪裡。`,
+    tight: c => `把每月自動轉存的金額設成收入的 10%（約 ${c.fmt(r100(c.inc * .1))} 元），從下個月開始。`,
+    sprint: c => `開一個專門放預備金的帳戶，目標 ${c.wan(6 * c.exp)}，每月自動轉入。`,
+    loaded: c => `今年先不增加任何新貸款；年終或獎金入帳時，先拿一部分還利率最高的那筆。`,
+    idle: c => `把存款分成兩個帳戶：一個放 6 個月預備金（約 ${c.wan(6 * c.exp)}），另一個寫下它要用在哪裡、什麼時候用。`,
+    master: c => `把下面的「每月結餘分配」設成薪水入帳當天的自動轉帳，之後就不用再想。`,
+    solid: c => `把下面的「每月結餘分配」設成薪水入帳當天的自動轉帳，之後就不用再想。`,
+    steady: c => `下次加薪時，把加薪金額的一半直接加進每月自動轉存。`,
+    slow: c => `開一個預備金專戶，先以 3 個月生活費（約 ${c.wan(3 * c.exp)}）為目標，每月自動轉入。`
+  };
+
+  /* 每月結餘怎麼分：預備金 → 高貸款提前還 → 退休 → 其他目標 */
+  function plan(c) {
+    if (!(c.sur > 0)) return null;
+    let rem = c.sur; const parts = [];
+    const needEm = Math.max(0, 6 * c.exp - c.cash);
+    if (needEm > 0) { const e = Math.min(needEm, r100(rem * (c.depR < 3 ? .5 : .3))); parts.push({ key: 'em', label: '緊急預備金', amt: e, why: `存到 6 個月生活費（還差約 ${c.wan(needEm)}）` }); rem -= e; }
+    if (c.debtR >= .4 && rem > 0) { const d = r100(rem * .25); parts.push({ key: 'debt', label: '提前還款', amt: d, why: '先還利率最高的那筆貸款' }); rem -= d; }
+    if (c.retNeed != null && c.retNeed > 0 && rem > 0) { const r = Math.min(rem, r100(c.retNeed)); parts.push({ key: 'ret', label: '退休準備', amt: r, why: r >= r100(c.retNeed) ? '每月存這些就能補上退休缺口' : `退休每月需要 ${c.fmt(r100(c.retNeed))} 元，先存這些` }); rem -= r; }
+    if (rem > 0) parts.push({ key: 'goal', label: needEm > 0 ? '生活彈性' : '其他目標', amt: rem, why: needEm > 0 ? '保留一點彈性，存錢才能持續' : '換屋、進修、旅行、孩子教育，各自分開存' });
+    /* 照做之後 */
+    const em = parts.find(p => p.key === 'em'), ret = parts.find(p => p.key === 'ret');
+    let after = '';
+    if (em && em.amt > 0) {
+      const m = Math.ceil(needEm / em.amt);
+      const next = PROFILES.find(p => p.when({ ...c, depR: 6, cash: 6 * c.exp }));
+      const better = next && ['master', 'solid', 'steady', 'idle'].includes(next.key) && next.name !== c.profName;
+      if (m > 36) {
+        /* 太慢：改成告訴他把儲蓄率拉高後能快多少 */
+        const target = Math.max(c.sur, r100(c.inc * (c.savR < .1 ? .1 : .2))), em2 = r100(target * .5), m2 = em2 > 0 ? Math.ceil(needEm / em2) : 0;
+        after = `照現在的結餘要${dur(m)}才存得到 6 個月生活費，太慢了。${target > c.sur && m2 > 0 ? `如果把儲蓄率拉到 ${c.savR < .1 ? '10' : '20'}%（每月多存 ${c.fmt(target - c.sur)} 元），可以縮短到${dur(m2)}。` : '先從支出或貸款找空間，讓每月結餘變多。'}`;
+      } else after = `照這樣分，${dur(m)}後存款就夠 6 個月生活費${better ? `，你會從「${c.profName}」變成「${next.name}」` : ''}。`;
+    } else if (ret && c.retNeed > ret.amt) after = `照這樣分，退休每月還差 ${c.fmt(r100(c.retNeed - ret.amt))} 元；可以搭配延後退休或調整退休生活費一起看。`;
+    else if (ret) after = '照這樣分，退休缺口可以補上，其他的錢留給你自己的目標。';
+    return { parts: parts.filter(p => p.amt > 0), after };
+  }
+
   function assess(c) {
     c = { ...c };
     c.savR = c.inc > 0 ? c.sur / c.inc : -1;
@@ -115,7 +158,8 @@
     const tone = c.savR < 0 ? 'urgent' : maxSev >= 2 ? 'watch' : 'good';
     const acts = items.filter(i => i.sev >= 1 || items.filter(j => j.sev >= 1).length < 2);
     if (maxSev === 0) acts.push({ k: 'next', sev: 0, ...NEXT[c.band] });
-    return { profile: { key: prof.key, name: prof.name }, head: prof.head(c), tone, ratios, acts, band: BAND[c.band], maxSev };
+    c.profName = prof.name;
+    return { profile: { key: prof.key, name: prof.name }, head: prof.head(c), tone, ratios, acts, band: BAND[c.band], maxSev, now: NOW[prof.key](c), plan: plan(c) };
   }
 
   window.AdviceLib = { assess, SCALE, PROFILES, ADV, NEXT };
