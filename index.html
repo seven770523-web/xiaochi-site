@@ -335,7 +335,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       </button>
       <div class="looks" id="looks">
         <img class="look on" src="assets/portrait.webp" alt="小漆學長形象照：專業">
-        <img class="look" src="assets/me/me-mdrt.webp" alt="小漆學長形象照：2026 MDRT COT">
+        <img class="look" src="assets/me/me-mdrt.webp" alt="小漆學長形象照：2026 MDRT">
         <img class="look" src="assets/me/me-suit.webp" alt="小漆學長形象照：西裝">
         <img class="look" src="assets/me/me-cafe.webp" alt="小漆學長形象照：咖啡廳工作">
         <img class="look" src="assets/me/me-travel.webp" alt="小漆學長形象照：旅行">
@@ -491,7 +491,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div>
         <div class="eyebrow">Professional development</div>
         <h2>把專業學好<br>才能把話說清楚</h2>
-        <div class="pills"><span class="pill">FChFP</span><span class="pill">COT 2026</span><span class="pill">MDRT 2023–2025</span><span class="pill">IDA</span></div>
+        <div class="pills"><span class="pill">FChFP</span><span class="pill">COT 2027</span><span class="pill">MDRT 2024–2026</span><span class="pill">IDA</span></div>
         <p style="color:var(--muted);margin:0">Fellow Chartered Financial Practitioner。證書所載日期為 2026 年 8 月 22 日。</p>
         <p class="fine">隱私保護版本：英文姓名僅保留 Chi，證書編號保留。資格與獎項依本人提供的資料列示，僅供查閱學習與經歷紀錄。</p>
       </div>
@@ -714,8 +714,23 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     });
   });
 
+  // 點「先自己算算看」「進入財務航線」：按鈕抖一下、火箭從按鈕升空、煙霧散開，再進入財務航線
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href="plan/"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    if (a.dataset.going) return; a.dataset.going = '1';
+    const b = a.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    a.animate([{transform: 'none'}, {transform: 'translate(-2px,1px)'}, {transform: 'translate(2px,-1px)'}, {transform: 'translate(-1px,-1px)'}, {transform: 'scale(.96)'}, {transform: 'none'}], {duration: 420, easing: 'ease-out'});
+    for (let i = 0; i < 14; i++) { const ang = Math.PI * (i / 13), d = 30 + Math.random() * 40; puff(sky, cx + Math.cos(ang) * d * 1.4, cy + 10 - Math.sin(ang) * d * .3 + 14, 16 + Math.random() * 18, null, 10 + Math.random() * 20); }
+    launch(cx, cy - 10, 58, 0, cy + 140, 1100);
+    for (let i = 0; i < 4; i++) setTimeout(() => launch(cx + (i - 1.5) * 34, cy, 22, (i - 1.5) * .35, cy * .7 + 120, 950), 120 + i * 70);
+    setTimeout(() => { delete a.dataset.going; location.href = a.href; }, 750);
+  });
+
   // 點主要按鈕：一支小火箭升空
   document.addEventListener('click', (e) => {
+    if (e.target.closest('a[href="plan/"]')) return;
     if (e.target.closest('.btn-primary') && (e.clientX || e.clientY)) launch(e.clientX, e.clientY - 20, 34, (Math.random() - .5) * .5, Math.max(320, e.clientY + 60), 1200);
   });
 
@@ -924,7 +939,7 @@ let FUND_DATA = [];
   // 不同的小漆：自動輪播，點按鈕切換
   {
     const looks = [...document.querySelectorAll('#looks .look')], tabs = [...document.querySelectorAll('.look-tabs button')];
-    const subs = ['特許財務規劃師', '2026 MDRT COT', '把每一份規劃當正事', '咖啡廳裡整理保單', '旅行也是生活的一部分', '下班後的小漆'];
+    const subs = ['特許財務規劃師', '2026 MDRT 會員', '把每一份規劃當正事', '咖啡廳裡整理保單', '旅行也是生活的一部分', '下班後的小漆'];
     let li = 0, timer;
     const show = (i) => { li = i; looks.forEach((im, k) => im.classList.toggle('on', k === i)); tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#look-sub').textContent = subs[i]; };
     const auto = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if (!document.hidden) show((li + 1) % looks.length); }, 3800); };
