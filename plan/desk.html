@@ -587,20 +587,44 @@ details.calc[open]>summary{margin-bottom:12px}
 #present .wbag{font-size:9rem}
 #present .wbag{font-size:6.5rem;margin-bottom:10px}
 
-/* 水龍頭＋水桶 */
+/* 夜航港口（收支）：貨船進港、貨卸進倉庫、小船把貨載走 */
 .bucketwrap{max-width:980px;margin:0 auto}
-.bucket{width:100%;height:auto;display:block;max-height:calc(100vh - 330px)}
-.bucket .flow{stroke-dasharray:22 14;animation:flowdash .9s linear infinite}
-.bucket .water{animation:fillup 1.6s ease-out both}
-.bucket .wave{animation:wave 2.4s linear infinite}
-@keyframes flowdash{to{stroke-dashoffset:-36}}
+.bucket,.cup.lh,.umb{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bucket{width:100%;height:auto;display:block;max-height:calc(100vh - 290px)}
+.bucket .cargo{stroke-dasharray:2 16;animation:cargo 1.3s linear infinite}
+.bucket .water{transform-box:fill-box;transform-origin:50% 100%;animation:fillup 1.6s ease-out both}
+.bucket .pwave{animation:wave 4s linear infinite}
+.bucket .pship{animation:bob 4s ease-in-out infinite}
+.bucket .pboat{animation:bob 3s ease-in-out infinite}
+.bucket .star{animation:twinkle 4s ease-in-out infinite}
+@keyframes cargo{to{stroke-dashoffset:-18}}
 @keyframes fillup{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes wave{from{transform:translateX(0)}to{transform:translateX(120px)}}
-@media (prefers-reduced-motion:reduce){.bucket .flow,.bucket .water,.bucket .wave{animation:none}}
-.bucket{max-height:calc(100vh - 290px)}
-.umb .rain line{transform-box:fill-box;animation:raindrop .9s linear infinite}
-@keyframes raindrop{0%{transform:translate(2px,-7px);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translate(-2px,9px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.umb .rain line{animation:none}}
+@keyframes bob{50%{transform:translateY(4px)}}
+.bucket .hbbeam{animation:sweep 7s ease-in-out infinite alternate}
+.bucket .shim{animation:shim 3s ease-in-out infinite}
+.bucket .blink{animation:twinkle 2s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes sweep{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+@keyframes shim{50%{opacity:.12}}
+@media (prefers-reduced-motion:reduce){.bucket .cargo,.bucket .water,.bucket .pwave,.bucket .pship,.bucket .pboat,.bucket .star,.bucket .hbbeam,.bucket .shim,.bucket .blink{animation:none}}
+/* 燈塔（準備度）：亮到哪裡＝準備到哪裡；全部準備好才打出光束 */
+.lh .beam{animation:lhbeam 3s ease-in-out infinite}
+.lh .sweep{transform-origin:50px 29px;animation:lhsweep 4s ease-in-out infinite alternate}
+.lh .sweep.rev{animation-direction:alternate-reverse}
+.lh .star,.umb .star{animation:twinkle 4s ease-in-out infinite}
+@keyframes lhbeam{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes lhsweep{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.umb .glint{animation:glint 2.8s ease-in-out infinite}
+@keyframes glint{0%{stroke-dashoffset:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{stroke-dashoffset:var(--d);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lh .sweep,.lh .star,.umb .star{animation:none}.umb .glint{display:none}}
+/* 防護罩（保障）：金色光罩擋下風險，缺口漏進來的就是自己要付的 */
+.umb .shield{transition:stroke-dashoffset 1.1s cubic-bezier(.3,1.1,.4,1)}
+.umb .risk line{transform-box:fill-box;animation:riskfall 1.4s linear infinite}
+.umb .spark{transform-box:fill-box;transform-origin:center;animation:spark 1.4s ease-out infinite}
+@keyframes riskfall{0%{transform:translate(3px,-8px);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translate(-3px,10px);opacity:0}}
+@keyframes spark{0%,60%{opacity:0;transform:scale(.4)}75%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.lh .beam,.umb .risk line,.umb .spark{animation:none}.umb .spark{opacity:1}}
 /* ===== 客戶案件 ===== */
 .tbtn.case{position:relative}
 .tbtn.case.sync::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#2e7d32;box-shadow:0 0 0 2px #fff}
@@ -2879,7 +2903,7 @@ function legacySummary(){const E=calcEstate(),X=calcIncTax();
   return `<section class="sgrid3" style="grid-template-columns:1fr 1fr"><div class="sbox"><h2>傳承：遺產稅估算（${E.A} 歲）</h2><div class="skv"><span>遺產淨額</span><b>${wan(E.gross)}</b></div><div class="skv"><span>遺產稅</span><b class="${E.tax?'bad':''}">${E.tax?wan(E.tax):'不用繳'}</b></div><div class="skv"><span>壽險指定受益人（不計入遺產）</span><b>${wan(E.lifeOut)}</b></div></div>
     <div class="sbox"><h2>稅務：綜合所得稅估算（115 年度）</h2><div class="skv"><span>綜合所得淨額</span><b>${wan(X.net)}</b></div><div class="skv"><span>每年應納稅額</span><b>${taxTxt(X.tax)}</b></div>${X.dOvs?`<div class="skv"><span>境外配息（海外所得）</span><b>${wan(X.dOvs)}${X.ovsIn?'':'（未達 100 萬不計入）'}</b></div>`:''}${X.amtExtra?`<div class="skv"><span>最低稅負補繳</span><b class="bad">${wan(X.amtExtra)}</b></div>`:''}<div class="skv"><span>適用稅率</span><b>${X.rate*100}%</b></div></div></section>`}
 
-/* ===== 健康總覽：紅黃綠燈、財務比率、目標水杯、保障雨傘、錢的流向 ===== */
+/* ===== 健康總覽：紅黃綠燈、財務比率、目標燈塔、保障防護罩、錢的流向 ===== */
 const LV={g:{t:'健康',c:'var(--good)'},y:{t:'注意',c:'var(--warn)'},r:{t:'要處理',c:'var(--bad)'},n:{t:'未設定',c:'#9aa8a4'}};
 const pc100=x=>Math.round(x*100)+"%";
 
@@ -2919,26 +2943,56 @@ function ratioItems(){const inc=incM(),sur=surplusM(),dp=debtPay(),pm=premHaveM(
     {t:'緊急預備',v:exp>0?em.have/exp:0,f:v=>exp>0?v.toFixed(1)+' 個月':'—',goal:`目標 ${S.emerg.months} 個月`,lv:exp<=0?'n':lv(exp>0?em.have/exp:0,num(S.emerg.months),num(S.emerg.months)/2)},
     {t:'淨值',v:ta-dT,f:wan,goal:'總資產－負債',lv:ta-dT>=0?'g':'r'}]}
 
-/* 水杯：r＝準備度。key 相同時，從上次看到的水位動畫到新水位 */
+/* 燈塔：r＝準備度。塔身從下往上亮到 r；全部準備好，塔頂打出光束。key 相同時，從上次的高度亮到新高度 */
 let SVGID=0;const PREV={};
-function animPrev(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-to]').forEach(el=>{el.style.transform=el.dataset.to;el.removeAttribute('data-to')})))}
-function cupSVG(r,c,key){r=clamp(r||0,0,1);const id='cp'+(++SVGID),P='M14 10 L86 10 L76 112 Q75 118 69 118 L31 118 Q25 118 24 112 Z';
-  const fy=118-108*r,p0=key&&PREV['c'+key]!=null?PREV['c'+key]:r,fy0=118-108*p0;if(key)PREV['c'+key]=r;
-  const tf=y=>`translateY(${y-10}px)`;
-  return `<svg viewBox="0 0 100 126" class="cup" aria-hidden="true"><defs><clipPath id="${id}"><path d="${P}"/></clipPath></defs>
-    <g clip-path="url(#${id})"><rect width="100" height="126" fill="${r<1?'#fdeeee':'#fff'}"/>
-      <g class="water" style="transform:${tf(fy0)}" ${fy0!==fy?`data-to="${tf(fy)}"`:''}><rect x="0" y="10" width="100" height="130" fill="${c}"/><path d="M0 10 q12 -4 25 0 t25 0 t25 0 t25 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/></g></g>
-    ${r<1?`<line x1="16" y1="${fy}" x2="84" y2="${fy}" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 4"/>`:''}
-    <path d="${P}" fill="none" stroke="#1f2422" stroke-width="3" stroke-linejoin="round"/>
-    <text x="50" y="${r>.55?fy+24:fy-10}" text-anchor="middle" font-size="19" font-weight="800" fill="${r>.55?'#fff':'#1f2422'}">${Math.round(r*100)}%</text></svg>`}
-/* 雨傘：r＝保障蓋住多少；傘面從上次的大小張開或收起 */
-function umbSVG(r,key){r=clamp(r||0,0,1);const cx=70,h=Math.max(6,58*r),col=r>=.9?'#155de0':r>=.6?'#f09a38':'#c0392b';let rain='';
-  const p0=key&&PREV['u'+key]!=null?PREV['u'+key]:r;if(key)PREV['u'+key]=r;const s0=Math.max(6,58*p0)/58,s1=h/58;
-  for(let i=0;i<10;i++){const x=7+i*14;for(let j=0;j<2;j++){const y=4+j*16+(i%2)*7;rain+=`<line x1="${x}" y1="${y}" x2="${x-3}" y2="${y+8}" style="animation-delay:-${((i*.37+j*.5)%1).toFixed(2)}s"/>`}
-    if(Math.abs(x-cx)>h)for(let j=0;j<3;j++){const y=56+j*17+(i%2)*6;rain+=`<line x1="${x}" y1="${y}" x2="${x-3}" y2="${y+8}" style="animation-delay:-${((i*.37+j*.33+.2)%1).toFixed(2)}s"/>`}}
-  return `<svg viewBox="0 0 140 120" class="umb" aria-hidden="true"><g class="rain" stroke="#5dade2" stroke-width="2.2" stroke-linecap="round">${rain}</g>
-    <path class="canopy" d="M${cx-58} 50 Q${cx} ${50-Math.max(14,58*.75)} ${cx+58} 50 Z" fill="${col}" style="transform:scaleX(${s0})" ${s0!==s1?`data-to="scaleX(${s1})"`:''}/><line x1="${cx}" y1="44" x2="${cx}" y2="92" stroke="#1f2422" stroke-width="2.5"/>
-    <circle cx="${cx}" cy="70" r="7" fill="#1f2422"/><path d="M${cx-10} 112 Q${cx-10} 82 ${cx} 82 Q${cx+10} 82 ${cx+10} 112 Z" fill="#1f2422"/></svg>`}
+function animPrev(){requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('[data-to]').forEach(el=>{el.style.transform=el.dataset.to;el.removeAttribute('data-to')});
+  document.querySelectorAll('[data-dash]').forEach(el=>{el.style.strokeDashoffset=el.dataset.dash;el.removeAttribute('data-dash')})}))}
+function cupSVG(r,c,key){r=clamp(r||0,0,1);const id='lh'+(++SVGID),T='M42 38 L58 38 L66 112 L34 112 Z',on=r>=1;
+  const fy=112-74*r,p0=key&&PREV['c'+key]!=null?PREV['c'+key]:r,fy0=112-74*p0;if(key)PREV['c'+key]=r;
+  const tf=y=>`translateY(${y-38}px)`;
+  return `<svg viewBox="0 0 100 132" class="cup lh" aria-hidden="true"><defs><clipPath id="${id}"><path d="${T}"/></clipPath>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C98F2A"/><stop offset=".45" stop-color="#F5D27A"/><stop offset="1" stop-color="#D9A040"/></linearGradient>
+      <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF1C9" stop-opacity=".75"/><stop offset="1" stop-color="#FFF1C9" stop-opacity="0"/></linearGradient>
+      <linearGradient id="${id}c" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFF1C9" stop-opacity=".75"/><stop offset="1" stop-color="#FFF1C9" stop-opacity="0"/></linearGradient>
+      <radialGradient id="${id}h"><stop offset="0" stop-color="#F5D27A" stop-opacity=".55"/><stop offset="1" stop-color="#F5D27A" stop-opacity="0"/></radialGradient>
+      <filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+    <rect width="100" height="132" rx="12" fill="#10203A"/>
+    <circle class="star" cx="14" cy="16" r="1.1" fill="#fff" opacity=".7"/><circle class="star" cx="86" cy="10" r="1.1" fill="#fff" opacity=".6" style="animation-delay:-1.5s"/><circle class="star" cx="80" cy="52" r=".9" fill="#fff" opacity=".5" style="animation-delay:-2.6s"/><circle class="star" cx="20" cy="60" r=".9" fill="#fff" opacity=".5" style="animation-delay:-.8s"/>
+    ${r>0?`<rect x="30" y="${fy}" width="40" height="${112-fy}" fill="#F5D27A" opacity="${(.25+.35*r).toFixed(2)}" filter="url(#${id}f)"/>`:''}
+    ${on?`<circle cx="50" cy="29" r="22" fill="url(#${id}h)"/><g class="beam"><g class="sweep"><path d="M50 29 L100 15 L100 43 Z" fill="url(#${id}b)"/></g><g class="sweep rev"><path d="M50 29 L0 15 L0 43 Z" fill="url(#${id}c)"/></g></g>`:''}
+    <path d="M43 23 L50 14 L57 23 Z" fill="${on?'#E8B04B':'#4A5D7E'}"/>
+    <rect x="43" y="23" width="14" height="12" rx="2" fill="${on?'#FFF1C9':'#22385A'}" stroke="${on?'#E8B04B':'#4A5D7E'}" stroke-width="1.2"/>
+    <rect x="40" y="35" width="20" height="3" rx="1" fill="${on?'#E8B04B':'#4A5D7E'}"/>
+    <path d="${T}" fill="#22385A"/>
+    <g clip-path="url(#${id})"><g class="water" style="transform:${tf(fy0)}" ${fy0!==fy?`data-to="${tf(fy)}"`:''}><rect x="0" y="38" width="100" height="80" fill="url(#${id}g)"/></g>
+      <g stroke="#10203A" stroke-width="2.2"><line x1="0" y1="56.5" x2="100" y2="56.5"/><line x1="0" y1="75" x2="100" y2="75"/><line x1="0" y1="93.5" x2="100" y2="93.5"/></g></g>
+    <path d="${T}" fill="none" stroke="${on?'#E8B04B':'#6B7FA0'}" stroke-width="1.4" stroke-linejoin="round"/>
+    ${r<1?`<line x1="26" y1="${fy}" x2="74" y2="${fy}" stroke="#FF8A7A" stroke-width="1.6" stroke-dasharray="4 3"/>`:''}
+    <path d="M0 112 Q12 108.5 25 112 T50 112 T75 112 T100 112 V120 Q100 132 88 132 H12 Q0 132 0 120 Z" fill="#17305A"/>
+    <text x="50" y="126" text-anchor="middle" font-size="11.5" font-weight="800" fill="${on?'#F5D27A':'#F7F5EF'}">${on?'燈塔全亮 ':'亮了 '}${Math.round(r*100)}%</text></svg>`}
+/* 防護罩：r＝保障擋住多少。金色光罩從左邊罩過來，缺口那一側的風險會落到家人身上；key 相同時，從上次的大小長到新大小 */
+function umbSVG(r,key){r=clamp(r||0,0,1);const cx=70,cy=100,R=52,L=Math.PI*R,p0=key&&PREV['u'+key]!=null?PREV['u'+key]:r;if(key)PREV['u'+key]=r;
+  const off=v=>(L*(1-v)).toFixed(1);let risk='',spark='';
+  for(let i=0;i<9;i++){const x=22+i*12,th=Math.acos(clamp((x-cx)/R,-1,1)),cov=th>=Math.PI*(1-r)-1e-6,sy=cy-R*Math.sin(th);
+    for(let j=0;j<2;j++){const y=4+j*14+(i%2)*6;if(y+8<sy-4)risk+=`<line x1="${x}" y1="${y}" x2="${x-3}" y2="${y+8}" style="animation-delay:-${((i*.37+j*.5)%1.4).toFixed(2)}s"/>`}
+    if(cov)spark+=`<circle class="spark" cx="${x}" cy="${(sy-2).toFixed(1)}" r="2.2" fill="#FFF1C9" style="animation-delay:-${((i*.41)%1.4).toFixed(2)}s"/>`;
+    else for(let j=0;j<3;j++){const y=sy+4+j*15+(i%2)*5;if(y<104)risk+=`<line x1="${x}" y1="${y.toFixed(1)}" x2="${x-3}" y2="${(y+8).toFixed(1)}" style="animation-delay:-${((i*.37+j*.33+.2)%1.4).toFixed(2)}s"/>`}}
+  const arc=`M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}`,fam=(x,s)=>`<circle cx="${x}" cy="${cy-14*s}" r="${5*s}" fill="#F7F5EF"/><path d="M${x-7*s} ${cy+8} Q${x-7*s} ${cy-7*s} ${x} ${cy-7*s} Q${x+7*s} ${cy-7*s} ${x+7*s} ${cy+8} Z" fill="#F7F5EF"/>`;
+  const id='sh'+(++SVGID);
+  return `<svg viewBox="0 0 140 120" class="umb" aria-hidden="true"><defs>
+      <pattern id="${id}p" width="10" height="17.32" patternUnits="userSpaceOnUse"><path d="M5 0 L10 2.89 L10 8.66 L5 11.55 L0 8.66 L0 2.89 Z M5 11.55 V17.32" fill="none" stroke="#F5D27A" stroke-width=".6"/></pattern>
+      <radialGradient id="${id}r" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#E8B04B" stop-opacity=".05"/><stop offset="1" stop-color="#E8B04B" stop-opacity=".35"/></radialGradient>
+      <filter id="${id}f" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <rect width="140" height="120" rx="12" fill="#10203A"/>
+    <circle class="star" cx="12" cy="12" r=".9" fill="#fff" opacity=".6"/><circle class="star" cx="128" cy="20" r="1" fill="#fff" opacity=".6" style="animation-delay:-2s"/>
+    <path d="${arc} Z" fill="url(#${id}r)" opacity="${(.25+.75*r).toFixed(2)}"/>
+    <path d="${arc} Z" fill="url(#${id}p)" opacity="${(.12+.4*r).toFixed(2)}"/>
+    <path d="${arc}" fill="none" stroke="#6B7FA0" stroke-width="1.4" stroke-dasharray="3 4"/>
+    <path class="shield" d="${arc}" fill="none" stroke="#E8B04B" stroke-width="${(2+2.5*r).toFixed(1)}" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)} ${L.toFixed(1)}" style="stroke-dashoffset:${off(p0)}" ${p0!==r?`data-dash="${off(r)}"`:''} filter="url(#${id}f)"/>
+    ${r>.08?`<path class="glint" d="${arc}" fill="none" stroke="#FFF8E1" stroke-width="${(2+2.5*r).toFixed(1)}" stroke-linecap="round" stroke-dasharray="9 400" style="--d:-${(L*r-9).toFixed(1)}px"/>`:''}
+    <g class="risk" stroke="#FF8A7A" stroke-width="2" stroke-linecap="round">${risk}</g>${spark}
+    ${fam(54,1.15)}${fam(86,1.15)}${fam(70,.8)}
+    <path d="M0 ${cy+8} H140 V108 Q140 120 128 120 H12 Q0 120 0 108 Z" fill="#17305A"/></svg>`}
 
 /* 錢的流向（每月）：收入來源 → 月收入 → 去處 */
 function flowData(){const src=[],use=[];
@@ -2976,7 +3030,7 @@ function cupList(){const rc=calcRetire(),em=calcEmerg();
 function umbList(){return ['life','ci','med','ltc'].map(k=>{const n=protNeed(k),v=protValue(k);return{k:'p'+k,n:PROT[k].name,r:n>0?v/n:1,cost:n,exist:v,lab:'需求參考'}})
   .concat(S.risks.slice().sort((a,b)=>a.age-b.age).map(r=>{const c=calcRisk(r);return{k:'r'+r.id,n:'⚠ '+esc(r.name),sub:`${r.age} 歲`,r:c.cost>0?c.exist/c.cost:1,cost:c.cost,exist:c.exist,lab:'事件成本',plan:c.fund==='ins'&&c.gap>0?c.cover:0}}))}
 function cupsHTML(click=true){return `<div class="cups">${cupList().map(g=>`<${click?`button type="button" data-tabgo="${g.go}"`:'div'} class="cupbox">${cupSVG(g.r,g.c,g.k)}<b>${g.n}</b>${g.sub?`<small>${g.sub}</small>`:''}<span>應備 ${wan(g.need)}</span><span>已備 ${wan(g.have)}</span><span class="${g.gap>0?'bad':'good'}">${g.gap>0?'缺 '+wan(g.gap):'已足夠'}</span>${g.gap>0?`<em class="life">${g.oneTime?`一次補足 ${wan(g.gap)}`:g.addM&&isFinite(g.addM)?`每月加碼 ${fmtUp(g.addM)}<br>${dayOf(g.addM)}`:lifeOf(g.gap)}</em>`:''}</${click?'button':'div'}>`).join('')}</div>`}
-function umbsHTML(){return `<div class="cups">${umbList().map(u=>`<div class="cupbox">${umbSVG(u.r,u.k)}<b>${u.n}</b>${u.sub?`<small>${u.sub}</small>`:''}<span>${u.lab} ${wan(u.cost)}</span><span>現有保障 ${wan(u.exist)}</span><span class="${u.cost-u.exist>0?'bad':'good'}">${u.cost-u.exist>0?'淋到 '+wan(u.cost-u.exist):'都擋住了'}</span>${u.plan?`<span class="good">規劃補 ${wan(u.plan)}</span>`:''}${u.cost-u.exist>0?`<em class="life">${lifeOf(u.cost-u.exist)}</em>`:''}</div>`).join('')}</div>`}
+function umbsHTML(){return `<div class="cups">${umbList().map(u=>`<div class="cupbox">${umbSVG(u.r,u.k)}<b>${u.n}</b>${u.sub?`<small>${u.sub}</small>`:''}<span>${u.lab} ${wan(u.cost)}</span><span>現有保障 ${wan(u.exist)}</span><span class="${u.cost-u.exist>0?'bad':'good'}">${u.cost-u.exist>0?'沒擋到 '+wan(u.cost-u.exist):'都擋住了'}</span>${u.plan?`<span class="good">規劃補 ${wan(u.plan)}</span>`:''}${u.cost-u.exist>0?`<em class="life">${lifeOf(u.cost-u.exist)}</em>`:''}</div>`).join('')}</div>`}
 function lightsHTML(H,click=true){return `<div class="lights">${H.map(x=>`<${click?`button type="button" data-tabgo="${x.go}"${x.step?` data-gostep="${x.step}"`:''}`:'div'} class="light lv-${x.lv}">
     <span class="lamp" style="--c:${LV[x.lv].c}"></span><span class="lt"><span class="lic">${x.icon}</span>${x.t}<em style="color:${LV[x.lv].c}">${LV[x.lv].t}</em></span><b>${x.big}</b><small>${x.txt}</small>${click?'<i class="go">看細節 →</i>':''}</${click?'button':'div'}>`).join('')}</div>`}
 /* 下一步：從紅燈、黃燈挑出最該先做的事，換成生活語言 */
@@ -3304,8 +3358,8 @@ function renderOverview(){const H=healthItems(),R=ratioItems();
    <section class="entry-overview-more" aria-label="財務明細">
    <div class="chartcard"><h3>財務健康燈號</h3>${lightsHTML(H)}</div>
    <div class="chartcard"><h3>財務比率</h3><div class="ratios">${R.map(x=>`<div class="ratio"><span>${x.t}</span><b style="color:${LV[x.lv].c}">${x.f(x.v)}</b><small>${x.goal}</small></div>`).join('')}</div></div>
-   <div class="chartcard"><h3>目標水杯：裝了多少、還差多少</h3><p class="muted cardlead">水位＝已經準備好的比例；紅色虛線以上就是缺口。</p>${cupsHTML()}</div>
-   <div class="chartcard"><h3>保障雨傘：風雨來時，傘夠不夠大</h3><p class="muted cardlead">傘越大、淋到的雨越少。傘下沒擋到的雨，就是要自己用資產付的部分。</p>${umbsHTML()}</div>
+   <div class="chartcard"><h3>目標燈塔：亮了多少、還差多少</h3><p class="muted cardlead">塔身亮起來的高度＝已經準備好的比例；虛線以上還暗著的就是缺口。準備滿了，燈塔就會打出光束。</p>${cupsHTML()}</div>
+   <div class="chartcard"><h3>保障防護罩：風險來時，罩不罩得住</h3><p class="muted cardlead">金色光罩越完整，擋下的風險越多。從缺口落下來的，就是要自己用資產付的部分。</p>${umbsHTML()}</div>
    <div class="chartcard"><h3>錢的流向（每月）</h3><p class="muted cardlead">線越粗，錢越多。左邊是錢從哪裡來，右邊是去了哪裡。</p><div class="flowwrap">${flowSVG()}</div></div></section></details>`;
   if(reports)$('entryReportMount').appendChild(reports);
   animPrev()}
@@ -3559,9 +3613,9 @@ function pSlides(){const H=healthItems(),inc=incM(),exp=expM(),sur=inc-exp,sim=l
       <div class="pline">${sur>0?`每月存下 <b>${fmt(sv)}</b> 元，一年就是 <b>${wan(sv*12)}</b>；儲蓄率 <b>${inc>0?Math.round(sur/inc*100):0}%</b>（建議 20% 以上）。`:'每個月入不敷出，要先找出可以調整的支出。'}</div>`,q:'這個數字和你心裡想的一樣嗎？'},
    {t:'錢去了哪裡',b:`<div class="flowwrap">${flowSVG()}</div>`,q:'看到這張圖，哪一條線是你最想調整的？'},
    {t:'財務健康燈號',b:lightsHTML(H,false),q:H.some(x=>x.lv==='r')?`紅燈的「${H.find(x=>x.lv==='r').t}」，是你現在最擔心的嗎？`:'整體很健康，你最想再加強哪一塊？'},
-   {t:'目標水杯：裝了多少、還差多少',b:cupsHTML(false),q:'哪一個杯子，你最希望先把它裝滿？'},
+   {t:'目標燈塔：亮了多少、還差多少',b:cupsHTML(false),q:'哪一座燈塔，你最希望先把它點亮？'},
    {t:'退休後每個月，錢從哪裡來？',b:`<div class="ppzl">${socPuzzleHTML().replace(/<h3>[^<]*<\/h3>/,'')}</div>`,q:'先看已列入的收入和資產提領，再一起確認要補足多少。'},
-   {t:'保障雨傘：風雨來時，傘夠不夠大',b:umbsHTML(),q:'如果真的下大雨，你希望淋到雨的是誰？'},
+   {t:'保障防護罩：風險來時，罩不罩得住',b:umbsHTML(),q:'如果風險真的來了，你最想先護住誰？'},
    {t:'人生道路',b:`<div class="roadwrap">${roadSVG(sim)}</div>`,q:'沿著這條路走，哪一站是你最期待的？哪一站最讓你擔心？'},
    {t:'如果風險真的發生',b:`<div id="pscnChips">${scnChips('p')}</div><div class="chartbox" id="pscnBox" hidden><canvas id="pch3"></canvas></div><div id="pscnTxt"><p class="muted">點上面的情境（可以複選），看「有保障」和「沒有保障」的差別。</p></div>`,q:'綠色那一塊，就是保險幫你守住的錢。'},
    {t:'如果我們調整一下…',b:`<div class="wigrid pw">${wiSliders(PW,'pw')}</div>
@@ -3743,35 +3797,62 @@ function walletHTML(inc,exp){const sur=inc-exp,n=6,no=inc>0?clamp(Math.round(n*e
   return `<div class="wallet"><div class="wside in"><span>每月收入</span><b class="inc">${fmt(inc)}</b><div class="lane">${coins(n,'cin')}</div></div>
     <div class="wmid"><div class="wbag ${sur<0?'thin':''}">👛</div><span>每月留下</span><b class="${sur<0?'bad':'sur'}">${fmt(sur)}</b></div>
     <div class="wside out"><span>每月支出</span><b class="exp">${fmt(exp)}</b><div class="lane">${coins(no,'cout')}</div></div></div>`}
-/* 面談第 2 頁：收入是水龍頭，水倒進水桶；桶底的出水管流向各種支出；桶裡留下的水＝每月結餘 */
+/* 面談第 2 頁、報告書：夜航港口。收入是進港的貨船，貨卸進倉庫；生活開銷、還債、保費像小船把貨載走；倉庫留下的＝每月結餘 */
 function bucketHTML(inc,exp){const sur=inc-exp,sr=inc>0?Math.round(sur/inc*100)/100:0;
-  const outs=[['生活開銷',liveM(),'#55ad33'],['還負債',debtPay(),'#5e5e5e'],['保費',premHaveM()+premPlanM()+legPremY(0)/12,'#9b59b6'],['所得稅',taxM(),'#b08d57']].filter(x=>x[1]>0.5);
-  const mx=Math.max(inc,exp,1),wOf=v=>Math.max(7,Math.round(40*v/mx));
-  const bx0=300,bx1=700,by0=150,by1=380,ix=26,lv=sur<=0?0.06:clamp(0.12+sr*2.2,0.12,0.96),wy=by1-(by1-by0-8)*lv,sx=372,tx=560;
-  const n=outs.length,ox=outs.map((_,i)=>bx0+ix+60+(bx1-bx0-2*ix-120)*(n>1?i/(n-1):0.5)),dx=outs.map((_,i)=>n>1?140+720*i/(n-1):500);
-  const outSVG=outs.map((o,i)=>{const w=wOf(o[1]),x=ox[i],d=dx[i];return `<rect x="${x-w/2-7}" y="${by1-2}" width="${w+14}" height="16" rx="4" fill="#7a8a86"/>
-      <path class="flow" d="M${x} ${by1+14} V${by1+38} H${d} V${by1+82}" fill="none" stroke="#5aa9e6" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:${(i*0.2).toFixed(1)}s"/>
-      <text x="${d}" y="${by1+114}" text-anchor="middle" font-size="24" font-weight="800" fill="${o[2]}">${o[0]}</text><text x="${d}" y="${by1+144}" text-anchor="middle" font-size="24" font-weight="700" fill="#122744">${fmt(o[1])}</text>`}).join('');
-  const ty=by0+78,cov=sur>0&&outs.reduce((a,o)=>a+o[1],0)>exp+1;
-  return `<div class="bucketwrap"><svg viewBox="0 0 1000 ${by1+156}" class="bucket" role="img" aria-label="每月收入 ${fmt(inc)} 元流進水桶，支出 ${fmt(exp)} 元從桶底流出，留下 ${fmt(sur)} 元">
-    <defs><clipPath id="bkClip"><path d="M${bx0} ${by0} L${bx1} ${by0} L${bx1-ix} ${by1} L${bx0+ix} ${by1} Z"/></clipPath>
-      <linearGradient id="bkWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc3f2"/><stop offset="1" stop-color="#2f86c9"/></linearGradient></defs>
-    <rect x="40" y="52" width="${sx-30}" height="30" rx="10" fill="#9aa8a4"/><rect x="${sx-28}" y="52" width="56" height="62" rx="12" fill="#7a8a86"/><rect x="${sx-44}" y="32" width="88" height="20" rx="8" fill="#155de0"/>
-    <text x="40" y="34" font-size="24" font-weight="800" fill="#405879">每月收入（水龍頭）</text><text x="40" y="124" font-size="46" font-weight="800" fill="#dd67a3" font-family="serif">${fmt(inc)}</text>
-    <line class="flow" x1="${sx}" y1="118" x2="${sx}" y2="${wy}" stroke="#5aa9e6" stroke-width="${wOf(inc)}" stroke-linecap="round"/>
-    <g clip-path="url(#bkClip)"><rect class="water" x="${bx0}" y="${wy}" width="${bx1-bx0}" height="${by1-wy+4}" fill="url(#bkWater)" style="transform-origin:500px ${by1}px"/>
-      <path class="wave" d="M${bx0-180} ${wy} q30 -10 60 0${' t60 0'.repeat(11)} v14 h-720 z" fill="#a8d8f7" opacity=".7"/></g>
-    <path d="M${bx0} ${by0} L${bx1} ${by0} L${bx1-ix} ${by1} L${bx0+ix} ${by1} Z" fill="none" stroke="#122744" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M${bx0-14} ${by0} L${bx1+14} ${by0}" stroke="#122744" stroke-width="10" stroke-linecap="round"/>
-    <rect x="${tx-140}" y="${ty-36}" width="280" height="114" rx="18" fill="#fff" fill-opacity=".9"/>
-    <text x="${tx}" y="${ty}" text-anchor="middle" font-size="24" font-weight="800" fill="#405879">桶裡每月留下</text>
-    <text x="${tx}" y="${ty+60}" text-anchor="middle" font-size="50" font-weight="800" font-family="serif" fill="${sur<0?'#c0392b':'#103e98'}">${fmt(sur)}</text>
+  const outs=[['生活開銷',liveM(),'#7FD49B'],['還負債',debtPay(),'#AEB8C8'],['保費',premHaveM()+premPlanM()+legPremY(0)/12,'#C9A3E6'],['所得稅',taxM(),'#E0C08A']].filter(x=>x[1]>0.5);
+  const mx=Math.max(inc,exp,1),wOf=v=>Math.max(5,Math.round(16*v/mx));
+  const sea=340,wx0=400,wx1=600,wy0=176,wy1=304,lv=sur<=0?0.05:clamp(0.1+sr*2.2,0.1,0.95),fy=wy1-(wy1-wy0)*lv;
+  const n=outs.length,dx=outs.map((_,i)=>n>1?150+700*i/(n-1):500),ox=outs.map((_,i)=>wx0+40+(wx1-wx0-80)*(n>1?i/(n-1):0.5));
+  const col=sur<0?'#FF8A7A':sr>=0.2?'#7FD49B':'#F2C86B',ty=wy0+44,cov=sur>0&&outs.reduce((a,o)=>a+o[1],0)>exp+1;
+  const star=(x,y,r,d)=>`<circle class="star" cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".8" style="animation-delay:-${d}s"/>`;
+  const boat=(x,y,c,i)=>`<g class="pboat" style="animation-delay:-${(i*.7).toFixed(1)}s"><path d="M${x-36} ${y-4} H${x+36} L${x+25} ${y+14} H${x-25} Z" fill="#F7F5EF"/><rect x="${x-16}" y="${y-19}" width="32" height="15" rx="3" fill="${c}"/><path d="M${x-2} ${y-19} V${y-46} L${x+20} ${y-22} Z" fill="#E8B04B" opacity=".9"/></g>`;
+  const outSVG=outs.map((o,i)=>{const w=wOf(o[1]),x=ox[i],d=dx[i];return `<path class="cargo" d="M${x} ${wy1+22} C${x} ${sea+40} ${d} ${sea+30} ${d} ${sea+88}" fill="none" stroke="${o[2]}" stroke-width="${w}" stroke-linecap="square" style="animation-delay:-${(i*.3).toFixed(1)}s"/>
+      ${boat(d,sea+120,o[2],i)}
+      <text x="${d}" y="${sea+170}" text-anchor="middle" font-size="23" font-weight="800" fill="${o[2]}">${o[0]}</text><text x="${d}" y="${sea+200}" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F5EF">${fmt(o[1])}</text>`}).join('');
+  return `<div class="bucketwrap"><svg viewBox="0 0 1000 ${sea+222}" class="bucket" role="img" aria-label="每月收入 ${fmt(inc)} 元像貨船進港，把貨卸進倉庫；支出 ${fmt(exp)} 元由小船載走，倉庫每月留下 ${fmt(sur)} 元">
+    <defs><linearGradient id="hbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1830"/><stop offset="1" stop-color="#1B355E"/></linearGradient>
+      <linearGradient id="hbSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17406E"/><stop offset="1" stop-color="#0A1A30"/></linearGradient>
+      <linearGradient id="hbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5D27A"/><stop offset="1" stop-color="#C98F2A"/></linearGradient>
+      <clipPath id="hbClip"><rect x="${wx0}" y="${wy0}" width="${wx1-wx0}" height="${wy1-wy0}"/></clipPath><clipPath id="hbAll"><rect width="1000" height="${sea+222}" rx="28"/></clipPath>
+      <filter id="hbGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="hbHz" cx=".5" cy="1" r=".75"><stop offset="0" stop-color="#E8B04B" stop-opacity=".32"/><stop offset="1" stop-color="#E8B04B" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hbBeam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFF1C9" stop-opacity=".55"/><stop offset="1" stop-color="#FFF1C9" stop-opacity="0"/></linearGradient></defs>
+    <g clip-path="url(#hbAll)"><rect width="1000" height="${sea+222}" fill="url(#hbSky)"/>
+    ${star(330,40,1.8,0)}${star(640,30,1.5,1.3)}${star(860,150,1.6,2.2)}${star(300,150,1.3,.7)}${star(960,240,1.4,3)}${star(620,120,1.2,1.8)}${star(760,40,1.3,2.6)}${star(200,175,1.1,1.1)}${star(470,60,1.4,3.4)}
+    <ellipse cx="500" cy="${sea}" rx="560" ry="150" fill="url(#hbHz)"/>
+    <g filter="url(#hbGlow)"><circle cx="905" cy="70" r="26" fill="#F5E6B8"/></g><circle cx="917" cy="62" r="24" fill="#0E1C36"/>
+    <g class="hbbeam" style="transform-origin:958px ${sea-58}px"><path d="M958 ${sea-58} L640 ${sea-120} L640 ${sea-4} Z" fill="url(#hbBeam)"/></g>
+    <path d="M948 ${sea} L951 ${sea-50} H965 L968 ${sea} Z" fill="#DDE5EF"/><rect x="951" y="${sea-38}" width="14" height="6" fill="#C9374F"/><rect x="951" y="${sea-22}" width="14" height="6" fill="#C9374F"/>
+    <rect x="951" y="${sea-64}" width="14" height="12" rx="2" fill="#FFF1C9" filter="url(#hbGlow)"/><path d="M948 ${sea-64} L958 ${sea-74} L968 ${sea-64} Z" fill="#E8B04B"/>
+    <rect y="${sea}" width="1000" height="222" fill="url(#hbSea)"/>
+    ${[0,1,2,3,4].map(i=>`<rect class="shim" x="${905-(64-i*10)/2}" y="${sea+12+i*15}" width="${64-i*10}" height="3" rx="1.5" fill="#F5E6B8" opacity=".55" style="animation-delay:-${(i*.6).toFixed(1)}s"/>`).join('')}
+    <rect class="shim" x="944" y="${sea+8}" width="28" height="3" rx="1.5" fill="#FFF1C9" opacity=".5"/><rect class="shim" x="950" y="${sea+22}" width="16" height="3" rx="1.5" fill="#FFF1C9" opacity=".4" style="animation-delay:-1.2s"/>
+    <path class="pwave" d="M-240 ${sea+8} q30 -8 60 0${' t60 0'.repeat(20)}" fill="none" stroke="#7FA8D6" stroke-width="2" opacity=".35"/>
+    <path class="pwave" d="M-200 ${sea+60} q30 -8 60 0${' t60 0'.repeat(20)}" fill="none" stroke="#7FA8D6" stroke-width="1.5" opacity=".2" style="animation-duration:6s"/>
+    <text x="56" y="62" font-size="23" font-weight="800" fill="#BFCBDA">每月收入（貨船進港）</text><text x="56" y="122" font-size="50" font-weight="800" fill="#F5D27A" font-family="serif">${fmt(inc)}</text>
+    <path class="cargo" d="M206 ${sea-62} C260 ${sea-150} 350 ${sea-150} ${wx0+26} ${wy1-24}" fill="none" stroke="#F5D27A" stroke-width="${wOf(inc)}" stroke-linecap="square" filter="url(#hbGlow)"/>
+    <path class="shim" d="M14 ${sea+6} H64 M30 ${sea+18} H84 M48 ${sea+30} H96" stroke="#BFD8F0" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>
+    <g class="pship"><path d="M62 ${sea-34} H300 L272 ${sea+10} H92 Z" fill="#F7F5EF"/><path d="M62 ${sea-34} H300 L296 ${sea-26} H66 Z" fill="#E8B04B"/>
+      <g filter="url(#hbGlow)">${[0,1,2,3,4].map(i=>`<circle cx="${112+i*36}" cy="${sea-10}" r="4.5" fill="#FFE7A3"/>`).join('')}</g>
+      <line x1="247" y1="${sea-102}" x2="247" y2="${sea-132}" stroke="#DDE5EF" stroke-width="3"/><circle class="blink" cx="247" cy="${sea-134}" r="5" fill="#FF8A7A" filter="url(#hbGlow)"/>
+      <rect x="92" y="${sea-62}" width="34" height="28" rx="3" fill="url(#hbGold)"/><rect x="130" y="${sea-62}" width="34" height="28" rx="3" fill="url(#hbGold)"/><rect x="111" y="${sea-90}" width="34" height="28" rx="3" fill="url(#hbGold)"/><rect x="168" y="${sea-62}" width="34" height="28" rx="3" fill="url(#hbGold)"/>
+      <rect x="222" y="${sea-78}" width="50" height="44" rx="5" fill="#DDE5EF"/><rect x="230" y="${sea-70}" width="12" height="10" rx="2" fill="#F5D27A"/><rect x="250" y="${sea-70}" width="12" height="10" rx="2" fill="#F5D27A"/><rect x="240" y="${sea-102}" width="14" height="24" rx="3" fill="#C9374F"/></g>
+    <rect x="${wx0-50}" y="${wy1}" width="${wx1-wx0+100}" height="22" rx="4" fill="#3A4F70"/>
+    ${[0,1,2,3,4,5].map(i=>`<rect x="${wx0-38+i*((wx1-wx0+76)/5)}" y="${wy1+22}" width="8" height="${sea-wy1-14}" fill="#2B3D5A"/>`).join('')}
+    <rect x="${wx0}" y="${wy0}" width="${wx1-wx0}" height="${wy1-wy0}" fill="#17305A"/>
+    <g clip-path="url(#hbClip)"><rect class="water" x="${wx0}" y="${fy}" width="${wx1-wx0}" height="${wy1-fy}" fill="url(#hbGold)"/>
+      <g stroke="#B07A20" stroke-width="2" opacity=".55">${[1,2,3,4].map(k=>`<line x1="${wx0}" y1="${wy1-k*26}" x2="${wx1}" y2="${wy1-k*26}"/>`).join('')}<line x1="500" y1="${wy0}" x2="500" y2="${wy1}"/></g></g>
+    <rect x="${wx0}" y="${wy0}" width="${wx1-wx0}" height="${wy1-wy0}" fill="none" stroke="#E8B04B" stroke-width="3" filter="url(#hbGlow)"/>
+    <path d="M${wx0-16} ${wy0} L500 ${wy0-52} L${wx1+16} ${wy0} Z" fill="url(#hbGold)" filter="url(#hbGlow)"/><circle cx="500" cy="${wy0-20}" r="9" fill="#FFF1C9" stroke="#C98F2A" stroke-width="2"/>
+    <rect x="${500-92}" y="${ty-30}" width="184" height="92" rx="14" fill="#0E1C33" fill-opacity=".86"/>
+    <text x="500" y="${ty}" text-anchor="middle" font-size="20" font-weight="800" fill="#BFCBDA">倉庫每月留下</text>
+    <text x="500" y="${ty+46}" text-anchor="middle" font-size="40" font-weight="800" font-family="serif" fill="${col}">${fmt(sur)}</text>
     ${outSVG}
-    <text x="735" y="215" font-size="24" font-weight="800" fill="#405879">每月支出（出水管）</text><text x="735" y="268" font-size="46" font-weight="800" fill="#55ad33" font-family="serif">${fmt(exp)}</text>
-    <text x="735" y="312" font-size="24" font-weight="800" fill="${sr>=0.2?'#2e7d32':sr>0?'#b26a00':'#c0392b'}">${sur<0?'流出比流進多！':`儲蓄率 ${Math.round(sr*100)}%`}</text>
-    <text x="735" y="342" font-size="20" fill="#5b6b67">${sur<0?'水桶越來越空，要動用存款':sr<0.2?'水位偏低，建議 20% 以上':'水位健康'}</text>
-    ${cov?`<text x="735" y="148" font-size="17" fill="#b26a00">⚠ 還款＋保費比月支出還多，</text><text x="735" y="170" font-size="17" fill="#b26a00">請檢查月支出是否填太少</text>`:''}
-    </svg></div>`}
+    <text x="680" y="${wy0+24}" font-size="23" font-weight="800" fill="#BFCBDA">每月支出（小船載走）</text><text x="680" y="${wy0+78}" font-size="46" font-weight="800" fill="#F7F5EF" font-family="serif">${fmt(exp)}</text>
+    <text x="680" y="${wy0+116}" font-size="23" font-weight="800" fill="${col}">${sur<0?'載走的比進港的多！':`儲蓄率 ${Math.round(sr*100)}%`}</text>
+    <text x="680" y="${wy0+144}" font-size="19" fill="#9FB0C6">${sur<0?'倉庫越搬越空，要動用存款':sr<0.2?'留下偏少，建議 20% 以上':'留下的貨很健康'}</text>
+    ${cov?`<text x="680" y="${wy0-30}" font-size="17" fill="#F2C86B">⚠ 還款＋保費比月支出還多，</text><text x="680" y="${wy0-8}" font-size="17" fill="#F2C86B">請檢查月支出是否填太少</text>`:''}
+    </g></svg></div>`}
 
 /* ===== 一頁摘要（A4，可列印成 PDF） ===== */
 function chartImage(){const cv=document.createElement('canvas');cv.width=1500;cv.height=480;cv.style.cssText='position:fixed;left:-9999px;top:0;width:750px;height:240px';document.body.appendChild(cv);
@@ -3897,7 +3978,7 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
   /* 訪客版：沒填資料的章節不印（避免空白頁或「0%」嚇人），章節編號依實際印出的頁重新排 */
   const P0=S.prot||{},hasInsR=['life','ci','med','acc','ltc'].some(k=>P0[k]?.on&&protValue(k)>0),noPlan=!S.goals.length&&!S.risks.length;
   let estTax=0;try{estTax=calcEstate().tax}catch{}
-  const skipV=t=>V&&((/保障雨傘/.test(t)&&!hasInsR)||(/人生道路|時間線/.test(t)&&noPlan)||(/傳承/.test(t)&&!(estTax>0)&&!hasInsR));
+  const skipV=t=>V&&((/保障防護罩/.test(t)&&!hasInsR)||(/人生道路|時間線/.test(t)&&noPlan)||(/傳承/.test(t)&&!(estTax>0)&&!hasInsR));
   const ZH='一二三四五六七八九十';let ch=0,sub=1;
   const renum=t=>{const m=t.match(/^([一二三四五六七八九十]+)(之[一二三四五])?、(.*)$/);if(!m)return t;if(!m[2]){ch++;sub=1;return `${ZH[ch-1]}、${m[3]}`}sub++;return `${ZH[ch-1]}之${ZH[sub-1]}、${m[3]}`};
   let parentSkipped=false;
@@ -3918,7 +3999,7 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
     <h3 class="rh3">最優先要做的事</h3>${steps.length?`<div class="nsteps">${steps.map((n,i)=>`<div><span class="nn">${i+1}</span><div><b>${n.icon} ${esc(n.t)}</b><small>${esc(n.d)}</small></div></div>`).join('')}</div>`:'<p class="rbig good">六個燈都很健康，建議每年檢查一次。</p>'}`);
 
   /* 2 每月收支 */
-  page('二、每月的錢從哪來、去哪裡','收入像水龍頭，支出是桶底的出水管，桶裡留下的才是能準備未來的錢。',`${bucketHTML(inc,exp)}
+  page('二、每月的錢從哪來、去哪裡','收入像一艘進港的貨船，支出是把貨載走的小船，倉庫裡留下的才是能準備未來的錢。',`${bucketHTML(inc,exp)}
     ${rCards([{l:'每月收入',v:fmt(inc)},{l:'月支出（不含貸款）',v:fmt(nonLoanExpM())},{l:'每月貸款還款',v:fmt(debtPay())},{l:'每月總支出',v:fmt(exp)},{l:'每月結餘',v:fmt(sur),c:sur<0?'bad':'good'},{l:'儲蓄率',v:inc>0?rPct(sur/inc):'—'}])}
     ${S.entryFixedInvestment?investmentAllocationHTML(entryMissing().includes('每月收支'))+`<p class="note">投資年化報酬率假設：${num(S.assume.rGrow)}%</p>`:''}
     <div class="rflow">${flowSVG()}</div>`);
@@ -3932,14 +4013,14 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
 
   /* 4 保障 */
   let fb='';for(const m of famMembers()){const P=famP(m.key)||famProtDef();fb+=`<h3 class="rh3">${esc(m.name)}（${m.age} 歲）</h3>${rBars(['life','ci','med','acc','ltc'].map(k=>({name:PROT[k].name,v:protValue(k,P),n:famNeed(m.key,k),on:P[k].on})))}`}
-  page('四、保障雨傘：風雨來時，傘夠不夠大','傘越大，淋到的雨越少；傘外的雨，就是要自己用資產付的部分。',`<h3 class="rh3">${esc(S.client||'本人')}</h3>${umbsHTML()}
+  page('四、保障防護罩：風險來時，罩不罩得住','金色光罩越完整，擋下的風險越多；從缺口落下來的，就是要自己用資產付的部分。',`<h3 class="rh3">${esc(S.client||'本人')}</h3>${umbsHTML()}
     ${rBars(['life','ci','med','acc','ltc'].map(k=>({name:PROT[k].name,v:protValue(k),n:protNeed(k),on:S.prot[k].on})))}
     ${rCards([{l:'全家已備年繳保費',v:fmt(premHaveY())+' 元'},{l:'保費占年收入',v:inc>0?rPct(premHaveY()/(inc*12)):'—',s:'建議 10% 以下'}])}`);
-  if(fb)page('四之二、家人的保障','配偶和孩子也各有一把傘：長條實線是已備，紅色虛線是還缺的部分。',fb+rSay('子女只估醫療需求；配偶的壽險、重大傷病依家庭責任和收入估算。'));
+  if(fb)page('四之二、家人的保障','配偶和孩子也各有一道防護罩：長條實線是已備，紅色虛線是還缺的部分。',fb+rSay('子女只估醫療需求；配偶的壽險、重大傷病依家庭責任和收入估算。'));
 
   /* 5 目標與退休 */
   const ri=retirementImprovementData(),riValue=(v,plan)=>plan.gap<=0?'依目前設定足夠':v===null?'需一次補足':`每月 ${fmt(v)} 元`;
-  page('五、目標水杯與退休','每個目標是一個杯子：裝了多少、還差多少，一目了然。',`${S.goals.length||true?cupsHTML(false):''}
+  page('五、目標燈塔與退休','每個目標是一座燈塔：亮了多少、還差多少，一目了然。',`${S.goals.length||true?cupsHTML(false):''}
     ${rCards([{l:'退休第一年每月生活費',v:fmt(rc.first)},{l:'社保＋被動收入（每月）',v:fmt(rc.ben+rc.pas)},{l:'退休缺口',v:rc.gap>0?wan(rc.gap):'足夠',c:rc.gap>0?'bad':'good'},{l:'補足方式',v:rc.gap>0?(rc.n>0&&isFinite(rc.addM)?`每月 ${fmtUp(rc.addM)}`:`一次補足 ${wan(rc.gap)}`):'—'}])}
     <h3 class="rh3">改善情境比較</h3>
     ${rCards([
