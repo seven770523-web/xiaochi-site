@@ -854,7 +854,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin12">
+<link rel="stylesheet" href="tech-blue.css?v=skin13">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=6"></script>
@@ -3264,7 +3264,7 @@ function overviewSnapshot(){
     ['每月結餘',cashReady?fmt(surplus)+' 元':'待填收支',cashReady?`月收入 ${fmt(income)} − 支出 ${fmt(nonLoanExpM())} − 貸款 ${fmt(debtPay())} 元`:'填完收入與支出即可查看','board',1,surplus<0],
     ['目前淨資產',assetsReady?wan(net):'待填現在的錢',assetsReady?`總資產 ${wan(assetSum())} − 負債 ${wan(debtSum())}`:'先填手上的存款、投資或房產','board',2,net<0],
     ['緊急預備金',!assetsReady?'待填現在的錢':spending>0?`${(emergency.have/spending).toFixed(1)} 個月`:'待填支出',assetsReady?`可用 ${wan(emergency.have)}，目標 ${S.emerg.months} 個月`:'填完資產與支出即可查看','board',2,emergency.gap>0],
-    ['全退休期資金缺口',hasRetirement?wan(retirement.gap):'待填生活費',`${S.retireAge} 歲退休，規劃至 ${S.lifeEnd} 歲`,'timeline',null,hasRetirement&&retirement.gap>0]
+    [hasRetirement&&retirement.gap<=0?'退休資金':'全退休期資金缺口',!hasRetirement?'待填生活費':retirement.gap>0?wan(retirement.gap):'✓ 夠用',retirement.gap<=0&&hasRetirement?`預估會有 ${wan(retirement.have)}，需要 ${wan(retirement.need)}`:`${S.retireAge} 歲退休，規劃至 ${S.lifeEnd} 歲`,'timeline',null,hasRetirement&&retirement.gap>0]
   ];
   let priority;
   if(!cashReady)priority=['先填每月收支','填收入和日常支出，有貸款再另外填月付，即可查看每月結餘。','board',1];
@@ -3454,8 +3454,8 @@ function retirementPlanHTML(){
   if(budget<=0)return '';
   const r=calcRetire(),surplus=surplusM();
   const cashKnown=!missing.includes('每月收支');
-  const status=missing.length?'初步試算・待補資料':r.gap>0?'依目前設定仍有差距':'依目前設定預估達標';
-  const oneTime=!Number.isFinite(r.addM);
+  const status=missing.length?'初步試算・待補資料':r.gap>0?'依目前設定仍有差距':'✓ 照目前的存法，退休資金預估夠用';
+  const oneTime=!Number.isFinite(r.addM),enough=r.gap<=0;
   const extra=Math.ceil(oneTime?r.gap:r.addM);
   let action='可以比較不同退休時間、每月投入或生活預算，看看差距如何改變。';
   let primary='<button class="btn" type="button" data-simple-scenario>試算改善方式</button>';
@@ -3483,13 +3483,17 @@ function retirementPlanHTML(){
     <p>現在 ${S.age} 歲 · ${S.retireAge} 歲退休 · ${r.n===0?'今年退休':`還有 ${r.n} 年準備`} · 規劃至 ${S.lifeEnd} 歲</p>
     <p class="retirement-plan-status">${status}</p>
     <dl class="retirement-plan-metrics">
-      <div><dt>${oneTime?'需一次補足的資金':'從現在起每月需多存'}</dt><dd>NT$ ${fmt(extra)}${oneTime?'':'／月'}</dd></div>
-      <div><dt>目前每月結餘</dt><dd>${cashKnown?'NT$ '+fmt(surplus)+'／月':'待填收支'}</dd></div>
+      ${enough?`<div><dt>${S.retireAge} 歲退休時，預估會有</dt><dd>${wan(r.have)}</dd></div>
+      <div><dt>退休生活需要準備</dt><dd>${wan(r.need)}</dd></div>`
+      :`<div><dt>${oneTime?'需一次補足的資金':'從現在起每月需多存'}</dt><dd>NT$ ${fmt(extra)}${oneTime?'':'／月'}</dd></div>
+      <div><dt>目前每月結餘</dt><dd>${cashKnown?'NT$ '+fmt(surplus)+'／月':'待填收支'}</dd></div>`}
     </dl>
+    ${enough&&r.need>0?`<p class="retirement-plan-ok">不用再額外多存。照你現在填的存款、投資和每月結餘繼續下去，退休時預估還多出約 <b>${wan(r.have-r.need)}</b>。</p>`:''}
     ${r.need>0?`<figure class="plan-visual retirement-funding">
       <figcaption>退休資金準備進度</figcaption>
       ${planBars([{tone:'invest',value:Math.min(r.have,r.need)},{tone:'gap',value:r.gap}],r.need)}
-      <div class="plan-legend"><span><i class="tone-invest" aria-hidden="true"></i>預估已備 <b>${wan(r.have)}</b></span><span><i class="tone-gap" aria-hidden="true"></i>退休時還差 <b>${wan(r.gap)}</b></span></div>
+      <div class="plan-legend">${enough?`<span><i class="tone-invest" aria-hidden="true"></i>已準備好 <b>100%</b>（需要 ${wan(r.need)}）</span>`
+        :`<span><i class="tone-invest" aria-hidden="true"></i>預估已備 <b>${wan(r.have)}</b></span><span><i class="tone-gap" aria-hidden="true"></i>退休時還差 <b>${wan(r.gap)}</b></span>`}</div>
     </figure>`:''}
     <div class="retirement-first-action"><h3>第一個改善方向</h3><p>${action}</p>${primary}
       ${primary.includes('data-simple-scenario')?'':' <button class="tbtn" type="button" data-simple-scenario>試算改善方式</button>'}

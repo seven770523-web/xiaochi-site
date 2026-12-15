@@ -306,6 +306,8 @@ body.guided-entry { display:block; height:auto; min-height:100%; overflow:visibl
 .fc-primary em { font-style:normal; color:#c3d0de; font-size:.86rem; }
 .fc-arrow { font-size:1.3rem; font-weight:800; color:#e3c58a; }
 .fc-primary.fc-sm > span { flex:0 0 auto; }
+.retirement-plan-ok { margin:10px 0 4px; padding:10px 12px; border-radius:12px; background:#e9f6ec; color:#24563a; font-size:.9rem; line-height:1.6; }
+.retirement-plan-ok b { color:#1d6b3a; }
 /* 我的規劃：客戶只保存一份 */
 .csingle { margin:14px 0 10px; padding:16px; border:1px solid #d6e2ee; border-radius:16px; background:#f6f9fc; }
 .csingle-name b { display:block; font-size:1.15rem; color:#10233a; }
