@@ -72,7 +72,8 @@
       head: c => `有基本的預備金，但每月只存下 ${pct(c.savR)}，先把儲蓄率拉到 10% 以上。` },
     { key: 'sprint', name: '起步衝刺型', when: c => c.savR >= .2 && c.depR < 3,
       head: c => `存錢的速度很好（儲蓄率 ${pct(c.savR)}），只是底子還薄，先把預備金存滿。` },
-    { key: 'loaded', name: '負重前行型', when: c => c.debtR >= .3,
+    /* 存款夠 1 年以上生活費的人，貸款 3 成不算「負重」，交給後面的類型判斷 */
+    { key: 'loaded', name: '負重前行型', when: c => c.debtR >= .3 && c.depR < 12,
       head: c => `還能存下 ${pct(c.savR)}，但貸款占了收入的 ${pct(c.debtR)}，先別再增加新的貸款。` },
     { key: 'idle', name: '存款閒置型', when: c => c.depR >= 36 && c.band !== 'late',
       head: c => `存錢能力不錯，存款也夠 ${mo(c.depR).replace(/^約 /, '')}；多出來的錢可以替它找個長期的用途。` },

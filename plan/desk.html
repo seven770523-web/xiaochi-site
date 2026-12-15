@@ -861,7 +861,7 @@ body.casesopen{overflow:hidden}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=9"></script>
-<script src="advice-lib.js?v=r3"></script>
+<script src="advice-lib.js?v=r4"></script>
 <script src="entry-fx.js?v=fx6" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小漆學長">
@@ -1879,7 +1879,7 @@ function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
     ${divM()>0.5?`<p class="hint">另有資產金流 <b>${fmt(divM())}</b> 元／月，已自動算進收入（可到資產頁修改）。</p>`:''}
     <div class="callout">月結餘＝月收入${num(S.simplePassive)>0?'＋被動收入':''}${divM()>0.5?'＋配息':''}－總支出（含貸款）＝<b>${fmt(sur)} 元</b>${sur<0?'，每個月在透支':''}</div>
 `}
-    </div>${entryMode?entryLoanFields():''}${entryMode&&!S.entryFull?'<details class="entry-disclosure"><summary>有另一半或孩子嗎？（選填）</summary>':`<div class="grp"><h3>基本資料</h3><div class="row2">${fld('age','現在年齡','歲',S.age)}${fld('retireAge','預計退休','歲',S.retireAge)}</div>${fld('lifeEnd','規劃到幾歲','歲',S.lifeEnd)}</div>`}
+    </div>${entryMode?entryLoanFields():''}${entryMode&&!S.entryFull?`<details class="entry-disclosure"${spOn()||(S.family.kids||[]).length?' open':''}><summary>有另一半或孩子嗎？（選填）</summary>`:`<div class="grp"><h3>基本資料</h3><div class="row2">${fld('age','現在年齡','歲',S.age)}${fld('retireAge','預計退休','歲',S.retireAge)}</div>${fld('lifeEnd','規劃到幾歲','歲',S.lifeEnd)}</div>`}
     ${familyHTML()}${entryMode&&!S.entryFull?'</details>':''}`}
   if(st===2){const room=Math.max(0,sur);
     h+=`<h2>② 月結餘可以買資產</h2><p class="lead">每月多出來的 <b>${fmt(sur)}</b> 元，要放到哪一型？剩下沒分配的會留在月結餘（現金）。</p><div class="aw note">✋ 也可以用手指把左邊的「月結餘」直接拖進資產象限，每拖一次放 ${fmt(sur>=30000?5000:1000)} 元。</div>
@@ -3364,7 +3364,7 @@ function overviewSnapshot(){
   const cards=[
     ['每月結餘',cashReady?fmt(surplus)+' 元':'待填收支',cashReady?`月收入 ${fmt(income)} − 支出 ${fmt(nonLoanExpM())} − 貸款 ${fmt(debtPay())} 元`:'填完收入與支出即可查看','board',1,surplus<0],
     ['目前淨資產',assetsReady?wan(net):'待填現在的錢',assetsReady?`總資產 ${wan(assetSum())} − 負債 ${wan(debtSum())}`:'先填手上的存款、投資或房產','board',2,net<0],
-    ['緊急預備金',!assetsReady?'待填現在的錢':spending>0?`${(emergency.have/spending).toFixed(1)} 個月`:'待填支出',assetsReady?`可用 ${wan(emergency.have)}，目標 ${S.emerg.months} 個月`:'填完資產與支出即可查看','board',2,emergency.gap>0],
+    ['緊急預備金',!assetsReady?'待填現在的錢':spending>0?(emergency.have/spending>=24?`${(emergency.have/spending/12).toFixed(1)} 年`:`${(emergency.have/spending).toFixed(1)} 個月`):'待填支出',assetsReady?`可用 ${wan(emergency.have)}${assetSum('grow')+assetSum('income')>0?'（含股票、基金）':''}，目標 ${S.emerg.months} 個月`:'填完資產與支出即可查看','board',2,emergency.gap>0],
     [hasRetirement&&retirement.gap<=0?'退休資金':'全退休期資金缺口',!hasRetirement?'待填生活費':retirement.gap>0?wan(retirement.gap):'✓ 夠用',retirement.gap<=0&&hasRetirement?`預估會有 ${wan(retirement.have)}，需要 ${wan(retirement.need)}`:`${S.retireAge} 歲退休，規劃至 ${S.lifeEnd} 歲`,'timeline',null,hasRetirement&&retirement.gap>0]
   ];
   let priority;
@@ -3497,7 +3497,7 @@ function instantAnswer(){
     if(covered){const i=out.indexOf(ret);if(i>=0)out.splice(i,1)}
     if(A.plan&&A.plan.parts.length)out.splice(2);
     const t2=RANK[retTone]>RANK[A.tone]&&sur>=0?retTone:A.tone;
-    const retNote=ret&&retTone==='watch'&&A.maxSev<2&&sur>=0?(yearsLeft<=5?' 不過離退休時間不多，退休資金還有缺口。':' 不過照現在的存法，退休準備還要再加把勁。'):'';
+    const retNote=ret&&retTone==='watch'&&sur>=0&&(A.maxSev<2||['idle','master','solid','steady'].includes(A.profile.key))?(yearsLeft<=5?' 不過離退休時間不多，退休資金還有缺口。':' 不過照現在的存法，退休準備還要再加把勁。'):'';
     return {tone:t2,head:A.head+retNote,profile:A.profile,ratios:A.ratios,band:A.band,now:A.now,plan:A.plan,acts:out.slice(0,3),notes};
   }
   return {tone,head,acts:acts.slice(0,3),notes};
