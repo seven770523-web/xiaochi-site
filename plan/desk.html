@@ -4224,6 +4224,41 @@ function rTimelineSVG(sim){const a0=S.age,a1=S.lifeEnd,LW=118,W=760,X=a=>LW+(cla
   return `<svg viewBox="0 0 ${W} ${y+6}" class="rtl" role="img" aria-label="時間線">${g}${ax}</svg>`}
 const rSay=t=>`<p class="rsay">💬 ${t}</p>`;
 
+/* 報告書「勞保與退休金」頁：依客戶在社會保險選的方案（月領／一次領、幾歲請領），整理他的資料、選的方案和其他選項的比較。
+   只做數字並排，不替客戶決定哪一種比較好。 */
+function socialReportFor(who){
+  const keep=S.socWho;S.socWho=who;
+  try{
+    const s=socS(),o=socOptions(),name=who==='sp'?esc(SP().name||'配偶'):esc(S.client||'本人'),endAge=num(S.lifeEnd)||90;
+    const picks=[];for(const g in s.pick){const id=s.pick[g];if(!id||id==='none'||!o[g])continue;const x=o[g].find(v=>v.id===id);if(x)picks.push({g,...x})}
+    if(!picks.length)return '';
+    const tot=picks.reduce((a,x)=>a+(x.monthly||0),0),lump=picks.reduce((a,x)=>a+(x.lump||0),0);
+    let h=`<h3 class="rh3">${name}選的方案</h3>${rTbl(['項目','領法','金額','幾歲起'],picks.map(x=>[esc(x.label),x.monthly?'月領':'一次領',x.monthly?fmt(x.monthly)+' 元／月':wan(x.lump),x.age+' 歲'+(x.endAge?`～${x.endAge} 歲`:'')]),'big')}
+      ${rCards([...(tot?[{l:'每月合計',v:fmt(tot)+' 元'}]:[]),...(lump?[{l:'一次領合計',v:wan(lump)}]:[])])}`;
+    /* 勞保：客戶填的資料＋各種領法、提早／延後請領 */
+    if(s.pick.labor&&s.pick.labor!=='none'){const d=s.labor,L=calcLabor(d);
+      h+=`<h3 class="rh3">勞保老年給付：你填的資料</h3>${rCards([{l:'出生年次',v:`民國 ${d.birth} 年`,s:`法定請領 ${L.la} 歲`},{l:'勞保年資',v:d.yrs+' 年'},{l:'平均月投保薪資',v:fmt(d.w60)+' 元',s:'最高 60 個月平均'},{l:'預計請領',v:L.claim+' 歲',s:L.claim<L.la?`提早 ${L.la-L.claim} 年，每年少 4%`:L.claim>L.la?`延後 ${L.claim-L.la} 年，每年多 4%`:'法定年齡'}])}`;
+      const rows=[];
+      if(L.ann>0)rows.push(['老年年金（月領）',`${fmt(L.ann)} 元／月`,`到 ${endAge} 歲合計約 ${wan(L.ann*12*Math.max(0,endAge-L.claim+1))}`]);
+      if(L.lump1>0)rows.push(['老年一次金',wan(L.lump1),'年資未滿 15 年']);
+      if(L.lumpOld>0)rows.push(['一次請領（舊制）',wan(L.lumpOld),`${fmt(L.months)} 個月 × ${fmt(d.w36)} 元`]);
+      if(rows.length)h+=`<h3 class="rh3">勞保各種領法比較</h3>${rTbl(['領法','金額','說明'],rows,'big')}`;
+      if(L.ann>0&&L.lumpOld>0){const y=L.lumpOld/L.ann/12;h+=`<p class="note">舊制一次領的 ${wan(L.lumpOld)}，約等於月領 ${y.toFixed(1)} 年；如果活過 ${Math.round(L.claim+y)} 歲，月領累積領到的會比較多（未計物價調整與利息）。</p>`}
+      if(L.ann>0){const base=L.best,ages=[...new Set([L.la-5,L.la-2,L.la,L.la+2,L.la+5,L.claim])].filter(a=>a>=L.la-5&&a<=L.la+5).sort((a,b)=>a-b);
+        h+=`<h3 class="rh3">提早或延後請領，每月差多少</h3>${rTbl(['幾歲開始領','每月','領到 '+endAge+' 歲合計'],ages.map(a=>{const m=base*(1+0.04*(a-L.la));return[(a===L.claim?'<b>':'')+a+' 歲'+(a===L.la?'（法定）':'')+(a===L.claim?'・你選的</b>':''),fmt(m)+' 元',wan(m*12*Math.max(0,endAge-a+1))]}),'big')}`}
+      h+=rSay('月領每個月固定入帳、活越久領越多，依法也會隨物價調整；一次領拿到整筆錢、可以自己運用，但要自己管理到老。兩種沒有絕對的好壞，要看健康狀況、家人需要和其他退休準備。')}
+    /* 勞退：月退 vs 一次領 */
+    if(s.pick.lp&&s.pick.lp!=='none'){const d=s.lp,P=calcLP(d);
+      h+=`<h3 class="rh3">勞工退休金（新制）</h3>${rCards([{l:`${d.claim} 歲時專戶約`,v:wan(P.bal),s:`現在 ${wan(d.bal)}，月提繳 ${fmt(P.contrib)} 元`},{l:'月退休金',v:P.monthly>0?fmt(P.monthly)+' 元／月':'不符合月領',s:P.monthly>0?`依平均餘命分 ${P.n} 年領`:'年資滿 15 年、60 歲以上才能月領'},{l:'一次領',v:wan(P.bal)}])}`}
+    return h;
+  }finally{S.socWho=keep}
+}
+function socialReport(page){
+  const me=socialReportFor('me'),sp=spOn()&&S.socialSp?.labor?socialReportFor('sp'):'';
+  if(!me&&!sp)return;
+  page('五之二、勞保與退休金：政府和公司會給多少','依你在「社會保險」選的方案整理；其他領法也一起列出來，方便比較。',
+    me+sp+`<p class="note">本頁為情境試算，金額未計入物價調整；給付資格與實際金額以勞保局核定為準，可用<a href="https://www.bli.gov.tw/0109187.htm" target="_blank" rel="noopener">勞保局官方試算</a>確認。依據：勞工保險條例第 58、58-1、58-2、59 條；勞工退休金條例第 23、24 條。</p>`);
+}
 function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healthItems(),R=ratioItems(),d=new Date(),date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
   const cn=esc(S.client||'我的規劃'),adv=esc(S.advisor||''),fam=hasFam(),on=k=>esc(ownName(k)),V=document.body.classList.contains('guided-entry'),brand=V&&!adv?'小漆學長・特許財務規劃師 FChFP':'';
   const inc=incM(),exp=expM(),sur=inc-exp,liq=liqSum(),oth=assetSum('other'),dT=debtSum(),ta=assetSum(),net=ta-dT,last=sim.astT[sim.astT.length-1];
@@ -4283,6 +4318,7 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
     ])}
     ${rSay('以上只改一個條件，其餘資料與報酬假設保持相同，方便看出哪一項調整最有影響。')}
     <div class="rpuzzle">${socPuzzleHTML()}</div>`);
+  socialReport(page);
 
   /* 6 風險 */
   if(S.risks.length){const rows=S.risks.slice().sort((a,b)=>a.age-b.age).map(r=>({r,c:calcRisk(r)}));const mx=Math.max(1,...rows.map(o=>o.c.cost));
