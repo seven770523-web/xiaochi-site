@@ -3451,12 +3451,12 @@ function instantAnswerHTML(){
     <p class="ia-kicker">依你填的數字，快速結論${a.profile?`<span class="ia-type">${a.profile.name}</span>`:''}</p>
     <h2 id="iaHead">${a.head}</h2>
     ${a.ratios?`<div class="ia-ratios">${a.ratios.map(r=>`<div class="ia-ratio" style="--rc:${r.color}"><span class="ia-rl">${r.label}</span><b>${r.value}</b><i class="ia-bar"><em style="width:${r.bar}%"></em></i><span class="ia-lv">${r.level}</span><small>${r.bench}</small></div>`).join('')}</div>`:''}
-    ${a.now?`<div class="ia-now"><span>這個月先做一件事</span><p>${a.now}</p></div>`:''}
     ${a.plan&&a.plan.parts.length?(()=>{const tot=a.plan.parts.reduce((s,p)=>s+p.amt,0),C={em:'#2e7d5b',debt:'#c0392b',ret:'#2f6fae',goal:'#c9a24e'};
       const pc=p=>Math.round(p.amt/tot*100);
       return `<div class="ia-plan"><div class="ia-plan-hd"><span>💰 每月結餘怎麼分</span><b>NT$ ${fmt(tot)}<small>／月</small></b><em>${a.plan.own?'照你填的分法':'建議這樣分'}</em></div>
       <div class="ia-stack">${a.plan.parts.map(p=>`<i style="width:${p.amt/tot*100}%;background:${C[p.key]}">${pc(p)>=14?pc(p)+'%':''}</i>`).join('')}</div>
       <ul>${a.plan.parts.map(p=>`<li style="--pc:${C[p.key]}"><b>${p.label}</b><em>${fmt(p.amt)}<small> 元</small></em><span>${p.why}</span><s>${pc(p)}%</s></li>`).join('')}</ul>${a.plan.after?`<p class="ia-after">👉 ${a.plan.after}</p>`:''}</div>`})():''}
+    ${a.now?`<div class="ia-now"><span>這個月先做一件事</span><p>${a.plan&&a.plan.parts.length?a.now.replace('下面的「每月結餘分配」','上面的「每月結餘怎麼分」'):a.now}</p></div>`:''}
     ${a.ratios?`<p class="ia-sub">給你的建議（${a.band}）</p>`:''}
     ${a.acts.length?`<ol class="ia-acts">${a.acts.map(x=>`<li><b>${x.t}</b><span>${x.d}</span></li>`).join('')}</ol>`:''}
     ${a.notes.length?`<p class="ia-note">${a.notes.join(' ')}</p>`:''}
