@@ -90,6 +90,9 @@ body{overflow-x:hidden}
 @keyframes h1line{from{transform:scaleX(0)}to{transform:none}}
 @keyframes h1dot{0%{left:0;opacity:0}12%{opacity:1}70%{opacity:1}85%,100%{left:calc(100% - 9px);opacity:0}}
 .hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hero-gift{display:inline-flex;gap:10px;align-items:center;margin-top:16px;padding:10px 14px;border:1px solid #e3c58a66;border-radius:14px;background:#e3c58a14;color:var(--fg);font-size:.92rem;line-height:1.5;text-decoration:none}
+.hero-gift:hover{background:#e3c58a26}
+.hero-gift b{color:#e3c58a}
 .portrait{position:relative;justify-self:center;width:min(420px,100%);aspect-ratio:4/5}
 .portrait .orb{position:absolute;inset:8% 4% 18%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2b5a83,#0e2236 70%);box-shadow:0 0 120px rgba(91,150,200,.35)}
 .portrait img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:auto;object-fit:contain}
@@ -327,6 +330,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <a class="btn btn-primary" href="plan/">免費財務體檢・3 分鐘 →</a>
         <a class="btn btn-ghost" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">LINE 問小漆</a>
       </div>
+      <a class="hero-gift" href="plan/"><span aria-hidden="true">🎁</span><span>做完體檢，免費領一份 <b>10 多頁的財務規劃報告書</b>（含專屬規劃建議，可存成 PDF）</span></a>
       <ul class="proof">
         <li><b>100+</b><span>位服務過的客戶</span></li>
         <li><b>400+</b><span>張整理過的保單</span></li>
@@ -393,11 +397,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="card reveal">
         <div class="eyebrow" style="color:var(--accent)">財務試算工具</div>
         <h3 style="font-size:28px;margin-top:8px">財務航線</h3>
-        <p style="color:var(--muted)">不用先準備資料、不用註冊。當場知道每月能存多少、存款夠撐幾個月、退休還差多少，還有這個月先做哪一件事。</p>
+        <p style="color:var(--muted)">不用先準備資料、不用註冊。當場知道每月能存多少、存款夠撐幾個月、退休還差多少，還有這個月先做哪一件事。做完還能免費領一份 10 多頁的財務規劃報告書。</p>
         <div class="steps">
           <div class="step"><span class="k">01</span><b>七題快照</b><small>1 分鐘看懂現況</small></div>
           <div class="step"><span class="k">02</span><b>填收支存款</b><small>約 3 分鐘算出結餘</small></div>
-          <div class="step"><span class="k">03</span><b>看退休缺口</b><small>一鍵傳給小漆</small></div>
+          <div class="step"><span class="k">03</span><b>領報告書</b><small>免費 10 多頁，可存 PDF</small></div>
         </div>
         <a class="btn btn-primary" href="plan/">開始免費財務體檢 →</a>
         <p class="fine">試算結果僅供情境參考，不保證未來成果。</p>
@@ -612,7 +616,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <ul style="margin-top:10px">
         <li>蒐集者：小漆學長（本網站經營者）。</li>
         <li>蒐集目的：回覆你的詢問、提供基金觀察紀錄與一般財務知識交流（行銷、客戶管理與服務）。</li>
-        <li>蒐集項目：你填寫的稱呼、電話、年齡、方便接電話的時段、詢問主題與留言；財務航線另含你勾選附上的試算重點。</li>
+        <li>蒐集項目：你填寫的稱呼、電話、年齡、方便接電話的時段、詢問主題與留言；財務航線另含你勾選附上的試算重點；領取完整報告時可選填 Email，並可勾選把這次填的財務數字一併存給小漆學長（存在小漆學長的 Google 雲端硬碟）。</li>
         <li>利用期間與方式：自你提供起至你要求刪除，或蒐集目的消失為止；僅由小漆學長本人以 Email、電話或 LINE 與你聯繫，不公開、不出售、不提供給第三人。網站本身不保存你填的內容；小漆學長只會收到你自己用 Email 或 LINE 傳來的資料，以及你按「請小漆打給我」（本頁底部或財務航線）送出、存在小漆學長 Google 試算表的聯絡資料。</li>
         <li>你的權利：可隨時來信 seven770523@gmail.com 要求查詢、更正、停止聯繫或刪除你的資料。</li>
         <li>不提供資料的影響：無法解鎖基金觀察紀錄或收到回覆，但不影響瀏覽網站其他內容。</li>

@@ -854,12 +854,12 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin9">
+<link rel="stylesheet" href="tech-blue.css?v=skin10">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
-<script src="lead.js?v=5"></script>
+<script src="lead.js?v=6"></script>
 <script src="advice-lib.js?v=r3"></script>
-<script src="entry-fx.js?v=fx2" defer></script>
+<script src="entry-fx.js?v=fx3" defer></script>
 </head>
 <body>
 <header class="top">
@@ -905,8 +905,9 @@ body.casesopen{overflow:hidden}
   <section id="entryReport" class="erc" aria-labelledby="entryReportTitle" hidden>
     <div class="erc-top">
       <svg class="erc-doc" viewBox="0 0 72 84" aria-hidden="true"><rect x="14" y="2" width="54" height="70" rx="5" fill="#ffffff22"/><rect x="8" y="7" width="54" height="70" rx="5" fill="#ffffff40"/><rect x="2" y="12" width="54" height="70" rx="5" fill="#fff"/><rect x="9" y="20" width="26" height="5" rx="2" fill="#13283f"/><rect x="9" y="30" width="40" height="3" rx="1.5" fill="#c9d6e4"/><rect x="9" y="37" width="34" height="3" rx="1.5" fill="#c9d6e4"/><rect x="9" y="47" width="11" height="22" rx="2" fill="#e3c58a"/><rect x="23" y="54" width="11" height="15" rx="2" fill="#7fb2e5"/><rect x="37" y="43" width="11" height="26" rx="2" fill="#1d4f86"/></svg>
-      <div><span class="erc-tag">免費領取</span><h2 id="entryReportTitle">你的完整財務報告書</h2><p>把剛剛填的數字，整理成約 15 頁的報告，可以存成 PDF 留著看。</p></div>
+      <div><span class="erc-tag">免費領取</span><h2 id="entryReportTitle">你的完整財務報告書</h2><p>把剛剛填的數字，整理成 10 多頁的報告，可以存成 PDF 留著看。</p></div>
     </div>
+    <div class="erc-peek" id="ercPeek" aria-hidden="true"></div>
     <ul class="erc-list"><li>財務健康檢查</li><li>每月現金流</li><li>資產與負債</li><li>保障缺口</li><li>目標與退休</li><li>人生時間線</li><li>傳承與稅務</li><li class="erc-star">專屬規劃建議</li></ul>
     <div class="erc-act"><button type="button" class="erc-go" id="entryFullReport">免費領取完整報告</button><button type="button" class="erc-alt" id="entrySummary">先看一頁摘要</button></div>
     <p id="entryReportAccess" class="erc-note"></p>
@@ -3581,7 +3582,7 @@ function renderOverview(){const H=healthItems(),R=ratioItems();
    <div class="chartcard"><h3>目標燈塔：亮了多少、還差多少</h3><p class="muted cardlead">塔身亮起來的高度＝已經準備好的比例；虛線以上還暗著的就是缺口。準備滿了，燈塔就會打出光束。</p>${cupsHTML()}</div>
    <div class="chartcard"><h3>保障防護罩：風險來時，罩不罩得住</h3><p class="muted cardlead">金色光罩越完整，擋下的風險越多。從缺口落下來的，就是要自己用資產付的部分。</p>${umbsHTML()}</div>
    <div class="chartcard"><h3>錢的流向（每月）</h3><p class="muted cardlead">線越粗，錢越多。左邊是錢從哪裡來，右邊是去了哪裡。</p><div class="flowwrap">${flowSVG()}</div></div></section></details>`;
-  if(reports)$('entryReportMount').appendChild(reports);
+  if(reports){$('entryReportMount').appendChild(reports);fillReportPeek()}
   animPrev()}
 
 /* 一頁摘要用的小燈號列 */
@@ -4297,6 +4298,17 @@ function rPaginate(el){const A4=Math.round(297*96/25.4)+2,fixed='.rph,.rpf,.rh2,
 const REPORT_LEAD_KEY='xcReportLead';
 function reportLeadDone(){try{return localStorage.getItem(REPORT_LEAD_KEY)==='1'}catch{return false}}
 function reportLeadLocked(){return !reportContactRoute&&!!(window.LeadForm&&LeadForm.on)&&!reportLeadDone()&&!unlockedReportCases.has(CS.cur)}
+/* 報告卡上的縮圖：用客戶自己的數字畫出封面、中間一頁、規劃建議頁；還沒留資料時中間和建議頁模糊 */
+function fillReportPeek(){clearTimeout(fillReportPeek.t);fillReportPeek.t=setTimeout(()=>{
+  const box=$('ercPeek');if(!box||!box.offsetParent)return;
+  let html;try{html=reportHTML()}catch(e){box.hidden=true;return}
+  html=html.replace(/\bid="([^"]+)"/g,'id="pk-$1"').replace(/url\(#([^)]+)\)/g,'url(#pk-$1)').replace(/href="#([^"]+)"/g,'href="#pk-$1"');
+  const t=document.createElement('template');t.innerHTML=html;const P=[...t.content.querySelectorAll('.rpage')];
+  if(P.length<3){box.hidden=true;return}
+  const pick=[P[0],P.find(p=>/保障防護罩|目標燈塔/.test(p.textContent))||P[2],P.find(p=>/規劃建議/.test(p.textContent))||P[P.length-2]];
+  const locked=reportLeadLocked(),cap=['封面','保障與目標','專屬規劃建議'];
+  box.hidden=false;box.innerHTML=pick.map((p,i)=>`<figure class="erc-thumb${locked&&i>0?' is-locked':''}"><div class="erc-scale">${p.outerHTML}</div>${locked&&i>0?'<span class="erc-lock">🔒</span>':''}<figcaption>${cap[i]}</figcaption></figure>`).join('');
+},350)}
 /* 客戶同意後，把這次的數字做成「備份檔」格式送給小漆；小漆在「我的規劃 → 匯入備份檔」就能打開同一份完整報告 */
 function reportLeadData({name,phone,email}){
   const t=Date.now(),d=clone(S);d.client=`${name}（網站）`;
@@ -4306,10 +4318,10 @@ function reportLeadData({name,phone,email}){
 }
 function askReportLead(){
   LeadForm.open({title:'免費領取完整財務報告書',
-    promise:'留下稱呼和電話，馬上打開你的完整報告（約 15 頁，可存成 PDF）。小漆會先看過你的數字，再聯絡你說明重點；要不要往下談，由你決定。',
+    promise:'留下稱呼和電話，馬上打開你的完整報告（10 多頁，可存成 PDF）。小漆會先看過你的數字，再聯絡你說明重點；要不要往下談，由你決定。',
     cta:'打開我的完整報告',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
     data:reportLeadData,dataLabel:'把這份報告的數字一起存給小漆，他打來前可以先看過完整報告',
-    onDone(){try{localStorage.setItem(REPORT_LEAD_KEY,'1')}catch{}unlockedReportCases.add(CS.cur);try{updateEntryNav()}catch{}openReport()}});
+    onDone(){try{localStorage.setItem(REPORT_LEAD_KEY,'1')}catch{}unlockedReportCases.add(CS.cur);try{updateEntryNav();fillReportPeek()}catch{}openReport()}});
 }
 function openReport(){
   if(reportContactRoute&&!Object.hasOwn(curCase()||{},'exampleReturn')&&!unlockedReportCases.has(CS.cur)){
