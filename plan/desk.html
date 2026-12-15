@@ -4290,13 +4290,16 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
   page('二、每月的錢從哪來、去哪裡','收入像一艘進港的貨船，支出是把貨載走的小船，倉庫裡留下的才是能準備未來的錢。',`${bucketHTML(inc,exp)}
     ${rCards([{l:'每月收入',v:fmt(inc)},{l:'月支出（不含貸款）',v:fmt(nonLoanExpM())},{l:'每月貸款還款',v:fmt(debtPay())},{l:'每月總支出',v:fmt(exp)},{l:'每月結餘',v:fmt(sur),c:sur<0?'bad':'good'},{l:'儲蓄率',v:inc>0?rPct(sur/inc):'—'}])}
     ${S.entryFixedInvestment?investmentAllocationHTML(entryMissing().includes('每月收支'))+`<p class="note">投資年化報酬率假設：${num(S.assume.rGrow)}%</p>`:''}
-    <div class="rflow">${flowSVG()}</div>`);
+    <div class="rflow">${flowSVG()}</div>
+    ${(()=>{/* 逐筆填了支出時，列出每一筆，客戶才對得上自己填的數字 */const ex=S.detail?(S.exp||[]).filter(e=>num(e.amt)>0):[];
+      return ex.length?`<h3 class="rh3">支出明細</h3>${rTbl(['項目','金額','一年幾次','換算每月'],ex.map(e=>[esc(e.name||'支出'),fmt(e.amt),num(e.n)||12,fmt(num(e.amt)*(num(e.n)||12)/12)]),'big')}`:''})()}`);
 
   /* 3 資產負債 */
   const comp=[['確定型',assetSum('certain'),'#d9761c'],['累積型',assetSum('grow'),'#f5b041'],['配息型',assetSum('income'),'#e8a04e'],['其他（自住房等）',oth,'#b8875a']].filter(x=>x[1]>0);
   page('三、資產與負債','天平兩邊比一比：資產比負債重，家庭才站得穩。',`${netScaleHTML()}
     ${ta>0?`<h3 class="rh3">資產組成　${wan(ta)}</h3><div class="rstack">${comp.map(x=>`<i style="width:${x[1]/ta*100}%;background:${x[2]}"></i>`).join('')}</div><div class="rlegend">${comp.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} <b>${wan(x[1])}</b>（${Math.round(x[1]/ta*100)}%）</span>`).join('')}</div>`:''}
     ${rCards([{l:'流動資產',v:wan(liq)},{l:'負債',v:wan(dT)},{l:'負債比',v:ta>0?rPct(dT/ta):'—',s:'建議 40% 以下',c:ta>0&&dT/ta>.4?'bad':''},{l:'緊急預備金',v:em.gap>0?'缺 '+wan(em.gap):'足夠',c:em.gap>0?'bad':'good',s:`目標 ${S.emerg.months} 個月`}])}
+    ${S.assets.some(a=>num(a.amt)>0)?`<h3 class="rh3">資產明細</h3>${rTbl(['名稱','類型','金額'],S.assets.filter(a=>num(a.amt)>0).map(a=>[esc(a.name||'資產'),{certain:'確定型',grow:'累積型',income:'配息型',other:'其他（自住房等）'}[a.type]||'—',wan(num(a.amt))]),'big')}`:''}
     ${S.debts.length?`<h3 class="rh3">負債明細</h3>${rTbl(['名稱','剩餘本金','年利率','還剩','每月還款'],S.debts.map(d=>[esc(d.name),wan(num(d.bal)),num(d.rate)+'%',num(d.yrs)+' 年',fmt(d.pay)]),'big')}`:''}`);
 
   /* 4 保障 */
