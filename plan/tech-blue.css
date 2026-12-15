@@ -306,6 +306,20 @@ body.guided-entry { display:block; height:auto; min-height:100%; overflow:visibl
 .fc-primary em { font-style:normal; color:#c3d0de; font-size:.86rem; }
 .fc-arrow { font-size:1.3rem; font-weight:800; color:#e3c58a; }
 .fc-primary.fc-sm > span { flex:0 0 auto; }
+/* 我的規劃：客戶只保存一份 */
+.csingle { margin:14px 0 10px; padding:16px; border:1px solid #d6e2ee; border-radius:16px; background:#f6f9fc; }
+.csingle-name b { display:block; font-size:1.15rem; color:#10233a; }
+.csingle-name small { color:#5d7186; }
+.csingle-num { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+.csingle-num div { padding:10px 12px; border-radius:12px; background:#fff; }
+.csingle-num dt { color:#5d7186; font-size:.8rem; }
+.csingle-num dd { margin:2px 0 0; font-weight:800; color:#10233a; }
+.csingle-num dd.bad { color:#c0392b; } .csingle-num dd.good { color:#2e7d32; }
+.csingle-act { display:flex; flex-wrap:wrap; gap:8px; }
+.csingle-act .btn { flex:1 1 100%; }
+.csingle-act .tbtn { flex:1 1 auto; }
+.csingle-act .del { color:#c0392b; }
+.csingle-note { margin:6px 2px 10px; color:#5d7186; font-size:.86rem; line-height:1.6; }
 .fc-primary.fc-sm .fc-arrow { line-height:1; }
 .fc-allok { margin:12px 0 4px; padding:12px 14px; border-radius:12px; background:#e9f7ef; color:#1d6b43; font-weight:700; }
 .fc-list { margin:10px 0 0; padding:0; list-style:none; display:grid; gap:6px; }

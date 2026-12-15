@@ -854,7 +854,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin11">
+<link rel="stylesheet" href="tech-blue.css?v=skin12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=6"></script>
@@ -4340,6 +4340,11 @@ function openReport(){
 
 /* ===== 客戶案件清單 ===== */
 const CKEY='aiqfp_blocks_cases_v1';
+/* 小漆自己用：網址加 ?advisor=1 開啟多位客戶清單（會記在這台裝置），?advisor=0 關閉 */
+const ADVISOR=(()=>{const q=new URLSearchParams(location.search).get('advisor');try{if(q==='1')localStorage.setItem('xcAdvisor','1');if(q==='0')localStorage.removeItem('xcAdvisor');return localStorage.getItem('xcAdvisor')==='1'}catch(e){return q==='1'}})();
+/* 客戶模式：這台裝置只保存一份規劃（看範例時的暫存不算） */
+const singlePlan=()=>document.body.classList.contains('guided-entry')&&!ADVISOR;
+function mainPlan(){const L=CS.list.filter(c=>!c.arch&&!Object.hasOwn(c,'exampleReturn'));return L.find(c=>c.id===CS.cur)||L.sort((a,b)=>b.updated-a.updated)[0]}
 const STAGES=['初次面談','資料蒐集','規劃中','已提案','已成交','定期追蹤'];
 const STAGE_C={'初次面談':'#5b6b67','資料蒐集':'#2f80c2','規劃中':'#b26a00','已提案':'#9b59b6','已成交':'#2e7d32','定期追蹤':'#155de0'};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -4407,7 +4412,21 @@ function casesOpen(){caseFlush();let el=$('cases');if(!el){el=document.createEle
 function casesClose(){const el=$('cases');if(el)el.hidden=true;document.body.classList.remove('casesopen')}
 function renderCases(){const el=$('cases');if(!el||el.hidden)return;el.innerHTML=`<div class="casesbox" role="dialog" aria-label="${document.body.classList.contains('guided-entry')?'我的規劃':'客戶案件'}">${CV.mode==='list'?casesListHTML():caseFormHTML()}</div>`;
   if(CV.mode!=='list')el.querySelector('[name=name]')?.focus()}
-function casesListHTML(){const td=today(),q=CV.q.trim().toLowerCase(),V=document.body.classList.contains('guided-entry');
+function singlePlanHTML(){const c=mainPlan(),s=c?.snap;
+  return`<div class="chead"><h2>我的規劃</h2><span style="flex:1"></span><button class="tbtn" type="button" data-csclose="1" aria-label="關閉">✕</button></div>
+  ${c?`<div class="csingle"><div class="csingle-name"><b>${esc(c.name)}</b><small>${c.age?c.age+' 歲・':''}${ago(c.updated)}更新</small></div>
+    <dl class="csingle-num"><div><dt>月結餘</dt><dd class="${s&&s.sur<0?'bad':''}">${s?fmt(s.sur)+' 元':'—'}</dd></div><div><dt>退休資產</dt><dd class="${s&&s.dep!=null?'bad':'good'}">${s?(s.dep!=null?s.dep+' 歲用完':'夠用到最後'):'—'}</dd></div></dl>
+    <div class="csingle-act"><button class="btn" type="button" data-csopen="${c.id}">繼續這份規劃</button><button class="tbtn" type="button" data-csedit="${c.id}">改名稱、年齡</button><button class="tbtn del" type="button" data-csreset="${c.id}">清空重新開始</button></div></div>`:''}
+  <p class="csingle-note">這台裝置只會保存一份規劃，資料只存在你的瀏覽器。想幫家人另外算，可以先按「下載備份檔」留一份，再按「清空重新開始」。</p>
+  <div class="cfoot"><button class="tbtn" type="button" data-csexport="1">下載備份檔</button></div>`}
+/* 客戶模式「清空重新開始」：刪掉目前這份和範例暫存，開一份新的空白規劃 */
+function caseReset(id){const c=CS.list.find(x=>x.id===id);if(!c)return;
+  if(!confirm(`要清空「${c.name}」嗎？\n\n裡面填過的數字都會刪除，無法復原。想留著可以先按「下載備份檔」。`))return;
+  const t=Date.now(),drop=CS.list.filter(x=>x.id===id||Object.hasOwn(x,'exampleReturn'));drop.forEach(x=>CS.gone[x.id]=t);
+  CS.list=CS.list.filter(x=>!drop.includes(x));CS.cur=null;
+  caseCreate({from:'blank',name:'我的財務規劃',stage:STAGES[0],next:'',contact:'',note:''});unlockedReportCases.clear();
+  try{openEntryPage(0)}catch(e){}}
+function casesListHTML(){if(singlePlan())return singlePlanHTML();const td=today(),q=CV.q.trim().toLowerCase(),V=document.body.classList.contains('guided-entry');
   const ARCH=CV.stage==='__arch';let L=CS.list.filter(c=>(ARCH?c.arch:!c.arch)&&(ARCH||!CV.stage||c.stage===CV.stage)&&(!q||(c.name+' '+c.contact+' '+c.note).toLowerCase().includes(q)));
   const nk=c=>c.next||'9999';L.sort(CV.sort==='name'?(a,b)=>a.name.localeCompare(b.name,'zh-Hant'):CV.sort==='updated'?(a,b)=>b.updated-a.updated:(a,b)=>nk(a).localeCompare(nk(b))||b.updated-a.updated);
   const act=activeCases(),cnt=s=>act.filter(c=>c.stage===s).length,due=act.filter(c=>c.next&&c.next<=td).length,nArch=CS.list.length-act.length;
@@ -4450,6 +4469,7 @@ function casesClick(e){const b=e.target.closest('button,[data-csopen]');if(!b)re
   if(d.csback){CV.mode='list';renderCases();return}
   if(d.csdup){caseDup(d.csdup);return}
   if(d.csdel){caseDel(d.csdel);return}
+  if(d.csreset){caseReset(d.csreset);return}
   if(d.csarch){caseArch(d.csarch,d.on==='1');return}
   if(d.csstagef!=null){CV.stage=d.csstagef;renderCases();return}
   if(d.csexport){csExportFile();return}
@@ -5246,9 +5266,11 @@ function openGuidedExample(){
 }
 
 function returnFromGuidedExample(){
-  const origin=CS.list.find(c=>c.id===curCase()?.exampleReturn);
+  const ex=curCase(),origin=CS.list.find(c=>c.id===ex?.exampleReturn)||(singlePlan()?mainPlan():null);
   if(origin)caseOpen(origin.id);
   else caseCreate({from:'blank',name:'我的財務規劃',stage:STAGES[0],next:'',contact:'',note:''});
+  /* 客戶模式：範例只是暫存，回到自己的規劃就刪掉 */
+  if(singlePlan()&&ex&&Object.hasOwn(ex,'exampleReturn')&&ex.id!==CS.cur){CS.list=CS.list.filter(c=>c.id!==ex.id);CS.gone[ex.id]=Date.now();csSave()}
   window.scrollTo(0,0);
 }
 
@@ -5306,7 +5328,9 @@ function setupEntryNav(){
     if(entryMode==='example')openGuidedExample();
     else{
       /* 已經有一份還沒填的空白規劃，就直接打開它，不要每按一次就多一份 */
-      const blank=CS.list.find(c=>c.name==='我的財務規劃'&&!c.data?.assets?.length&&!num(c.data?.simpleInc)&&!num(c.data?.simpleExp));
+      /* 客戶模式：第一次進來時系統自帶的範例（王先生）不算他的規劃，換成空白的 */
+      if(singlePlan()){const m=mainPlan();if(m&&/（範例）$/.test(m.name)){CS.list=CS.list.filter(c=>c!==m);CS.gone[m.id]=Date.now();CS.cur=null}}
+      const blank=singlePlan()?mainPlan():CS.list.find(c=>c.name==='我的財務規劃'&&!c.data?.assets?.length&&!num(c.data?.simpleInc)&&!num(c.data?.simpleExp));
       if(blank){if(blank.id!==CS.cur)caseOpen(blank.id);openEntryPage(0)}
       else caseCreate({from:'blank',name:'我的財務規劃',stage:STAGES[0],next:'',contact:'',note:''});
     }
