@@ -857,9 +857,20 @@ body.casesopen{overflow:hidden}
 <link rel="stylesheet" href="tech-blue.css?v=skin14">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
-<script src="lead.js?v=6"></script>
+<script src="lead.js?v=7"></script>
 <script src="advice-lib.js?v=r3"></script>
 <script src="entry-fx.js?v=fx4" defer></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小漆學長">
+<meta property="og:title" content="免費財務體檢｜每個月剩下的錢，能帶你走多遠？">
+<meta property="og:description" content="填幾個大概的數字，當場算出每月能存多少、退休還差多少；做完免費領 10 多頁財務規劃報告書。">
+<meta property="og:url" content="https://seven770523-web.github.io/xiaochi-site/plan/desk.html">
+<meta property="og:image" content="https://seven770523-web.github.io/xiaochi-site/plan/share-plan.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../assets/track.js?v=1"></script>
 </head>
 <body>
 <header class="top">
@@ -1019,7 +1030,7 @@ body.casesopen{overflow:hidden}
     <h2 id="reportEmailTitle">查看完整財務報告</h2>
     <p id="reportEmailIntro">完整報告包含逐年資產變化、退休資金試算與計算假設，開啟後可存成 PDF。</p>
     <label>Email<input name="email" id="reportEmailAddress" type="email" required maxlength="254" autocomplete="email"></label>
-    <p class="hint" id="reportEmailUse">Email 用於記錄這次申請。想請小漆一起看，可以按「傳給小漆看」。</p>
+    <p class="hint" id="reportEmailUse">Email 用於記錄這次申請。想請小漆一起看，可以加 LINE 把報告傳給他。</p>
     <p id="reportEmailStatus" role="status"></p>
     <div class="entry-report-actions"><button class="tbtn" id="reportEmailCancel" type="button">返回</button><button class="btn" id="reportEmailSubmit" type="submit">開啟報告</button></div>
   </form>
@@ -4295,7 +4306,7 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
     const chk=[['每月收支',incM()>0,'收入、生活費、貸款'],['現在的錢',S.assets.length>0,S.assets.some(a=>a.quick)?'目前是概估金額，逐筆填會更準':'存款、投資、房屋'],['退休生活費',num(S.retire.expM)>0,'退休後每月想花多少'],['勞保、國保與退休金',hasRetirementIncome(),'沒填時，退休缺口會被高估'],['保單與保障',hasIns,'沒填時，保障會顯示不足'],['家人',hasFam(),'配偶、小孩的年齡與保障'],['其他目標',S.goals.length>0,'買房、教育金、旅遊等']];
     const done=chk.filter(x=>x[1]).length;
     page('附錄、這份報告的資料完整度',`已填 ${done}／${chk.length} 項。沒填的項目會用預設值或零計算，數字僅供參考。`,`${rTbl(['項目','狀態','說明'],chk.map(([n,ok,d])=>[n,ok?'<b class="good">✓ 已填</b>':'<b class="bad">待補</b>',d]),'big')}
-      <div class="rnextbox"><h3 class="rh3">想讓這份報告更準，或想聽聽建議</h3><p>把這份 PDF 傳給小漆學長，或在財務航線結果頁按「傳給小漆看」。小漆會親自看過，用文字回你建議；要不要再聊，由你決定。</p><p>LINE：<a href="https://line.me/ti/p/d-mvnD2T2r">line.me/ti/p/d-mvnD2T2r</a>　網站：<a href="https://seven770523-web.github.io/xiaochi-site/">seven770523-web.github.io/xiaochi-site</a></p></div>`)}
+      <div class="rnextbox"><h3 class="rh3">想讓這份報告更準，或想聽聽建議</h3><p>把這份 PDF 用 LINE 傳給小漆學長。小漆會親自看過，用文字回你建議；要不要再聊，由你決定。</p><p>LINE：<a href="https://line.me/ti/p/d-mvnD2T2r">line.me/ti/p/d-mvnD2T2r</a>　網站：<a href="https://seven770523-web.github.io/xiaochi-site/">seven770523-web.github.io/xiaochi-site</a></p></div>`)}
 
   /* 假設與聲明 */
   const A=S.assume;
@@ -4335,6 +4346,7 @@ function reportLeadData({name,phone,email}){
   return JSON.stringify({app:'財務規劃積木桌',v:1,saved:t,list:[c],gone:{}});
 }
 function askReportLead(){
+  window.xcTrack?.('report_gate',{},true);
   LeadForm.open({title:'免費領取完整財務報告書',
     promise:'留下稱呼和電話，馬上打開你的完整報告（10 多頁，可存成 PDF）。小漆會先看過你的數字，再聯絡你說明重點；要不要往下談，由你決定。',
     cta:'打開我的完整報告',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
@@ -4932,10 +4944,12 @@ function updateEntryNav(){
     :!S.entryFull&&next?.[0]==='timeline'?'下一步：退休':'下一步';
   $('entryReport').hidden=page[0]!=='overview';
   const example=Object.hasOwn(curCase()||{},'exampleReturn');
-  $('entryStickyContact').hidden=(HAS_FORMS&&!reportContactRoute)||example||page[0]!=='overview';
+  /* 留資料只走一條路：領完整報告（同時會把試算重點和報告數字傳給小漆），不再另外放「傳給小漆看」 */
+  $('entryStickyContact').hidden=true;
   const locked=reportContactRoute&&!example&&!unlockedReportCases.has(CS.cur);
   const leadLocked=reportLeadLocked();
   $('entryStickyReport').hidden=page[0]!=='overview';
+  $('entryStickyReport').textContent=leadLocked&&!example?'📄 免費領完整報告':'📄 打開完整報告';
   $('entryFullReport').textContent=locked?'填 Email，查看完整報告':leadLocked?'免費領取完整報告 →':'打開完整報告 →';
   $('entryReportAccess').textContent=locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':leadLocked?'留下稱呼和電話就能打開，不收任何費用；資料只給小漆本人看。':'已可直接打開，按報告上方「列印／存成 PDF」就能保存。';
   $('entryExamplePrompt').hidden=example||page[0]==='overview';
@@ -4950,6 +4964,7 @@ function openEntryPage(index){
   if(step!==null){S.step=step;S.sel=null}
   showTab(tab);
   caseFlush();
+  if(!Object.hasOwn(curCase()||{},'exampleReturn'))window.xcTrack?.(tab==='overview'?'plan_result':['plan_cash','plan_assets','plan_retire'][index]||'plan_step',{},true);
   window.scrollTo(0,0);
   ($('entryTrail').querySelector('[aria-current="step"]')||$('entryResult')).focus({preventScroll:true});
 }

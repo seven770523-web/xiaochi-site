@@ -303,6 +303,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </style>
 <link rel="stylesheet" href="assets/buttons.css">
 <link rel="stylesheet" href="assets/night.css?v=2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小漆學長">
+<meta property="og:title" content="小漆學長｜把錢的事弄懂，日子心裡更有底">
+<meta property="og:description" content="特許財務規劃師 FChFP、MDRT。保險、收支、退休，一項一項陪你看明白。先花 3 分鐘做免費財務體檢。">
+<meta property="og:url" content="https://seven770523-web.github.io/xiaochi-site/">
+<meta property="og:image" content="https://seven770523-web.github.io/xiaochi-site/assets/share-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<script src="assets/track.js?v=1"></script>
 </head>
 <body>
 
@@ -446,21 +457,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <li class="reveal"><span class="y">2025</span><p>持續服務客戶並與同業交流。依個人紀錄，連續三年達成 MDRT。</p></li>
       <li class="reveal"><span class="y">2026</span><p>依個人紀錄，達成 MDRT 的 COT（Court of the Table）；依個人提供資料，取得 FChFP 資格。</p></li>
     </ol>
-  </div>
-</section>
-
-<section id="trust" style="padding-top:0">
-  <div class="wrap">
-    <div class="stats">
-      <div class="card reveal">
-        <div class="eyebrow">Experience in numbers</div>
-        <h2 style="font-size:26px">慢慢累積的信任</h2>
-        <p style="color:var(--muted);margin:10px 0 0">這些年，我和客戶一起把保單攤開、分類、逐條說明。接下來，也想聽聽你的故事。</p>
-      </div>
-      <div class="card stat reveal"><div class="stat-row"><div><div class="n" data-count="100">0</div><p>位服務過的客戶</p></div><img class="st st-sm" src="assets/st/heart.webp" alt="" loading="lazy"></div></div>
-      <div class="card stat reveal"><div class="stat-row"><div><div class="n" data-count="400">0</div><p>張整理過的保單</p></div><img class="st st-sm" src="assets/st/study.webp" alt="" loading="lazy"></div></div>
-    </div>
-    <p class="fine">以上為本人提供的約略服務數量，未經獨立查核，不代表商品績效或服務成果保證。</p>
   </div>
 </section>
 
@@ -1020,6 +1016,7 @@ let FUND_DATA = [];
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; m.className = 'fine'; m.textContent = '送出中⋯';
     try {
       await fetch(GF, { method: 'POST', mode: 'no-cors', body });
+      window.xcTrack && window.xcTrack('generate_lead', { source: '首頁' });
       m.className = 'ok-msg'; m.textContent = `收到了，${name}！小漆會在你方便的時段（${el('time').value}）打給你。`; f.reset(); swap(bst, 'thumbs');
     } catch { m.className = 'warn'; m.textContent = '送出失敗，請稍後再試，或直接加 LINE 聯絡小漆。'; }
     btn.disabled = false;

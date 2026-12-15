@@ -84,7 +84,8 @@
         if (opts.data && f.withdata && f.withdata.checked) { try { body.set('data', opts.data({ name, phone, email })); } catch {} }
         await fetch(CFG.ACTION, { method: 'POST', mode: 'no-cors', body });
       }
-      const goLabel = opts.onDone ? (opts.doneCta || '打開我的報告 →') : '回到結果';
+      window.xcTrack?.('generate_lead', { source: opts.source || '財務航線' });
+      const goLabel =opts.onDone ? (opts.doneCta || '打開我的報告 →') : '回到結果';
       d.innerHTML = `<div class="lf-done"><img src="${opts.photo || '../assets/me/head.webp'}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid #e3c58a"><b>收到了，${esc(name)}！</b><p>小漆通常 <strong>1 個工作天內</strong>，在你方便的時段（${esc(f.time.value)}）打給你。<br>來電前會先看過你的試算數字。</p><button class="lf-go" type="button" data-close>${goLabel}</button><a class="lf-line" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">等不及？加 LINE 先聊</a></div>`;
       d.querySelector('[data-close]').onclick = () => d.close();
       if (opts.onDone) d.addEventListener('close', () => opts.onDone({ name, time: f.time.value }), { once: true });
