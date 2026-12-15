@@ -824,6 +824,19 @@ body.casesopen{overflow:hidden}
 .rpage .rvg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.rpage .vgrid.rvg:not(.two){grid-template-columns:1fr!important}.rpage .vcard{box-shadow:none;border:1.5px solid #dfe5e2;border-radius:14px;padding:12px 14px;font-size:1em}.rpage .vcard h3{font-size:1.15em;margin-bottom:8px}.rpage .vline{font-size:1em;margin-top:8px}.rpage .rchart{border:1.5px solid #dfe5e2;border-radius:12px;padding:8px}
 .rpage .rtax .vcard{display:grid;grid-template-columns:1.4fr 1fr;column-gap:16px;align-items:center}.rpage .rtax .vcard>h3,.rpage .rtax .vcard>.vline{grid-column:1/-1}.rpage .rtax .stairs{height:150px;padding-top:28px}.rpage .rtax .donut{width:130px;height:130px}.rpage .rtax .dwrap{margin-top:0!important;flex-direction:column}
 .rpage .tbar>div{min-width:90px}
+/* 報告書：規劃建議 */
+.radv-good{background:#eef8f2;border:1.5px solid #b8dfc9;border-radius:14px;padding:8px 14px}.radv-good>b{color:#1f6b4c;font-size:1.05em}
+.radv-good ul{margin:2px 0 0;padding-left:1.15em;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;line-height:1.5;color:#1f4d3a}
+.radv-item{display:grid;grid-template-columns:30px 1fr;gap:10px;border:1.5px solid #dfe5e2;border-radius:14px;padding:7px 14px;background:#fff;break-inside:avoid}
+.radv-n{width:28px;height:28px;border-radius:50%;background:#10203A;color:#F5D27A;display:flex;align-items:center;justify-content:center;font:800 1em 'Noto Serif TC',serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.radv-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.radv-h b{font-size:1.12em;color:#122744;line-height:1.4}
+.radv-h em{font-style:normal;font-size:.8em;font-weight:700;color:#8a5a00;background:#fff4d6;border:1px solid #f0d9a4;border-radius:999px;padding:1px 9px;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.radv-item ul{margin:3px 0 0;padding-left:1.15em;line-height:1.5;font-size:.97em;color:#2b3d52}.radv-item li b{color:#122744}
+.radv-more{margin:0;color:#5b6b67;font-size:.95em}
+.radv-time{display:grid;gap:3px;background:#10203A;color:#F7F5EF;border-radius:14px;padding:10px 14px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.radv-time>b{color:#F5D27A;font-size:1.05em}.radv-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.radv-steps div{background:#ffffff14;border-radius:10px;padding:4px 10px;display:flex;align-items:baseline;gap:8px}.radv-steps span{color:#F5D27A;font-weight:800;font-size:.9em;white-space:nowrap}.radv-steps p{margin:0;font-size:1.2em;letter-spacing:.12em;line-height:1.4}
+.radv-time small{color:#9fb1c8;font-size:.82em;margin-top:2px;line-height:1.45}
+@media (max-width:700px){.radv-steps{grid-template-columns:1fr 1fr}.radv-good ul{grid-template-columns:1fr}.radv-h{flex-direction:column;gap:2px}}
 .dtx2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dtx{background:#f7faf9;border:1.5px solid #dfe5e2;border-radius:14px;padding:12px 14px}.dtx h4{margin:0 0 4px;font-size:1em}.dtx .dtv{display:block;font-size:1.6em;font-family:var(--display);margin-bottom:6px}.dtx .dtv small{font-size:.5em;color:#7a8a86}.dtx p{margin:6px 0 0;line-height:1.55}
 .amtbar{position:relative;height:16px;background:#eef2f1;border-radius:8px;margin:22px 0 4px}.amtbar i{display:block;height:100%;border-radius:8px}.amtbar em{position:absolute;top:-6px;bottom:-6px;width:2px;background:#1f2d2b}.amtbar span{position:absolute;top:-20px;transform:translateX(-50%);font-size:.8em;white-space:nowrap;color:#405879}
 @media screen and (max-width:700px){
@@ -1668,10 +1681,10 @@ const unitTxt=(u,monthly)=>(u>=1e4?(u/1e4).toLocaleString('zh-TW')+' 萬元':fmt
 /* ===== 生活語言：把大數字換成客戶有感覺的說法 ===== */
 const liveYrM=()=>Math.max(1,liveM()||expM());
 /* 一筆總額 ≈ 幾年（或幾個月）的生活費 */
-function lifeOf(v){if(!(v>0))return'';const m=v/liveYrM();return m>=12?`≈ 你家 ${(m/12).toFixed(m>=120?0:1)} 年的生活費`:`≈ 你家 ${Math.max(1,Math.round(m))} 個月的生活費`}
+function lifeOf(v){if(!(v>0))return'';const m=v/liveYrM(),who=hasFam()?'你家':'你';return m>=12?`≈ ${who} ${(m/12).toFixed(m>=120?0:1)} 年的生活費`:`≈ ${who} ${Math.max(1,Math.round(m))} 個月的生活費`}
 /* 每月金額 ≈ 每天多少、像什麼 */
 function dayOf(m){if(!(m>0)||!isFinite(m))return'';const d=Math.round(m/30);
-  const k=d<=80?'一杯手搖飲':d<=160?'一杯咖啡加早餐':d<=300?'一個便當加一杯咖啡':d<=600?'一頓家庭晚餐':d<=1200?'一次全家聚餐':'一天的家庭開銷';
+  const f=hasFam(),k=d<=80?'一杯手搖飲':d<=160?'一杯咖啡加早餐':d<=300?'一個便當加一杯咖啡':d<=600?(f?'一頓家庭晚餐':'一頓好一點的晚餐'):d<=1200?(f?'一次全家聚餐':'一次朋友聚餐'):(f?'一天的家庭開銷':'一天的生活開銷');
   return `≈ 每天 ${fmt(d)} 元（${k}）`}
 function incPctOf(m){const i=incM();return i>0&&m>0?`占收入 ${Math.round(m/i*100)}%`:''}
 
@@ -3011,7 +3024,7 @@ function umbSVG(r,key){r=clamp(r||0,0,1);const cx=70,cy=100,R=52,L=Math.PI*R,p0=
     <path class="shield" d="${arc}" fill="none" stroke="#E8B04B" stroke-width="${(2+2.5*r).toFixed(1)}" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)} ${L.toFixed(1)}" style="stroke-dashoffset:${off(p0)}" ${p0!==r?`data-dash="${off(r)}"`:''} filter="url(#${id}f)"/>
     ${r>.08?`<path class="glint" d="${arc}" fill="none" stroke="#FFF8E1" stroke-width="${(2+2.5*r).toFixed(1)}" stroke-linecap="round" stroke-dasharray="9 400" style="--d:-${(L*r-9).toFixed(1)}px"/>`:''}
     <g class="risk" stroke="#FF8A7A" stroke-width="2" stroke-linecap="round">${risk}</g>${spark}
-    ${fam(54,1.15)}${fam(86,1.15)}${fam(70,.8)}
+    ${hasFam()?fam(54,1.15)+fam(86,1.15)+fam(70,.8):fam(70,1.25)}
     <path d="M0 ${cy+8} H140 V108 Q140 120 128 120 H12 Q0 120 0 108 Z" fill="#17305A"/></svg>`}
 
 /* 錢的流向（每月）：收入來源 → 月收入 → 去處 */
@@ -3063,6 +3076,140 @@ function nextSteps(H){H=H||healthItems();const out=[],em=calcEmerg(),rc=calcReti
     if(x.k==='debt')out.push({icon:x.icon,t:'降低還款壓力',d:`每月還款 ${fmt(debtPay())} 元，${incPctOf(debtPay())}；可以評估轉貸或提前還款`});
     if(x.k==='legacy')out.push({icon:x.icon,t:'預留遺產稅的現金',d:x.txt})}
   return out.slice(0,3)}
+
+/* ===== 規劃建議資料庫：依報告的數字挑出要做的事 =====
+   每一條：pri 越大越優先；when＝本月／3 個月內／今年／每年；pts 是給客戶看的白話說明。
+   只寫規劃方向，不推薦任何商品。 */
+const ADV_WHEN=['本月','3 個月內','今年','每年'];
+function adviceData(){
+  const inc=incM(),exp=expM(),sur=surplusM(),sr=inc>0?sur/inc:0,em=calcEmerg(),mo=exp>0?em.have/exp:0,rc=calcRetire(),sim=lifeSim();
+  const dp=debtPay(),dT=debtSum(),fam=hasFam(),kids=(S.family.kids||[]).length,yr=S.retireAge-S.age,R=S.refs;
+  const A=[],G=[];const add=(pri,when,icon,t,pts)=>A.push({pri,when,icon,t,pts:pts.filter(Boolean)});
+  const payback=n=>sur>0?`以目前每月結餘 ${fmt(sur)} 元，約 ${Math.max(1,Math.ceil(n/sur))} 個月可以補齊`:'';
+
+  /* 一、每月現金流 */
+  if(inc>0&&sur<0)add(100,'本月','🚨',`先止血：每月透支 ${fmt(-sur)} 元`,[
+    '每月花的比賺的多，存款會一直被吃掉；先把收支拉回打平，其他規劃才做得下去。',
+    '把支出分成「固定」（房租、貸款、保費）和「可調整」（餐費、購物、娛樂），先從可調整的砍 10%。',
+    dp>0?`貸款月付 ${fmt(dp)} 元，${incPctOf(dp)}；可以和銀行談延長年限，先降低月付。`:'',
+    '新的投資或儲蓄型保單先暫停，等收支打平再恢復。']);
+  else if(inc>0&&sr<.1)add(72,'本月','💰',`儲蓄率 ${pc100(sr)}，先拉到 10%～20%`,[
+    `每月多存 ${fmtUp(inc*.2-sur)} 元，就能達到建議的 20%。`,
+    '發薪日先自動轉帳到另一個帳戶，「先存再花」比月底剩多少存多少有效。',
+    '檢查三大固定支出：房租或房貸、保費、各種訂閱和分期。']);
+  else if(sr>=.3)G.push(`儲蓄率 ${pc100(sr)}，存錢能力很好`);
+  else if(sr>=.2)G.push(`儲蓄率 ${pc100(sr)}，達到建議的 20%`);
+
+  /* 二、緊急預備金 */
+  if(exp>0){
+    if(em.gap>0)add(mo<3?92:62,mo<3?'本月':'3 個月內','🛟',`緊急預備金只夠 ${mo.toFixed(1)} 個月，補到 ${S.emerg.months} 個月`,[
+      `還缺 ${wan(em.gap)}${payback(em.gap)?'；'+payback(em.gap):''}。`,
+      '放在活存或定存，和投資帳戶分開，隨時拿得到。',
+      fam?'有家人要照顧，或收入不固定（業務、自營、接案），建議抓 6～12 個月。':'失業、受傷或換工作時，這筆錢讓你不用急著賣投資或借錢。']);
+    else{G.push(mo>=24?'緊急預備金很充足（超過 2 年的支出）':`緊急預備金有 ${mo.toFixed(1)} 個月，很安全`);
+      const cash=assetSum('certain');
+      if(em.need>0&&cash>em.need*2.5&&cash-em.need>500000)add(32,'今年','🏦',`存款放太多：比預備金需要的多 ${wan(cash-em.need)}`,[
+        '預備金夠用就好，多出來的錢放著，會被通膨慢慢吃掉。',
+        '依照用錢的時間分開放：3 年內要用的放穩定的地方，10 年以上才用到的再考慮長期累積。'])}}
+
+  /* 三、負債 */
+  const hi=S.debts.filter(d=>num(d.rate)>=5&&num(d.bal)>0).sort((a,b)=>num(b.rate)-num(a.rate));
+  if(hi.length){const d=hi[0];add(86,'3 個月內','🔥',`先還利率最高的${esc(d.name||'貸款')}（${num(d.rate)}%）`,[
+    `剩 ${wan(num(d.bal))}、年利率 ${num(d.rate)}%；提前還一塊錢，等於穩穩賺到 ${num(d.rate)}% 的報酬。`,
+    hi.length>1?`其他高利率負債：${hi.slice(1).map(x=>`${esc(x.name)} ${num(x.rate)}%`).join('、')}；照利率由高到低還。`:'年終、獎金先拿一部分提前還本金，月付或年限都會下降。',
+    '提前還款前，先問清楚有沒有違約金。'])}
+  const bur=inc>0?dp/inc:0;
+  if(bur>.4)add(80,'3 個月內','🏠',`還款占收入 ${pc100(bur)}，壓力偏高`,[
+    '建議控制在收入的 30% 以內，留空間給儲蓄和突發狀況。',
+    '可以評估轉貸到利率較低的銀行，或延長年限降低月付（總利息會變多）。',
+    '這段期間先不要增加新的貸款或分期。']);
+  else if(dT>0&&bur<=.3)G.push(`還款占收入 ${pc100(bur)}，在安全範圍`);
+  for(const d of S.debts.filter(d=>(d.method||'annuity')==='interest'&&num(d.bal)>0))add(num(d.bal)>=inc*24?78:56,num(d.yrs)<=3?'3 個月內':'今年','⏳',`${esc(d.name||'貸款')}只繳利息，到期要一次還 ${wan(num(d.bal))}`,[
+    `還剩 ${num(d.yrs)} 年到期；現在每月另外存 ${fmtUp(num(d.bal)/Math.max(1,num(d.yrs)*12))} 元，到期就不用擔心。`,
+    '也可以和銀行談改成本息攤還，每個月慢慢把本金還掉。']);
+  const late=S.debts.filter(d=>num(d.bal)>0&&S.age+num(d.yrs)>S.retireAge);
+  if(late.length&&yr>0)add(46,'今年','📅',`${late.map(d=>esc(d.name||'貸款')).join('、')}會繳到退休以後`,[
+    `${late.map(d=>`${esc(d.name||'貸款')}繳到 ${S.age+Math.ceil(num(d.yrs))} 歲`).join('，')}，比預計退休的 ${S.retireAge} 歲還晚。`,
+    '退休後收入變少，月付會變成壓力；可以在退休前用獎金分次提前還，目標是退休時沒有負債。']);
+
+  /* 四、保障 */
+  const PW={life:fam?84:58,ci:82,med:68,ltc:S.age>=45?66:54};
+  const why={life:fam?'家人的生活費、房貸和教育金':'負債、身後費用與孝養父母',ci:`生病期間收入中斷，加上自費醫療（以年收入 × ${R.ciYears} 年估）`,med:'自費醫材、新藥與病房差額',ltc:`長期照護約 ${R.ltcYears} 年的費用`};
+  const detail={
+    life:fam?[`需求包含：負債 ${wan(dT)}、家人生活費（到最小的孩子 22 歲）${S.goals.some(x=>x.kind==='edu')?'、教育金':''}，再扣掉現有存款。`,'責任最重的這幾年，用保費較低的定期保障補足缺口最有效率；孩子長大、房貸還完，需求就會下降。','記得確認受益人；指定受益人的保險金不列入遺產。']
+      :[`單身時壽險主要用在：負債 ${wan(dT)}、身後費用，以及孝養父母。`,'沒有奉養責任可以先維持現狀；結婚、生小孩或買房時再補足。'],
+    ci:[`以本人年收入 × ${R.ciYears} 年估算：治療期間收入中斷，加上自費醫療費。`,'這個缺口最容易被忽略，但發生的機率比身故高很多。','一次給付型的保障，拿到的錢可以自由用在治療或生活費。'],
+    med:['醫療缺口主要來自自費醫材、新藥和病房差額。','檢查實支實付的額度夠不夠，住院日額是否還符合現在的物價。'],
+    ltc:[`以每月照護費 ${fmt(R.ltcMonthly)} 元、約 ${R.ltcYears} 年估算。`,'年紀越大保費越高、越難投保，越早規劃負擔越輕。',fam?'照護的時間和金錢，才不會全壓在家人身上。':'單身更要提早準備，照護費用沒有家人可以分擔。']};
+  let pN=0,pV=0;const gaps=[];
+  for(const k of ['life','ci','med','ltc']){const n=protNeed(k),v=protValue(k);if(n>0){pN+=n;pV+=Math.min(n,v)}if(n>0&&n-v>n*.1&&n-v>=50000)gaps.push({k,g:n-v})}
+  gaps.sort((a,b)=>PW[b.k]-PW[a.k]);
+  const hasIns=['life','ci','med','acc','ltc'].some(k=>S.prot[k]?.on&&protValue(k)>0);
+  if(!hasIns)add(fam?80:66,'3 個月內','📂','先盤點手上的保單',['把保單整理出來：保障內容、保額、繳到幾歲；填進來之後，報告才算得出真正的缺口。','沒有任何保單的話，先從醫療和意外這兩項最基本的開始。',fam?'有家人要照顧，壽險和重大傷病也要一起看。':'']);
+  else if(gaps.length===1){const x=gaps[0];add(PW[x.k],'3 個月內','🛡',`${PROT[x.k].name}還缺 ${wan(x.g)}`,detail[x.k])}
+  else if(gaps.length>1)add(PW[gaps[0].k],'3 個月內','🛡',`補保障缺口：${gaps.length} 項還不夠`,[
+    ...gaps.map(x=>`<b>${PROT[x.k].name}還缺 ${wan(x.g)}</b>：${why[x.k]}。`),
+    `先補「${PROT[gaps[0].k].name}」這類一發生就是大筆支出的缺口，再補其他項目。`]);
+  else if(pN>0)G.push('主要保障都到位');
+  if(hasIns&&!S.prot.acc?.on)add(36,'今年','🦺','還沒有意外保障',['意外險保費低、保障高，適合當最基本的一道防護。','一併確認意外醫療和失能的給付內容。']);
+  if(spOn()){const P=famP('sp')||famProtDef(),sg=['life','ci'].map(k=>({k,g:famNeed('sp',k)-protValue(k,P)})).filter(x=>x.g>=50000);
+    if(sg.length)add(64,'今年','👫',`${esc(SP().name||'配偶')}的保障也要補`,[...sg.map(x=>`${PROT[x.k].name}還缺 ${wan(x.g)}。`),'兩個人都有收入時，任何一方出事都會影響家庭；兩人的保障要一起看。'])}
+  const kg=(S.family.kids||[]).filter(k=>{const P=famP('k_'+k.id)||famProtDef();return famNeed('k_'+k.id,'med')-protValue('med',P)>=50000});
+  if(kg.length)add(42,'今年','🧒','孩子的醫療保障還不夠',[`${kg.map(k=>esc(k.name||'子女')).join('、')}的醫療保障低於參考值。`,'孩子的保障以醫療、意外為主，保費相對便宜。']);
+  const pr=inc>0?premHaveY()/(inc*12):0;
+  if(pr>.15)add(74,'今年','📑',`保費占收入 ${pc100(pr)}，偏高`,['建議保費控制在收入的 10% 以內。','先整理所有保單：有沒有重複的保障，儲蓄型保單占多少。','不要急著解約，解約常常會虧損；先請顧問整體檢視再決定。']);
+  else if(pr>.1)add(40,'今年','📑',`保費占收入 ${pc100(pr)}，略高`,['建議控制在 10% 以內；補新的保障前，先看看現有保單有沒有重複。']);
+
+  /* 五、目標 */
+  const gl=S.goals.map(g=>({g,c:calcGoal(g)})).sort((a,b)=>a.g.age-b.g.age),gg=gl.filter(o=>o.c.gap>0);
+  const rOver=num(S.retire.expM)>0&&rc.gap<=0&&sim.depleted==null;
+  if(gg.length){const tot=gg.reduce((a,o)=>a+(isFinite(o.c.addM)?o.c.addM:0),0);
+    add(gg.some(o=>o.g.age-S.age<=5)?70:60,'今年','🎯',gg.length>1?`${gg.length} 個目標還缺 ${wan(gg.reduce((a,o)=>a+o.c.gap,0))}，排好先後順序`:`${esc(gg[0].g.name)}還缺 ${wan(gg[0].c.gap)}`,[
+      ...gg.slice(0,3).map(o=>`<b>${esc(o.g.name)}</b>（${o.g.age} 歲）還缺 ${wan(o.c.gap)}，${isFinite(o.c.addM)&&o.c.addM>0?`每月要多存約 ${fmtUp(o.c.addM)} 元`:'需要一次補足'}。`),
+      tot>Math.max(0,sur)?`全部加起來每月要多存約 ${fmtUp(tot)} 元，超過目前的結餘；先做時間最近、最重要的，其他可以延後幾年或調低金額。`:gg.length>1?'時間最近的先準備；10 年以上才用到的目標，每月小額持續累積就好。':'',
+      rOver?'退休準備已經超前，可以把一部分退休的每月投入，先轉給這些目標。':''])}
+  else if(gl.length)G.push(`${gl.length} 個財務目標都準備好了`);
+  if(kids&&!S.goals.some(g=>g.kind==='edu'))add(52,'今年','🎓','孩子的教育金還沒列入規劃',['離上大學還有幾年，就有幾年可以慢慢存；越早開始，每月要存的越少。','在「時間線」加一個教育金目標，報告就會算出每月要存多少。']);
+  if(!gl.length&&!kids)add(22,'今年','✍️','把想完成的事寫成目標',['買房、進修、旅行、換車……寫下年齡和金額，才知道每月要存多少。','有目標的錢，比較存得住。']);
+
+  /* 六、退休 */
+  if(num(S.retire.expM)>0){
+    if(rc.gap>0){const ri=retirementImprovementData();add(sim.depleted!=null?90:yr<=10?84:74,'今年','🏖',`退休還缺 ${wan(rc.gap)}`,[
+      sim.depleted!=null?`照目前的規劃，${sim.depleted} 歲資產就會用完。`:'',
+      rc.n>0&&isFinite(rc.addM)?`從現在到 ${S.retireAge} 歲，每月要多存約 ${fmtUp(rc.addM)} 元。`:`離退休時間很短，需要一次補足 ${wan(rc.gap)}。`,
+      ri.later?`晚 ${ri.delay} 年退休：${ri.later.gap<=0?'就夠了':`缺口剩 ${wan(ri.later.gap)}`}；退休生活費調整為 90%：${ri.lean.gap<=0?'就夠了':`缺口剩 ${wan(ri.lean.gap)}`}。`:'',
+      yr>15?`離退休還有 ${yr} 年，時間是最好的幫手：越早開始，每月要存的越少。`:''])}
+    else if(sim.depleted!=null)add(88,'今年','⚠️',`照目前的規劃，${sim.depleted} 歲資產就會用完`,['退休首年夠用，但後面幾年的支出（醫療、通膨）會把資產用完。','可以考慮晚幾年退休、調整生活費，或增加退休後的固定收入。']);
+    else if(rOver)G.push(`退休準備已超前，${S.lifeEnd} 歲時預估還有 ${wan(sim.astT[sim.astT.length-1])}`);
+    if(!hasRetirementIncome())add(50,'今年','📋','補上勞保、勞退或公保資料',['沒填社會保險時，退休缺口會被高估。','到「退休」頁輸入年資和薪資，系統會試算每月可以領多少。']);
+    if(yr>0&&yr<=10&&rc.gap<=0)add(40,'每年','🧭',`離退休只剩 ${yr} 年：開始降低波動`,['退休後前幾年要用的錢，逐步移到穩定的地方，避免退休當年剛好遇到市場大跌。',dT>0?`目標在 ${S.retireAge} 歲前把貸款還清，退休後就沒有月付壓力。`:'再確認一次退休後每月的生活費和醫療費預算。']);
+  }else add(58,'今年','🏖','設定退休後每月想花多少',['用今天的物價估一個數字就好，報告會換算通膨，算出要準備多少。']);
+
+  /* 七、傳承與稅務 */
+  try{const E=calcEstate(),cash=E.liq+E.lifeOut+(E.insOut||0);
+    if(E.tax>0&&cash<E.tax)add(54,'今年','🌳',`遺產稅約 ${wan(E.tax)}，現金不夠繳`,[`以 ${E.A} 歲發生繼承估算；遺產稅要在 6 個月內申報繳納，現金不夠時，家人可能要急著賣房。`,'可以用指定受益人的保險金預留稅源，或提早分年規劃贈與。']);
+    else if(E.tax>0)add(30,'每年','🌳',`預估遺產稅約 ${wan(E.tax)}，提早規劃`,['目前現金足夠繳稅；資產變多時，每年檢視一次。','每年都有贈與免稅額，可以分年、有計畫地移轉。'])}catch{}
+  try{const X=calcIncTax();if(X.rate>=.2)add(34,'每年','🧾',`所得稅率 ${X.rate*100}%：善用扣除額`,[
+    '報稅時比較「列舉」和「標準」扣除：人身保險費每人每年最多可扣 2.4 萬元，醫藥及生育費沒有上限。',
+    '存款利息合計 27 萬元以內，可以用儲蓄投資特別扣除額。',
+    X.rate>=.3?'收入結構改變（例如開業、出租房產）之前，先試算稅負再決定。':''])}catch{}
+
+  A.sort((a,b)=>b.pri-a.pri);
+  return{items:A.slice(0,4),more:A.slice(4),good:G.slice(0,4),sr,mo,prot:pN?pV/pN:null,ready:num(S.retire.expM)>0?rc.ready:null}}
+
+function adviceHTML(){const D=adviceData(),it=D.items;
+  const card=[{l:'儲蓄率',v:incM()>0?pc100(D.sr):'—',s:'建議 20% 以上',c:D.sr>=.2?'good':D.sr<.1?'bad':''},
+    {l:'緊急預備金',v:expM()>0?(D.mo>=24?'2 年以上':D.mo.toFixed(1)+' 個月'):'—',s:`目標 ${S.emerg.months} 個月`,c:D.mo>=num(S.emerg.months)?'good':'bad'},
+    {l:'保障到位',v:D.prot==null?'—':pc100(D.prot),s:'主要保障需求',c:D.prot==null?'':D.prot>=.9?'good':D.prot<.6?'bad':''},
+    {l:'退休準備',v:D.ready==null?'—':pc100(Math.min(1,D.ready)),s:`${S.retireAge} 歲退休`,c:D.ready==null?'':D.ready>=1?'good':D.ready<.7?'bad':''}];
+  const plain=t=>t.replace(/<[^>]+>/g,'');
+  const NO='①②③④⑤',time=ADV_WHEN.map(w=>{const L=it.map((x,i)=>x.when===w?NO[i]:'').join('');return `<div><span>${w}</span><p>${L||(w==='每年'?'全面檢視':'—')}</p></div>`}).join('');
+  return `${rCards(card)}
+    ${D.good.length?`<div class="radv-good"><b>✓ 做得好的地方</b><ul>${D.good.map(g=>`<li>${g}</li>`).join('')}</ul></div>`:''}
+    ${it.length?it.map((x,i)=>`<div class="radv-item"><span class="radv-n">${i+1}</span><div><div class="radv-h"><b>${x.icon} ${x.t}</b><em>${x.when}</em></div><ul>${x.pts.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>`).join('')
+      :'<p class="rbig good">各項都很健康，維持現在的做法，每年檢視一次就好。</p>'}
+    ${D.more.length?`<p class="radv-more">其他可以留意的：${D.more.slice(0,4).map(x=>plain(x.t)).join('；')}。</p>`:''}
+    <div class="radv-time"><b>照這個順序做</b><div class="radv-steps">${time}</div><small>每年檢視一次；結婚、生子、買房、換工作時，立刻更新這份規劃。以上依這份報告的數字自動整理，是規劃方向，不是商品推薦；實際安排請和規劃顧問討論，並以保單條款與金融機構公告為準。</small></div>`}
 
 function overviewSnapshot(){
   const income=incM(), spending=expM(), surplus=income-spending, net=assetSum()-debtSum();
@@ -4064,6 +4211,9 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
 
   /* 8 傳承 */
   if(typeof legacyReport==='function')legacyReport(page,S.risks.length?'八':'七');
+
+  /* 9 規劃建議：從建議資料庫挑出最該先做的事 */
+  page(`${S.risks.length?'九':'八'}、規劃建議`,'',adviceHTML());
 
   /* 資料完整度與下一步：讓看報告的人知道哪些數字是估的、下一步找誰 */
   if(V){const P=S.prot||{},hasIns=['life','ci','med','acc','ltc'].some(k=>P[k]?.on&&protValue(k)>0);
