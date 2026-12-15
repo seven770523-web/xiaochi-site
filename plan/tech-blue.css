@@ -306,6 +306,22 @@ body.guided-entry { display:block; height:auto; min-height:100%; overflow:visibl
 .fc-primary em { font-style:normal; color:#c3d0de; font-size:.86rem; }
 .fc-arrow { font-size:1.3rem; font-weight:800; color:#e3c58a; }
 .fc-primary.fc-sm > span { flex:0 0 auto; }
+/* 現在的錢：4 格快速填（現在有＋每月再存入） */
+.entry-quick-assets.qa4 { display:grid; gap:10px; padding:12px; }
+.qa-row { display:grid; grid-template-columns:36px 1fr; gap:4px 10px; align-items:center; padding:12px; border-radius:12px; background:#fff; border:1px solid #dbe7f3; }
+.qa-ico { grid-row:1; display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:#eef4fb; font-size:1.15rem; }
+.qa-txt b { display:block; color:#10233a; font-size:1rem; }
+.qa-txt small { color:#6a7d91; font-size:.8rem; line-height:1.4; }
+.qa-in { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+.qa-in label { position:relative; display:flex; flex-direction:column; gap:3px; margin:0; font-size:.78rem; font-weight:700; color:#3e5368; }
+.qa-in input { width:100%; box-sizing:border-box; min-height:44px; padding:8px 10px; border:1.5px solid #c9d8e8; border-radius:10px; font:inherit; font-size:1rem; font-weight:700; color:#10233a; background:#fbfdff; }
+.qa-in input:focus { outline:none; border-color:#1d4f86; box-shadow:0 0 0 3px #1d4f8622; }
+.qa-in .fx-wan { position:absolute; top:0; right:2px; font-size:.72rem; }
+.qa-note { align-self:end; margin:0; padding:8px 10px; border-radius:10px; background:#f3f6f9; color:#6a7d91; font-size:.76rem; line-height:1.45; }
+.qa-sum { margin:2px 2px 0; color:#3e5368; font-size:.84rem; line-height:1.55; }
+.qa-sum:empty { display:none; }
+.qa-sum.bad { color:#c0392b; font-weight:700; }
+@media (min-width:760px) { .qa-row { grid-template-columns:40px minmax(0,1fr) minmax(0,1.3fr); } .qa-in { grid-column:auto; margin-top:0; } }
 .retirement-plan-ok { margin:10px 0 4px; padding:10px 12px; border-radius:12px; background:#e9f6ec; color:#24563a; font-size:.9rem; line-height:1.6; }
 .retirement-plan-ok b { color:#1d6b3a; }
 /* 我的規劃：客戶只保存一份 */

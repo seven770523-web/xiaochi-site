@@ -45,7 +45,7 @@
   }
 
   /* ---------- 2. 金額欄位：邊打邊顯示「≈ 8 萬」 ---------- */
-  const MONEY = 'input[data-money],input[data-quick-asset],input[data-invest-monthly],input[data-alloc]';
+  const MONEY = 'input[data-money],input[data-quick-asset],input[data-quick-monthly],input[data-invest-monthly],input[data-alloc]';
   function wanHint(input) {
     const box = input.closest('.inp') || input;
     let tip = box.nextElementSibling;

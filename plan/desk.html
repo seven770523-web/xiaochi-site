@@ -854,12 +854,12 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin13">
+<link rel="stylesheet" href="tech-blue.css?v=skin14">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=6"></script>
 <script src="advice-lib.js?v=r3"></script>
-<script src="entry-fx.js?v=fx3" defer></script>
+<script src="entry-fx.js?v=fx4" defer></script>
 </head>
 <body>
 <header class="top">
@@ -1932,12 +1932,12 @@ const ASSET_PRESETS={
   'ETF':{type:'grow',amount:'目前 ETF 市值',example:'200,000',hint:'用持有單位數乘以目前價格，或填券商顯示的市值。',income:'配息'},
   '基金':{type:'grow',amount:'目前基金市值',example:'200,000',hint:'可查看銀行或基金平台顯示的最新持有市值。',income:'配息'},
   '投資型保單':{type:'grow',amount:'目前保單帳戶價值',example:'400,000',hint:'查最近一期的保單帳戶價值。保額與累計保費可另外查看。',income:'配息或定期給付'},
-  '其他投資':{type:'grow',amount:'目前投資估值',example:'100,000',hint:'填目前可合理估算的價值。',income:'投資金流'},
+  '其他投資':{type:'grow',amount:'目前投資估值',example:'100,000',hint:'填目前可合理估算的價值。',income:'配息或利息'},
   '自住房屋':{type:'other',amount:'房屋目前估值',example:'8,000,000',hint:'填房屋估計總價。房貸剩餘本金另填在貸款欄位。',valueRate:'預估房價年變動'},
   '出租房屋':{type:'other',amount:'出租房屋目前估值',example:'8,000,000',hint:'填房屋估計總價，房貸另填。租金可用扣除管理、維修和空置成本後的月平均。',income:'租金'},
   '土地':{type:'other',amount:'土地目前估值',example:'2,000,000',hint:'填自己持有部分的估值，可參考近期成交或估價。',income:'地租'},
   '車輛':{type:'other',amount:'車輛目前二手價',example:'300,000',hint:'填目前可出售的估價，車貸剩餘本金另填。若要估算折舊，可輸入負數。',valueRate:'預估車價年變動'},
-  '其他資產':{type:'other',amount:'目前可估計的價值',example:'100,000',hint:'填目前合理的估值。也可選「自訂名稱」記下品項。',income:'定期金流'}
+  '其他資產':{type:'other',amount:'現在大概值多少',example:'100,000',hint:'填大概的估價就好。',income:'租金或其他收入'}
 };
 const ASSET_PRESET_GROUPS=[['存款與固定收益','certain'],['投資','grow'],['房地產與其他','other']];
 function assetReturnInputs(a){
@@ -1950,7 +1950,7 @@ function assetReturnInputs(a){
 const assetPercent=value=>value.toLocaleString('zh-TW',{maximumFractionDigits:2})+'%';
 function assetReturnBreakdown(a){
   const {yieldPct}=assetReturnInputs(a);
-  if(!Number.isFinite(a.totalReturn))return '選填。留白會沿用這筆資產原有的試算設定。';
+  if(!Number.isFinite(a.totalReturn))return '不知道就留白，系統會用一般的預設值。';
   if(num(a.amt)<=0)return '填入目前金額後，才會顯示金流與帳戶價值的拆分。';
   const price=a.totalReturn-yieldPct;
   if(price < -100)return '填入的金流高於這組假設可支應的金額。試算會以可用資產為限，請確認月領與報酬率。';
@@ -1964,19 +1964,19 @@ function assetEntryFields(a,opened){
   const guide=ASSET_PRESETS[preset]||ASSET_PRESETS['其他資產'];
   const showCash=Boolean(guide.income)||cash;
   const income=guide.income||'定期金流';
-  const rateLabel=guide.valueRate&&!cash?guide.valueRate:'預估年化總報酬率（含息）';
+  const rateLabel=guide.valueRate&&!cash?guide.valueRate:'預估每年報酬率（不知道就不用填）';
   return `<section class="entry-asset-row">
     <label>資產名稱<select data-asset-preset="${a.id}">
       <option value=""${!preset&&!custom?' selected':''}>請選擇資產</option>
       ${ASSET_PRESET_GROUPS.map(([title,type])=>`<optgroup label="${title}">${Object.entries(ASSET_PRESETS).filter(([,item])=>item.type===type).map(([name])=>`<option${!custom&&preset===name?' selected':''}>${name}</option>`).join('')}</optgroup>`).join('')}
-      <option value="custom"${custom?' selected':''}>自訂名稱</option>
+      <option value="custom"${custom?' selected':''}>其他（自己取名）</option>
     </select></label>
-    ${custom?`<label>自訂資產名稱<input data-arr="assets" data-id="${a.id}" data-k="name" value="${esc(a.name)}"></label>`:''}
+    ${custom?`<label>這筆叫什麼<input data-arr="assets" data-id="${a.id}" data-k="name" value="${esc(a.name)}"></label>`:''}
     <label>${guide.amount}（新臺幣）<input type="text" inputmode="decimal" data-arr="assets" data-id="${a.id}" data-k="amt" data-money value="${num(a.amt)?fmt(a.amt):''}" placeholder="例如 ${guide.example}"><small class="hint asset-field-note">${guide.hint}</small></label>
-    ${showCash?`<label>有收到${income}嗎？<select data-asset-cash="${a.id}"><option value="no"${cash?'':' selected'}>沒有或先不填</option><option value="yes"${cash?' selected':''}>有，填入金額</option></select></label>`:''}
+    ${showCash?`<label>每月有固定領到${income}嗎？<select data-asset-cash="${a.id}"><option value="no"${cash?'':' selected'}>沒有或先不填</option><option value="yes"${cash?' selected':''}>有，填入金額</option></select></label>`:''}
     ${cash?`<label>${income}月平均（元）<input type="number" inputmode="decimal" min="0" data-arr="assets" data-id="${a.id}" data-k="cashMonthly" value="${flow||''}" placeholder="例如 2,000"><small class="hint asset-field-note">若一年領一次，可將預估每年收到的總額除以 12。</small></label>`:''}
     <details class="entry-asset-choice entry-disclosure" data-asset-section="rate-${a.id}"${opened.has('rate-'+a.id)?' open':''}>
-      <summary>${rateLabel}（選填）<span data-asset-rate-caption>${a.totalReturn==null?'':` · ${assetPercent(a.totalReturn)}`}</span></summary>
+      <summary>${rateLabel}${guide.valueRate&&!cash?'（選填）':''}<span data-asset-rate-caption>${a.totalReturn==null?'':` · ${assetPercent(a.totalReturn)}`}</span></summary>
       <label>${guide.valueRate&&!cash?'每年價格預估變動（%）':'預估一年總共賺或賠多少（%）'}<input type="number" inputmode="decimal" min="-100" step="any" data-arr="assets" data-id="${a.id}" data-k="totalReturn" value="${a.totalReturn??''}" placeholder="目前假設約 ${assetPercent(impliedTotal)}"></label>
       <p class="hint">${guide.valueRate&&!cash?'填正數代表增值，填負數代表下跌或折舊。':'報酬率可含利息、配息或租金。系統會把已領的金流與資產價值變動分開。'}</p>
       <p class="callout" data-asset-return-breakdown="${a.id}">${assetReturnBreakdown(a)}</p>
@@ -1993,25 +1993,35 @@ const ENTRY_ASSET_LABELS={
   income:['以領配息為主的投資','例如你打算定期拿配息使用的 ETF 或基金。配息與價格都可能變動。'],
   other:['房屋、車輛等其他資產','例如自住的房屋。這些金額不列入生活預備金。']
 };
+/* 「現在的錢」4 格快速填：[代號, 圖示, 標題, 說明, 範例]；代號對應資產類型 */
+/* 第 6 欄：每月存入寫進 S.alloc 的哪一種；字串代表不填，只顯示說明 */
+const QUICK_ASSETS=[
+  ['certain','💰','存款、定存','活存加定存，隨時領得出來的錢','例如 300000',{alloc:'certain',ph:'例如 5000'}],
+  ['grow','📈','股票、基金、ETF','看券商或銀行 App 上的市值','沒有就留空',{alloc:'grow',ph:'例如 3000'}],
+  ['policy','🛡','儲蓄險、投資型保單','現在解約可以拿回多少（解約金）','沒有就留空','每月保費已算在第 1 頁的開銷裡'],
+  ['other','🏠','房子、車子、其他','大概能賣多少；貸款不用扣','沒有就留空','房貸、車貸在第 1 頁另外填']
+];
+const QUICK_ASSET_DEF={certain:['certain','存款（概估）'],grow:['grow','股票基金（概估）'],policy:['certain','保單解約金（概估）'],other:['other','房子車子等（概估）']};
 function renderEntryAssets(el){
   const opened=new Set(Array.from(el.querySelectorAll('[data-asset-section][open]'),d=>d.dataset.assetSection));
   const open=key=>opened.has(key)?' open':'';
   el.classList.remove('entry-basics','entry-detail');
+  const itemized=S.assets.filter(a=>!a.quick),qv=k=>num(S.assets.find(a=>a.quick===k)?.amt)||'';
   el.innerHTML=`<h2>現在，你手上有多少錢？</h2>
-    <p class="lead">${S.assets.every(a=>a.quick)?'兩個整數就好，不用打開每個 App 對帳。這會決定你的安全網夠不夠厚。':'先填你知道的存款餘額、投資市值或房屋估值。房屋填目前估值，貸款餘額在「貸款與負債」另外填。'}</p>
+    <p class="lead">填大概的整數就好，不用打開每個 App 對帳；沒有的留空。貸款不用在這裡扣，下一步另外算。</p>
     <div class="entry-assets-total"><span>你的資產合計</span><strong id="entryAssetTotal"></strong><small>還沒扣掉貸款。</small><small id="entryAssetCashTotal"></small></div>
-    <div id="entryAssetMix"></div>
-    ${S.assets.every(a=>a.quick)?`<div class="entry-quick-assets">
-            <div class="row2">
-        <label class="entry-allocation-field">存款、定存<small>隨時領得出來的錢</small><input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="certain" value="${num(S.assets.find(a=>a.quick==='certain')?.amt)||''}" placeholder="例如 300000"></label>
-        <label class="entry-allocation-field">股票、基金、ETF<small>現在的市值</small><input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="grow" value="${num(S.assets.find(a=>a.quick==='grow')?.amt)||''}" placeholder="沒有就留空"></label>
-      </div></div>
-    <details class="entry-disclosure" data-asset-section="itemized"${open('itemized')}><summary>想算更準？逐筆填存款、投資、房屋</summary>`:''}
-    <div class="entry-assets-list">
-    ${S.assets.filter(a=>!a.quick||!S.assets.every(x=>x.quick)).map(a=>assetEntryFields(a,opened)).join('')||(S.assets.length?'':'<p class="muted">還沒有資產。可以先加一筆存款，其他資料之後再補。</p>')}
+    <div class="entry-quick-assets qa4">
+      ${QUICK_ASSETS.map(([k,icon,t,sub,ph,m])=>`<div class="qa-row"><span class="qa-ico" aria-hidden="true">${icon}</span><span class="qa-txt"><b>${t}</b><small>${sub}</small></span>
+        <div class="qa-in"><label><span>現在有</span><input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="${k}" value="${qv(k)}" placeholder="${ph}" aria-label="${t}・現在有多少"></label>
+        ${typeof m==='object'?`<label><span>每月再存入</span><input type="number" inputmode="numeric" min="0" step="1" data-quick-monthly="${m.alloc}" value="${num(S.alloc[m.alloc])||''}" placeholder="${m.ph}" aria-label="${t}・每月再存入"></label>`:`<p class="qa-note">${m}</p>`}</div></div>`).join('')}
+      <p class="qa-sum" id="entryQuickMonthly"></p>
     </div>
-    <button class="btn" type="button" data-add="assets">新增一筆資產</button>
-    ${S.assets.every(a=>a.quick)?'</details>':''}
+    <div id="entryAssetMix"></div>
+    <details class="entry-disclosure" data-asset-section="itemized"${open('itemized')||itemized.length?' open':''}><summary>想分開填每一筆？${itemized.length?`（已填 ${itemized.length} 筆）`:'（選填）'}</summary>
+    <p class="hint">這裡分開填的，會另外加進合計；記得不要再算進上面 4 格，以免重複。</p>
+    <div class="entry-assets-list">${itemized.map(a=>assetEntryFields(a,opened)).join('')}</div>
+    <button class="btn" type="button" data-add="assets">＋ 加一筆</button>
+    </details>
     ${!S.detail?`<details class="entry-disclosure" data-asset-section="other-income"${open('other-income')||num(S.simplePassive)>0?' open':''}>
       <summary>有租金、配息這類固定收入嗎？（選填）</summary>
       ${fld('simplePassive','每月其他固定收入','元',S.simplePassive)}
@@ -2023,15 +2033,13 @@ function renderEntryAssets(el){
       ${fld('emerg.months','想預留幾個月的支出','個月',S.emerg.months)}
       <div class="callout" id="entryAssetReserve"></div>
     </details>
-    <details class="entry-disclosure" data-asset-section="invest"${open('invest')}><summary>每月有固定投入的投資嗎？（選填）</summary>
+    <details class="entry-disclosure" data-asset-section="invest"${open('invest')}><summary>每月結餘怎麼分、投資報酬率（選填）</summary>
     <section class="entry-invest" aria-labelledby="entryInvestTitle">
-      <h3 id="entryInvestTitle">每月投資多少？剩下多少存戶頭？</h3>
-      <p class="hint">月結餘會自動帶入，已扣除生活支出、貸款及其他已列支出。</p>
+      <h3 id="entryInvestTitle">每月結餘：存入、投資、留在戶頭</h3>
+      <p class="hint">每月存入和投資的金額，在上面每一格的「每月再存入」填。</p>
       <div id="entryAssetBudget"></div>
       <div class="row2 entry-invest-inputs">
-        <label class="entry-allocation-field">我每月想投資（元）
-          <input type="number" inputmode="numeric" min="0" step="1" data-invest-monthly value="${num(S.alloc.grow)}"></label>
-        <label class="entry-allocation-field">未來每月新投入的預估年報酬率（%）
+        <label class="entry-allocation-field">投資每年預估報酬率（%）
           <input type="number" inputmode="decimal" min="${INVESTMENT_RATE_MIN}" max="${investmentRateMax()}" step="any" aria-describedby="entryInvestRateHint" data-invest-return value="${num(S.assume.rGrow)}"></label>
       </div>
       <p class="hint${growthScenarioLocked()?'':' warn'}" id="entryInvestRateHint">${growthScenarioLocked()?'免費試算可填到 8%；輸入更高數字時會先說明並邀請留下 Email 解鎖，不會再無提示改回 8%。':'可填到 30%。超過 8% 屬高報酬假設，請同時查看較低報酬情境。'}可以填負值反映下跌；這也會套用到未個別設定報酬率的增值型資產。</p>
@@ -2050,11 +2058,17 @@ function updateEntryAssets(){
   if(!total)return;
   for(const a of S.assets){const line=document.querySelector(`[data-asset-return-breakdown="${a.id}"]`);if(line)line.textContent=assetReturnBreakdown(a)}
   total.textContent=S.assets.length?'NT$ '+fmt(assetSum()):'待填金額';
-  $('entryAssetCashTotal').textContent='每月資產金流 NT$ '+fmt(divM());
+  const flowM=divM();$('entryAssetCashTotal').textContent=flowM>0?'每月領到的房租、配息等 NT$ '+fmt(flowM):'';
+  const qm=$('entryQuickMonthly');
+  if(qm){const put=num(S.alloc.certain)+num(S.alloc.grow)+num(S.alloc.income),sur=surplusM(),cashOk=!entryMissing().includes('每月收支');
+    qm.className='qa-sum'+(cashOk&&put>Math.max(0,sur)?' bad':'');
+    qm.textContent=!put?'':!cashOk?`每月存入合計 ${fmt(put)} 元。填完第 1 頁收支，就能看夠不夠存。`
+      :put>Math.max(0,sur)?`每月存入合計 ${fmt(put)} 元，比每月結餘 ${fmt(Math.max(0,sur))} 元多；試算會以結餘為上限。`
+      :`每月存入合計 ${fmt(put)} 元，每月結餘 ${fmt(sur)} 元，剩下 ${fmt(sur-put)} 元留在戶頭。`}
   const assets=[
-    {label:'存款與確定型資產',value:Math.max(0,assetSum('certain')),tone:'cash'},
-    {label:'增值與配息型投資',value:Math.max(0,assetSum('grow')+assetSum('income')),tone:'invest'},
-    {label:'房屋等其他資產',value:Math.max(0,assetSum('other')),tone:'property'}
+    {label:'存款、保單',value:Math.max(0,assetSum('certain')),tone:'cash'},
+    {label:'股票、基金等投資',value:Math.max(0,assetSum('grow')+assetSum('income')),tone:'invest'},
+    {label:'房子、車子等',value:Math.max(0,assetSum('other')),tone:'property'}
   ];
   const totalValue=assets.reduce((sum,item)=>sum+item.value,0);
   $('entryAssetMix').innerHTML=totalValue>0?`<figure class="plan-visual">
@@ -4762,8 +4776,15 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
   if(d.quickAsset){
     /* 「現在的錢」快速填：用一筆概估資產代表存款或投資，填 0 就移除 */
     const type=d.quickAsset,v=Math.max(0,Math.round(num(el.value)));let a=S.assets.find(x=>x.quick===type);
-    if(v>0){if(!a){a={id:uid(),name:type==='grow'?'股票基金（概估）':'存款（概估）',type,amt:0,quick:type};S.assets.push(a)}a.amt=v}
+    const [atype,aname]=QUICK_ASSET_DEF[type]||['certain','存款（概估）'];
+    if(v>0){if(!a){a={id:uid(),name:aname,type:atype,amt:0,quick:type};S.assets.push(a)}a.amt=v}
     else if(a)S.assets=S.assets.filter(x=>x!==a);
+    save();updateEntryAssets();return;
+  }
+  if(d.quickMonthly){
+    /* 「現在的錢」每一格旁的每月存入：存款 → 每月存款，股票基金 → 每月投資 */
+    S.alloc[d.quickMonthly]=Math.max(0,Math.round(num(el.value)));
+    S.entryFixedInvestment=true;S.assume.sweep=false;S.assume.contribG=false;
     save();updateEntryAssets();return;
   }
   if(d.own){const it=S[d.own].find(x=>x.id===d.id);if(it){it.who=el.value;save();refresh()}return}
