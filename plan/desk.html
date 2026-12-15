@@ -796,6 +796,9 @@ body.casesopen{overflow:hidden}
 .rbar .rbv{white-space:nowrap}.rbar .rbv small{color:#7a8a86;margin-left:2px}.rbar>b{text-align:right;white-space:nowrap}
 .rstack{display:flex;height:26px;border-radius:10px;overflow:hidden}.rstack i{display:block}
 .rlegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:1em}.rlegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.rtoc{margin:6px 0 14px;padding-left:1.4em;columns:2;column-gap:28px;font-size:1.02em;line-height:1.9}
+.rtoc li{break-inside:avoid}
+@media (max-width:700px){.rtoc{columns:1}}
 .rsay{background:#f0f8f7;border-left:4px solid #155de0;border-radius:8px;padding:8px 12px;margin:4px 0;font-size:1.05em}
 .rpage .bucket{max-height:none!important}
 .rpage .lights{grid-template-columns:repeat(3,1fr)}
@@ -859,13 +862,13 @@ body.casesopen{overflow:hidden}
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=7"></script>
 <script src="advice-lib.js?v=r3"></script>
-<script src="entry-fx.js?v=fx4" defer></script>
+<script src="entry-fx.js?v=fx5" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小漆學長">
 <meta property="og:title" content="免費財務體檢｜每個月剩下的錢，能帶你走多遠？">
-<meta property="og:description" content="填幾個大概的數字，當場算出每月能存多少、退休還差多少；做完免費領 10 多頁財務規劃報告書。">
+<meta property="og:description" content="填幾個大概的數字，當場算出每月能存多少、退休還差多少；做完免費領財務體檢報告。">
 <meta property="og:url" content="https://seven770523-web.github.io/xiaochi-site/plan/desk.html">
-<meta property="og:image" content="https://seven770523-web.github.io/xiaochi-site/plan/share-plan.jpg">
+<meta property="og:image" content="https://seven770523-web.github.io/xiaochi-site/plan/share-plan.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_TW">
@@ -916,7 +919,7 @@ body.casesopen{overflow:hidden}
   <section id="entryReport" class="erc" aria-labelledby="entryReportTitle" hidden>
     <div class="erc-top">
       <svg class="erc-doc" viewBox="0 0 72 84" aria-hidden="true"><rect x="14" y="2" width="54" height="70" rx="5" fill="#ffffff22"/><rect x="8" y="7" width="54" height="70" rx="5" fill="#ffffff40"/><rect x="2" y="12" width="54" height="70" rx="5" fill="#fff"/><rect x="9" y="20" width="26" height="5" rx="2" fill="#13283f"/><rect x="9" y="30" width="40" height="3" rx="1.5" fill="#c9d6e4"/><rect x="9" y="37" width="34" height="3" rx="1.5" fill="#c9d6e4"/><rect x="9" y="47" width="11" height="22" rx="2" fill="#e3c58a"/><rect x="23" y="54" width="11" height="15" rx="2" fill="#7fb2e5"/><rect x="37" y="43" width="11" height="26" rx="2" fill="#1d4f86"/></svg>
-      <div><span class="erc-tag">免費領取</span><h2 id="entryReportTitle">你的完整財務報告書</h2><p>把剛剛填的數字，整理成 10 多頁的報告，可以存成 PDF 留著看。</p></div>
+      <div><span class="erc-tag">免費領取</span><h2 id="entryReportTitle">你的完整財務報告書</h2><p id="entryReportDesc">把剛剛填的數字，整理成 10 多頁的報告，可以存成 PDF 留著看。</p></div>
     </div>
     <div class="erc-peek" id="ercPeek" aria-hidden="true"></div>
     <ul class="erc-list"><li>財務健康檢查</li><li>每月現金流</li><li>資產與負債</li><li>保障缺口</li><li>目標與退休</li><li>人生時間線</li><li>傳承與稅務</li><li class="erc-star">專屬規劃建議</li></ul>
@@ -4133,7 +4136,7 @@ function openSummary(){const{url,sim}=chartImage();const rc=calcRetire(),em=calc
   for(const r of S.risks.slice().sort((a,b)=>a.age-b.age)){const c=calcRisk(r);rows.push(['⚠ '+esc(r.name),`${r.age} 歲`,c.cost,c.exist,c.gap,c.gap>0?(c.fund==='ins'?'保險槓桿':'資產支付'):''])}
   const tbl=`<table class="stbl"><thead><tr><th>項目</th><th>時間</th><th>應備／成本</th><th>已備／現有保障</th><th>缺口</th><th>建議方向</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td data-summary-label="時間">${r[1]}</td><td data-summary-label="應備／成本">${wan(r[2])}</td><td data-summary-label="已備／現有保障">${wan(r[3])}</td><td data-summary-label="缺口" class="${r[6]?'muted':r[4]>0?'bad':'good'}">${r[6]|| (r[4]>0?wan(r[4]):'足夠')}</td><td data-summary-label="建議方向">${r[6]?'補齊資料後更新':r[5]}</td></tr>`).join('')}</tbody></table>`;
   const tax=typeof legacySummary==='function'?legacySummary():'';
-  const html=`<div class="sumbar"><b>一頁摘要</b><span class="muted sum-print-help">按「列印／存成 PDF」開啟裝置的列印選單。</span><span class="sum-toolbar-spacer" style="flex:1"></span><button class="btn ghost" type="button" data-report="1">📑 完整報告書</button><button class="btn ghost" type="button" data-card="1">下載手機圖卡</button><button class="btn" type="button" id="sumPrint">列印／存成 PDF</button><button class="btn ghost" type="button" id="sumClose">關閉</button></div>
+  const html=`<div class="sumbar"><b>一頁摘要</b><span class="muted sum-print-help">按「列印／存成 PDF」開啟裝置的列印選單。</span><span class="sum-toolbar-spacer" style="flex:1"></span><button class="btn ghost" type="button" data-report="1">${summaryOnlyReport()?'📑 體檢報告':'📑 完整報告書'}</button><button class="btn ghost" type="button" data-card="1">下載手機圖卡</button><button class="btn" type="button" id="sumPrint">列印／存成 PDF</button><button class="btn ghost" type="button" id="sumClose">關閉</button></div>
   <div class="page" id="sumPage">
     <header class="sh"><div class="smark"><i></i><i></i><i></i><i></i></div><div><h1>財務規劃一頁摘要</h1><p>${esc(S.client||'我的規劃')}　·　${date}</p></div>
       <label class="sadv">規劃顧問<input type="text" id="advName" value="${esc(S.advisor||'')}" placeholder="姓名"></label></header>
@@ -4352,7 +4355,18 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
   page('規劃假設與聲明','',`${rCards([{l:'通膨',v:A.infl+'%'},{l:'收入成長',v:A.incG+'%'},{l:'確定型報酬',v:A.rCertain+'%'},{l:'累積型報酬',v:A.rGrow+'%'},{l:'配息型淨值／配息',v:`${num(A.rIncNav)}%／${num(A.rIncY)}%`},{l:'退休生活費（今天的錢）',v:fmt(S.retire.expM)}])}
     <ul class="rnote"><li>本報告依您提供的資料與上述假設試算，數字會隨假設改變；建議每年或人生階段改變時重新檢視。</li><li>社會保險依截至 115 年 11 月的法規試算，實際給付以各主管機關核定為準。</li><li>報酬率、配息率皆為假設值，不代表任何商品的報酬或保證；實際保費以商品費率表為準。</li><li>本報告為財務規劃討論之用，不構成投資建議或保險商品推薦。</li></ul>
     <div class="rsign"><div><span>客戶簽名</span><i></i></div><div><span>規劃顧問</span><i></i>${adv?`<small>${adv}</small>`:''}</div><div><span>日期</span><i></i></div></div>`);
+  /* 客戶模式：只給封面＋財務健康檢查，最後一頁列出完整報告的章節，完整報告書由小漆見面時當面說明 */
+  if(summaryOnlyReport()){
+    const titles=pages.slice(2).map(p=>(p.match(/<h2 class="rh2">([\s\S]*?)<\/h2>/)||[])[1]).filter(Boolean);
+    pages.length=2;pn=2;
+    page('完整報告書：見面時當面給你',`這份是你的財務體檢摘要。依你填的數字，你的完整報告書共 <b>${titles.length+2} 頁</b>，小漆會親自看過、印好，約時間當面說明給你聽。`,
+      `<h3 class="rh3">完整報告書還包括</h3><ol class="rtoc">${titles.map(t=>`<li>${t}</li>`).join('')}</ol>
+      ${rSay('報告能告訴你缺口在哪裡；怎麼補、有哪幾種做法，小漆會依你的狀況並排給你看，決定權在你手上。')}
+      <p class="note">小漆通常 1 個工作天內聯絡你，約一個你方便的時間。等不及的話，可以先加 LINE：<a href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">line.me/ti/p/d-mvnD2T2r</a></p>`);
+  }
   return pages.join('')}
+/* 客戶模式只給摘要；顧問模式（?advisor=1）和範例家庭給完整版 */
+function summaryOnlyReport(){return !ADVISOR&&!Object.hasOwn(curCase()||{},'exampleReturn')}
 
 /* 自動分頁：一頁超過 A4 高度，就把後面的區塊搬到下一頁「（續）」，最後重新編頁碼 */
 function rPaginate(el){const A4=Math.round(297*96/25.4)+2,fixed='.rph,.rpf,.rh2,.rlead';
@@ -4387,10 +4401,10 @@ function reportLeadData({name,phone,email}){
 }
 function askReportLead(){
   window.xcTrack?.('report_gate',{},true);
-  LeadForm.open({title:'免費領取完整財務報告書',
-    promise:'留下稱呼和電話，馬上打開你的完整報告（10 多頁，可存成 PDF）。小漆會先看過你的數字，再聯絡你說明重點；要不要往下談，由你決定。',
-    cta:'打開我的完整報告',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
-    data:reportLeadData,dataLabel:'把這份報告的數字一起存給小漆，他打來前可以先看過完整報告',
+  LeadForm.open({title:'免費領取財務體檢報告',
+    promise:'留下稱呼和電話，馬上打開你的財務體檢摘要（可存成 PDF）。完整的 10 多頁報告書和規劃建議，小漆會親自看過、印好，約時間當面說明給你；要不要往下談，由你決定。',
+    cta:'打開我的體檢摘要',doneCta:'打開我的體檢摘要 →',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
+    data:reportLeadData,dataLabel:'把這份報告的數字一起存給小漆，他會用這些數字準備你的完整報告書',
     onDone(){try{localStorage.setItem(REPORT_LEAD_KEY,'1')}catch{}unlockedReportCases.add(CS.cur);try{updateEntryNav();fillReportPeek()}catch{}openReport()}});
 }
 function openReport(){
@@ -4401,7 +4415,7 @@ function openReport(){
   if(reportLeadLocked()){askReportLead();return}
   let el=$('report');if(!el){el=document.createElement('div');el.id='report';document.body.appendChild(el)}
   const sumEl=$('summary');if(sumEl)sumEl.hidden=true;document.body.classList.remove('sumopen');
-  el.innerHTML=`<div class="sumbar"><b>完整財務報告書</b><span class="muted">手機／平板：按「列印／存成 PDF」後，在預覽頁放大文件，再用分享功能儲存。</span><span style="flex:1"></span><button class="btn" type="button" id="rptPrint">列印／存成 PDF</button><button class="btn ghost" type="button" id="rptClose">關閉</button></div><div class="rpages">${reportHTML()}</div>`;
+  el.innerHTML=`<div class="sumbar"><b>${summaryOnlyReport()?'財務體檢報告（摘要）':'完整財務報告書'}</b><span class="muted">手機／平板：按「列印／存成 PDF」後，在預覽頁放大文件，再用分享功能儲存。</span><span style="flex:1"></span><button class="btn" type="button" id="rptPrint">列印／存成 PDF</button><button class="btn ghost" type="button" id="rptClose">關閉</button></div><div class="rpages">${reportHTML()}</div>`;
   el.hidden=false;document.body.classList.add('rptopen');
   /* 手機畫面已改為單欄，若用窄版高度預切 A4 會產生過多續頁；列印時交由瀏覽器依 A4 自然分頁。 */
   if(!window.matchMedia('(max-width:700px)').matches)rPaginate(el);
@@ -4989,9 +5003,12 @@ function updateEntryNav(){
   const locked=reportContactRoute&&!example&&!unlockedReportCases.has(CS.cur);
   const leadLocked=reportLeadLocked();
   $('entryStickyReport').hidden=page[0]!=='overview';
-  $('entryStickyReport').textContent=example?'📄 看範例報告':leadLocked?'📄 免費領完整報告':'📄 打開完整報告';
-  $('entryFullReport').textContent=locked?'填 Email，查看完整報告':example?'打開範例報告 →':leadLocked?'免費領取完整報告 →':'打開完整報告 →';
-  $('entryReportAccess').textContent=example?'這是範例家庭的報告，可以直接打開看。想要你自己的，按上方「填我自己的數字」，做完一樣免費領。':locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':leadLocked?'留下稱呼和電話就能打開，不收任何費用；資料只給小漆本人看。':'已可直接打開，按報告上方「列印／存成 PDF」就能保存。';
+  const sumOnly=summaryOnlyReport();
+  $('entryReportTitle').textContent=example?'範例家庭的完整報告書':sumOnly?'你的財務體檢報告':'你的完整財務報告書';
+  $('entryReportDesc').textContent=example?'這就是完整報告書的樣子，10 多頁，可以存成 PDF。':sumOnly?'留下聯絡方式，馬上拿到體檢摘要；完整的 10 多頁報告書，小漆當面說明給你。':'把剛剛填的數字，整理成 10 多頁的報告，可以存成 PDF 留著看。';
+  $('entryStickyReport').textContent=example?'📄 看範例報告':sumOnly?(leadLocked?'📄 免費領體檢報告':'📄 打開體檢摘要'):leadLocked?'📄 免費領完整報告':'📄 打開完整報告';
+  $('entryFullReport').textContent=locked?'填 Email，查看完整報告':example?'打開範例報告 →':sumOnly?(leadLocked?'免費領取體檢報告 →':'打開我的體檢摘要 →'):leadLocked?'免費領取完整報告 →':'打開完整報告 →';
+  $('entryReportAccess').textContent=example?'這是範例家庭的報告，可以直接打開看。想要你自己的，按上方「填我自己的數字」，做完一樣免費領。':locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':sumOnly?(leadLocked?'留下稱呼和電話就能打開，不收任何費用；資料只給小漆本人看。':'完整報告書小漆會印好，約時間當面說明給你。'):leadLocked?'留下稱呼和電話就能打開，不收任何費用；資料只給小漆本人看。':'已可直接打開，按報告上方「列印／存成 PDF」就能保存。';
   $('entryExamplePrompt').hidden=example||page[0]==='overview';
   $('entryExampleActive').hidden=!example;
   $('entryExampleInputs').hidden=page[0]==='board'&&page[1]===1;
