@@ -857,7 +857,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin14">
+<link rel="stylesheet" href="tech-blue.css?v=skin15">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=9"></script>
@@ -3453,8 +3453,10 @@ function instantAnswerHTML(){
     ${a.ratios?`<div class="ia-ratios">${a.ratios.map(r=>`<div class="ia-ratio" style="--rc:${r.color}"><span class="ia-rl">${r.label}</span><b>${r.value}</b><i class="ia-bar"><em style="width:${r.bar}%"></em></i><span class="ia-lv">${r.level}</span><small>${r.bench}</small></div>`).join('')}</div>`:''}
     ${a.now?`<div class="ia-now"><span>這個月先做一件事</span><p>${a.now}</p></div>`:''}
     ${a.plan&&a.plan.parts.length?(()=>{const tot=a.plan.parts.reduce((s,p)=>s+p.amt,0),C={em:'#2e7d5b',debt:'#c0392b',ret:'#2f6fae',goal:'#c9a24e'};
-      return `<div class="ia-plan"><p class="ia-sub">每月結餘 ${fmt(tot)} 元，${a.plan.own?'照你填的這樣分':'建議這樣分'}</p><div class="ia-stack">${a.plan.parts.map(p=>`<i style="width:${p.amt/tot*100}%;background:${C[p.key]}"></i>`).join('')}</div>
-      <ul>${a.plan.parts.map(p=>`<li><i style="background:${C[p.key]}"></i><b>${p.label}</b><em>${fmt(p.amt)} 元</em><span>${p.why}</span></li>`).join('')}</ul>${a.plan.after?`<p class="ia-after">${a.plan.after}</p>`:''}</div>`})():''}
+      const pc=p=>Math.round(p.amt/tot*100);
+      return `<div class="ia-plan"><div class="ia-plan-hd"><span>💰 每月結餘怎麼分</span><b>NT$ ${fmt(tot)}<small>／月</small></b><em>${a.plan.own?'照你填的分法':'建議這樣分'}</em></div>
+      <div class="ia-stack">${a.plan.parts.map(p=>`<i style="width:${p.amt/tot*100}%;background:${C[p.key]}">${pc(p)>=14?pc(p)+'%':''}</i>`).join('')}</div>
+      <ul>${a.plan.parts.map(p=>`<li style="--pc:${C[p.key]}"><b>${p.label}</b><em>${fmt(p.amt)}<small> 元</small></em><span>${p.why}</span><s>${pc(p)}%</s></li>`).join('')}</ul>${a.plan.after?`<p class="ia-after">👉 ${a.plan.after}</p>`:''}</div>`})():''}
     ${a.ratios?`<p class="ia-sub">給你的建議（${a.band}）</p>`:''}
     ${a.acts.length?`<ol class="ia-acts">${a.acts.map(x=>`<li><b>${x.t}</b><span>${x.d}</span></li>`).join('')}</ol>`:''}
     ${a.notes.length?`<p class="ia-note">${a.notes.join(' ')}</p>`:''}
