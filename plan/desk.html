@@ -2835,10 +2835,12 @@ function mktAdd(age,v){S.risks.push({id:uid(),kind:'market',name:'市場下跌',
 /* ===== 傳承與稅務 =====
    參數：財政部 114.11.27 台財稅字第 11404671540 號（115 年遺產、贈與稅）、第 11404664070 號（115 年度綜所稅）、
    第 11404664830 號（115 年度最低稅負）；所得稅法第 17 條（115.9.11 修正，未成年子女免稅額加 50%）。 */
+/* 116 年（2027/1/1）起：遺產稅免稅額 1,333 萬 → 1,492 萬、贈與稅免稅額 244 萬 → 273 萬（財政部 115.12.1 公告）；扣除額和級距不變 */
+const TAX116=new Date()>=new Date(2027,0,1);
 const TAX={
-  estate:{ex:13330000,spouse:5530000,kid:560000,kidMinor:560000,parent:1380000,disab:6930000,funeral:1380000,
+  estate:{ex:TAX116?14920000:13330000,spouse:5530000,kid:560000,kidMinor:560000,parent:1380000,disab:6930000,funeral:1380000,
     br:[[56210000,.10,0],[112420000,.15,2810500],[Infinity,.20,8431500]]},
-  gift:{ex:2440000,br:[[28110000,.10,0],[56210000,.15,1405500],[Infinity,.20,4216000]]},
+  gift:{ex:TAX116?2730000:2440000,br:[[28110000,.10,0],[56210000,.15,1405500],[Infinity,.20,4216000]]},
   amt:{insEx:37400000,ded:7500000,rate:.20,ovsMin:1000000},
   inc:{divCr:.085,divCrMax:80000,divSep:.28,ex:101000,ex70:151500,exMinor:151500,std1:136000,std2:272000,sal:227000,living:220000,pre1:150000,pre2:225000,ltc:180000,
     br:[[610000,.05,0],[1380000,.12,42700],[2770000,.20,153100],[5190000,.30,430100],[Infinity,.40,949100]]}
@@ -2975,7 +2977,7 @@ function renderLegacy(){const L=lg();
       <div class="row2">${lf('parents','父母健在','人')}${lf('disab','重度身障家屬','人')}</div>
       <p class="hint">配偶、子女自動從四象限第 ① 步的家庭成員帶入。</p></div>
     <div class="grp"><h3>保險金傳承</h3>${lf('insX','規劃的身故保險金（指定受益人）','元')}<div class="row2">${lf('insP','保費總額','元')}${lf('insN','分幾年繳','年')}</div><p class="hint">1 年＝躉繳。保費會加進每年支出、從資產扣掉（全生涯圖、月支出都會反映）；身故保險金也會算進「身故」風險事件的現有保障。</p></div>
-    <div class="grp"><h3>生前贈與</h3><div class="row2">${lf('giftY','每人每年贈與','元')}${lf('donors','贈與人數','人')}</div>${lf('giftN','連續贈與幾年','年',{hint:'夫妻可以各自使用每年 244 萬的免稅額。從今年開始，每年從資產拿出來（全生涯圖會反映）'})}</div>
+    <div class="grp"><h3>生前贈與</h3><div class="row2">${lf('giftY','每人每年贈與','元')}${lf('donors','贈與人數','人')}</div>${lf('giftN','連續贈與幾年','年',{hint:`夫妻可以各自使用每年 ${wan(TAX.gift.ex)} 的免稅額。從今年開始，每年從資產拿出來（全生涯圖會反映）`})}</div>
     <div class="grp"><h3>所得稅</h3>${lf('par70','其中父母 70 歲以上','人')}<label class="chk" style="margin-bottom:8px"><input type="checkbox" data-flag="autoTax" ${S.assume.autoTax?'checked':''}> 每年自動計算所得稅（加進月支出和全生涯圖，收入、孩子年齡變了會重算）</label><label class="chk"><input type="checkbox" data-lgchk="ltcDed" ${L.ltcDed?'checked':''}> 家中有人符合長期照顧特別扣除額</label></div>
     <p class="src" style="margin-top:14px">依 115 年遺產及贈與稅、115 年度綜合所得稅與最低稅負制公告數字估算；實際以國稅局核定為準。116 年新金額公告後需要更新。</p>`;
   const E=calcEstate(),I=calcInsLegacy(),G=calcGift(),X=calcIncTax();
@@ -2984,7 +2986,7 @@ function renderLegacy(){const L=lg();
    <div><h2 style="font-size:1.25em">傳承與稅務</h2><p class="muted" style="margin:4px 0 0;font-size:.9em">先算「如果發生了，家人會拿到多少」，再看不同安排的差別。這裡只說明方向，不涉及特定商品。</p></div>
    ${legacyVisualHTML()}<details class="calc" ${window.__lgDet?'open':''} ontoggle="window.__lgDet=this.open"><summary>看計算明細、扣除額與法規依據</summary><div class="sgrid2">
     <div class="scard"><h3>遺產稅（${E.A} 歲發生繼承）</h3>
-      ${resBox([{l:'遺產淨額',v:wan(E.gross),s:`流動 ${wan(E.liq)}＋其他 ${wan(E.oth)}－負債 ${wan(E.debt)}${E.giftOut?`（已贈與 ${wan(E.giftOut)}，已從資產扣掉）`:''}`},{l:'課稅遺產淨額',v:wan(E.net),s:`扣掉免稅額 1,333 萬和扣除額 ${wan(E.dSum)}`},{l:'遺產稅',v:E.tax?wan(E.tax):'不用繳',cls:E.tax?'bad':'good',s:E.tax?`適用稅率 ${E.rate*100}%`:''}])}
+      ${resBox([{l:'遺產淨額',v:wan(E.gross),s:`流動 ${wan(E.liq)}＋其他 ${wan(E.oth)}－負債 ${wan(E.debt)}${E.giftOut?`（已贈與 ${wan(E.giftOut)}，已從資產扣掉）`:''}`},{l:'課稅遺產淨額',v:wan(E.net),s:`扣掉免稅額 ${wan(TAX.estate.ex)} 和扣除額 ${wan(E.dSum)}`},{l:'遺產稅',v:E.tax?wan(E.tax):'不用繳',cls:E.tax?'bad':'good',s:E.tax?`適用稅率 ${E.rate*100}%`:''}])}
       <table class="gaptable" style="margin-top:10px">${row('免稅額',wan(TAX.estate.ex))}${E.ded.map(d=>row(d[0],wan(d[1]))).join('')}</table>
       ${E.lifeOut?`<p class="hint">現有壽險 ${wan(E.lifeOut)} 指定受益人時不計入遺產，家人另外領到。</p>`:''}
       ${E.short?`<div class="aw bad">! 照全生涯計算，${E.A} 歲前資產就不夠用了（贈與、保費或支出太多），遺產淨額只剩自住房等其他資產。</div>`:''}
@@ -2996,7 +2998,7 @@ function renderLegacy(){const L=lg();
         <b>但國稅局會依「實質課稅原則」個案審酌</b>，常見的參考特徵：重病投保、躉繳投保、高齡投保、短期投保、鉅額投保、舉債投保、密集投保、保險費等於或高於保險給付。</div>
       <p class="src">依據：財政部 94.7.11 台財稅字第 09404550470 號、102.1.18 第 10200501712 號、109.7.1 第 10900520520 號函。參考特徵不是自動認定標準。最低稅負制的估算只算保險給付，沒有加上其他所得。</p></div>
     <div class="scard"><h3>生前贈與</h3>
-      ${num(L.giftY)>0?resBox([{l:'每年贈與',v:wan(num(L.giftY)*num(L.donors)),s:`${L.donors} 人 × ${wan(L.giftY)}`},{l:`${L.giftN} 年累計移出`,v:wan(G.total)},{l:'贈與稅',v:G.tax?wan(G.tax)+'／年':'不用繳',cls:G.tax?'bad':'good',s:'每人每年免稅 244 萬'}]):'<p class="muted" style="font-size:.9em">每人每年有 244 萬的贈與免稅額，夫妻可以各自使用。在左邊填每年贈與金額試算。</p>'}
+      ${num(L.giftY)>0?resBox([{l:'每年贈與',v:wan(num(L.giftY)*num(L.donors)),s:`${L.donors} 人 × ${wan(L.giftY)}`},{l:`${L.giftN} 年累計移出`,v:wan(G.total)},{l:'贈與稅',v:G.tax?wan(G.tax)+'／年':'不用繳',cls:G.tax?'bad':'good',s:`每人每年免稅 ${wan(TAX.gift.ex)}`}]):`<p class="muted" style="font-size:.9em">每人每年有 ${wan(TAX.gift.ex)} 的贈與免稅額，夫妻可以各自使用。在左邊填每年贈與金額試算。</p>`}
       <p class="hint">贈與出去的財產不再計入遺產；死亡前 2 年內贈與配偶、子女等特定親屬的財產，仍要併入遺產。</p></div>
     <div class="scard"><h3>綜合所得稅（民國 115 年度簡化估算）</h3><p class="hint">基本生活費依財政部公告的 115 年度每人 22 萬元估算。扶養資格、夫妻分開計稅、列舉扣除及海外扣抵等需另行核對。</p>
       ${resBox([{l:'綜合所得淨額',v:wan(X.net),s:`全年薪資 ${wan(X.gross)}${X.divMode==='merge'?`＋境內股利 ${wan(X.dDom)}`:''}`},{l:'應納稅額',v:taxTxt(X.tax),s:`適用稅率 ${X.rate*100}%${X.amtExtra?`（含最低稅負 ${wan(X.amtExtra)}）`:''}`},{l:'平均每月',v:fmt(X.monthly)+' 元'}])}
@@ -3165,6 +3167,8 @@ function adviceData(){
   const dp=debtPay(),dT=debtSum(),fam=hasFam(),kids=(S.family.kids||[]).length,yr=S.retireAge-S.age,R=S.refs;
   const A=[],G=[];const add=(pri,when,icon,t,pts)=>A.push({pri,when,icon,t,pts:pts.filter(Boolean)});
   const payback=n=>sur>0?`以目前每月結餘 ${fmt(sur)} 元，約 ${Math.max(1,Math.ceil(n/sur))} 個月可以補齊`:'';
+  let E0=null;try{E0=calcEstate()}catch{}
+  const ta=assetSum(),othA=assetSum('other'),liqA=liqSum();
 
   /* 一、每月現金流 */
   if(inc>0&&sur<0)add(100,'本月','🚨',`先止血：每月透支 ${fmt(-sur)} 元`,[
@@ -3176,7 +3180,11 @@ function adviceData(){
     `每月多存 ${fmtUp(inc*.2-sur)} 元，就能達到建議的 20%。`,
     '發薪日先自動轉帳到另一個帳戶，「先存再花」比月底剩多少存多少有效。',
     '檢查三大固定支出：房租或房貸、保費、各種訂閱和分期。']);
-  else if(sr>=.3)G.push(`儲蓄率 ${pc100(sr)}，存錢能力很好`);
+  else if(inc>=150000&&sr<.2)add(48,'今年','📊',`月收入 ${wan(inc)}，但只存下 ${pc100(sr)}`,[
+    '收入變高時，開銷常常不知不覺跟著變大；收入越高，越該把儲蓄率拉到 20% 以上。',
+    `每月多存 ${fmtUp(inc*.2-sur)} 元就能到 20%；可以從下次加薪開始，把加薪的部分全部存起來。`,
+    '高收入的人一旦收入中斷，生活水準最難往下調，預備金和保障也要跟著收入一起看。']);
+  if(sr>=.3)G.push(`儲蓄率 ${pc100(sr)}，存錢能力很好`);
   else if(sr>=.2)G.push(`儲蓄率 ${pc100(sr)}，達到建議的 20%`);
 
   /* 二、緊急預備金 */
@@ -3187,9 +3195,15 @@ function adviceData(){
       fam?'有家人要照顧，或收入不固定（業務、自營、接案），建議抓 6～12 個月。':'失業、受傷或換工作時，這筆錢讓你不用急著賣投資或借錢。']);
     else{G.push(mo>=24?'緊急預備金很充足（超過 2 年的支出）':`緊急預備金有 ${mo.toFixed(1)} 個月，很安全`);
       const cash=assetSum('certain');
-      if(em.need>0&&cash>em.need*2.5&&cash-em.need>500000)add(32,'今年','🏦',`存款放太多：比預備金需要的多 ${wan(cash-em.need)}`,[
+      const rGap=num(S.retire.expM)>0&&(rc.gap>0||sim.depleted!=null);
+      if(em.need>0&&cash>em.need*2.5&&cash-em.need>500000&&rGap)add(48,'今年','🏦',`存款比預備金需要的多 ${wan(cash-em.need)}：先撥給退休`,[
+        `退休準備還不夠，多出來的存款可以先指定給退休用，開一個專戶和日常的錢分開。`,
+        '退休前 10 年以上才用到的部分，可以考慮長期累積；越接近退休，越要放在穩定的地方。']);
+      else if(em.need>0&&cash>em.need*2.5&&cash-em.need>500000&&(yr>10||(E0&&E0.tax>0)))add(E0&&E0.tax>0?46:32,'今年','🏦',`存款放太多：比預備金需要的多 ${wan(cash-em.need)}`,[
         '預備金夠用就好，多出來的錢放著，會被通膨慢慢吃掉。',
-        '依照用錢的時間分開放：3 年內要用的放穩定的地方，10 年以上才用到的再考慮長期累積。'])}}
+        `以每年通膨 2% 估，${wan(cash-em.need)}放 10 年，買得到的東西大約只剩現在的 82%。`,
+        '依照用錢的時間分開放：3 年內要用的放穩定的地方，10 年以上才用到的再考慮長期累積。',
+        E0&&E0.tax>0?`存款越積越多，遺產稅也跟著變多（現在估約 ${wan(E0.tax)}）；用不到的錢，可以一併想好要留給誰、怎麼留。`:''])}}
 
   /* 三、負債 */
   const hi=S.debts.filter(d=>num(d.rate)>=5&&num(d.bal)>0).sort((a,b)=>num(b.rate)-num(a.rate));
@@ -3210,6 +3224,11 @@ function adviceData(){
   if(late.length&&yr>0)add(46,'今年','📅',`${late.map(d=>esc(d.name||'貸款')).join('、')}會繳到退休以後`,[
     `${late.map(d=>`${esc(d.name||'貸款')}繳到 ${S.age+Math.ceil(num(d.yrs))} 歲`).join('，')}，比預計退休的 ${S.retireAge} 歲還晚。`,
     '退休後收入變少，月付會變成壓力；可以在退休前用獎金分次提前還，目標是退休時沒有負債。']);
+
+  if(dT>0&&ta<dT)add(76,'今年','📉',`負債比資產多 ${wan(dT-ta)}`,[
+    `總資產 ${wan(ta)}，負債 ${wan(dT)}；現在全部變賣也還不完。`,
+    '先停止新增任何貸款和分期，把每月結餘優先拿去還利率最高的那筆。',
+    fam?'萬一自己發生意外，這些負債會落在家人身上；壽險保額至少要能還清貸款。':'萬一發生意外，負債不會消失，會先從遺產裡扣；壽險保額至少要能還清貸款。']);
 
   /* 四、保障 */
   const PW={life:fam?84:58,ci:82,med:68,ltc:S.age>=45?66:54};
@@ -3258,16 +3277,60 @@ function adviceData(){
       rc.n>0&&isFinite(rc.addM)?`從現在到 ${S.retireAge} 歲，每月要多存約 ${fmtUp(rc.addM)} 元。`:`離退休時間很短，需要一次補足 ${wan(rc.gap)}。`,
       ri.later?`晚 ${ri.delay} 年退休：${ri.later.gap<=0?'就夠了':`缺口剩 ${wan(ri.later.gap)}`}；退休生活費調整為 90%：${ri.lean.gap<=0?'就夠了':`缺口剩 ${wan(ri.lean.gap)}`}。`:'',
       yr>15?`離退休還有 ${yr} 年，時間是最好的幫手：越早開始，每月要存的越少。`:''])}
+    else if(sim.depleted!=null&&sim.depleted<S.retireAge)add(88,'今年','⚠️',`照目前的收支，${sim.depleted} 歲存款就會用完`,['問題出在退休前：每月的支出比收入多，存款會先被吃光。','先把每月收支打平，再來看退休要準備多少。']);
     else if(sim.depleted!=null)add(88,'今年','⚠️',`照目前的規劃，${sim.depleted} 歲資產就會用完`,['退休首年夠用，但後面幾年的支出（醫療、通膨）會把資產用完。','可以考慮晚幾年退休、調整生活費，或增加退休後的固定收入。']);
     else if(rOver)G.push(`退休準備已超前，${S.lifeEnd} 歲時預估還有 ${wan(sim.astT[sim.astT.length-1])}`);
     if(!hasRetirementIncome())add(50,'今年','📋','補上勞保、勞退或公保資料',['沒填社會保險時，退休缺口會被高估。','到「退休」頁輸入年資和薪資，系統會試算每月可以領多少。']);
-    if(yr>0&&yr<=10&&rc.gap<=0)add(40,'每年','🧭',`離退休只剩 ${yr} 年：開始降低波動`,['退休後前幾年要用的錢，逐步移到穩定的地方，避免退休當年剛好遇到市場大跌。',dT>0?`目標在 ${S.retireAge} 歲前把貸款還清，退休後就沒有月付壓力。`:'再確認一次退休後每月的生活費和醫療費預算。']);
+    if(yr>0&&yr<=10&&rc.gap<=0&&!(liqA>0&&assetSum('grow')/liqA>=.7&&assetSum('grow')>=3000000))add(40,'每年','🧭',`離退休只剩 ${yr} 年：開始降低波動`,['退休後前幾年要用的錢，逐步移到穩定的地方，避免退休當年剛好遇到市場大跌。',dT>0?`目標在 ${S.retireAge} 歲前把貸款還清，退休後就沒有月付壓力。`:'再確認一次退休後每月的生活費和醫療費預算。']);
   }else add(58,'今年','🏖','設定退休後每月想花多少',['用今天的物價估一個數字就好，報告會換算通膨，算出要準備多少。']);
+  if(yr>0&&S.retireAge<60)add(56,'今年','⏸',`${S.retireAge} 歲退休：到能領退休金之前，有 ${60-S.retireAge} 年以上的空窗`,[
+    `勞工的勞退最早 60 歲可以領，勞保老年年金大多要到 65 歲；${S.retireAge} 歲到 60 歲之間，生活費要完全靠自己的存款。`,
+    '這段期間沒有公司幫忙繳健保和勞保，保費要自己付，醫療費也要預留。',
+    '公教人員、軍人的請領年齡不同，以實際的制度為準。']);
+  if(ta>0&&othA/ta>=.7&&yr>=0&&yr<=15&&exp>0&&liqA<exp*12*5)add(52,'今年','🏠',`資產有 ${pc100(othA/ta)} 是房子，退休時可能「有房沒現金」`,[
+    `能隨時動用的錢約 ${wan(liqA)}，不到 5 年的生活費。`,
+    '房子退休後不會每個月給你生活費；可以提早想好：留著自住、換小一點的房子，或是出租收租金。',
+    '離退休越近，越要把一部分資產變成看得到、拿得到的現金。']);
+  const grA=assetSum('grow');
+  if(yr>=0&&yr<=10&&liqA>0&&grA/liqA>=.7&&grA>=3000000)add(44,'今年','🎢',`離退休 ${Math.max(0,yr)} 年，可動用的錢有 ${pc100(grA/liqA)} 放在股票、基金`,[
+    '退休前後遇到大跌，最傷：剛好要開始用錢，卻只能低價賣出。',
+    '可以先把退休後前 3～5 年要用的生活費，逐步移到穩定的地方；其他的再繼續長期放。']);
+  if(num(S.retire.expM)>0&&S.lifeEnd<90)add(26,'每年','🎂',`退休規劃只算到 ${S.lifeEnd} 歲`,[
+    '台灣的平均壽命約 81 歲，但這是平均，超過一半的人會活得比這更久，活到 90 歲以上的人也不少。',
+    '可以把「規劃到幾歲」改成 90 或 95 歲再算一次，看看錢夠不夠用。']);
+  const leftT=sim.astT[sim.astT.length-1];
+  if(rOver&&leftT>Math.max(rc.need,10000000))add(30,'每年','🎁',`照目前的規劃，${S.lifeEnd} 歲時還會剩 ${wan(leftT)}`,[
+    '退休準備已經足夠，多存的部分最後會變成遺產。',
+    '可以想想：提早幾年退休、退休後多花一點在旅行和健康上，或是現在就開始規劃怎麼留給家人。',
+    E0&&E0.tax>0?`現在發生繼承就要繳遺產稅約 ${wan(E0.tax)}，資產越多稅越多，傳承越早規劃越有彈性。`:'']);
 
   /* 七、傳承與稅務 */
   try{const E=calcEstate(),cash=E.liq+E.lifeOut+(E.insOut||0);
-    if(E.tax>0&&cash<E.tax)add(54,'今年','🌳',`遺產稅約 ${wan(E.tax)}，現金不夠繳`,[`以 ${E.A} 歲發生繼承估算；遺產稅要在 6 個月內申報繳納，現金不夠時，家人可能要急著賣房。`,'可以用指定受益人的保險金預留稅源，或提早分年規劃贈與。']);
-    else if(E.tax>0)add(30,'每年','🌳',`預估遺產稅約 ${wan(E.tax)}，提早規劃`,['目前現金足夠繳稅；資產變多時，每年檢視一次。','每年都有贈與免稅額，可以分年、有計畫地移轉。'])}catch{}
+    if(E.tax>0&&cash<E.tax)add(54,'今年','🌳',`遺產稅約 ${wan(E.tax)}，現金不夠繳`,[`以 ${E.A} 歲發生繼承估算；遺產稅要在 6 個月內申報，核定後 2 個月內繳清，現金不夠時，家人可能要急著賣房。`,'可以用指定受益人的保險金預留稅源，或提早分年規劃贈與。']);
+    else if(E.tax>0&&E.rate<.15&&!(E.oth/(E.liq+E.oth||1)>=.6))add(30,'每年','🌳',`預估遺產稅約 ${wan(E.tax)}，提早規劃`,['目前現金足夠繳稅；資產變多時，每年檢視一次。','每年都有贈與免稅額，可以分年、有計畫地移轉。']);
+    const T=TAX.estate,G2=TAX.gift.ex*(spOn()?2:1);
+    if(E.rate>=.15)add(48,'今年','📈',`遺產已經適用 ${E.rate*100}% 的稅率`,[
+      `課稅遺產淨額 ${wan(E.net)}：${wan(T.br[0][0])}以下 10%，超過的部分 15%，超過 ${wan(T.br[1][0])}的部分 20%。`,
+      `每人每年有 ${wan(TAX.gift.ex)}的贈與免稅額${spOn()?`，夫妻各自都有，一年合計 ${wan(G2)}`:''}；每年移轉一些，可以讓遺產慢慢降回 10% 的級距。`,
+      '給出去的錢就是孩子的了；先確認自己的退休和醫療費夠用，再決定給多少。'])
+    const reS=E.liq+E.oth>0?E.oth/(E.liq+E.oth):0;
+    if(E.tax>0&&reS>=.6)add(44,'今年','🏘',`遺產有 ${pc100(reS)} 是房子，繼承時不好分、也不好變現`,[
+      '房子沒辦法切開分給幾個繼承人；大家共同持有，之後要賣、要租都要全部的人同意，容易起爭執。',
+      `遺產稅約 ${wan(E.tax)}要用現金繳，房子一時賣不掉時，家人會很為難。`,
+      '可以先想好哪一間給誰，寫進遺囑；並預留一筆現金或指定受益人的保險金當稅源。']);
+    const sim0=lifeSim(),ser=estateSeries(),pk=ser.reduce((a,e)=>e.tax>a.tax?e:a,ser[0]);
+    if(pk&&pk.A>E.A&&surplusM()>=0&&sim0.depleted==null&&(E.tax>0||S.age>=50)&&pk.tax>Math.max(E.tax*1.5,E.tax+1000000))add(E.tax>0?38:42,'每年','⛰',`資產還會繼續變多：約 ${pk.A} 歲時遺產稅最高，約 ${wan(pk.tax)}`,[
+      `${E.A} 歲發生繼承${E.tax>0?`，遺產稅約 ${wan(E.tax)}`:'，還不用繳遺產稅'}；照目前的存法，${pk.A} 歲左右資產最多，到時候遺產稅約 ${wan(pk.tax)}。`,
+      `分年贈與每年只能移出 ${wan(G2)}以內不用繳稅，要很多年才看得到效果；越早開始越有彈性。`,
+      '這是用今天的免稅額和扣除額估算的；免稅額會隨物價調整，每年回來看一次。']);
+    if(!spOn()&&!(S.family.kids||[]).length&&E.gross>=T.ex*.5)add(36,'今年','📝','沒有配偶和子女：想把錢留給誰，要先寫遺囑',[
+      '沒有配偶、子女時，遺產依法依序由父母、兄弟姊妹、祖父母繼承，不一定是你最想照顧的人。',
+      '想留給特定的人（伴侶、姪子女）或公益團體，要先立遺囑；保險也可以直接指定受益人。',
+      '遺囑有法定的格式，自書遺囑要全文親手寫、寫上日期並簽名，格式不對會無效。']);
+    const IL=calcInsLegacy();
+    if(IL.amt>0)add(40,'今年','🧮',`保險死亡給付超過 ${wan(TAX.amt.insEx)}，可能要繳最低稅負`,[
+      `同一個報稅戶一年領到的死亡給付，合計超過 ${wan(TAX.amt.insEx)}的部分要計入基本所得額，估計要繳約 ${wan(IL.amt)}。`,
+      '受益人分給不同報稅戶的人（例如已經各自報稅的子女），每一戶各自計算額度，可以降低這筆稅。'])}catch{}
   try{const X=calcIncTax();if(X.rate>=.2)add(34,'每年','🧾',`所得稅率 ${X.rate*100}%：善用扣除額`,[
     '報稅時比較「列舉」和「標準」扣除：人身保險費每人每年最多可扣 2.4 萬元，醫藥及生育費沒有上限。',
     '存款利息合計 27 萬元以內，可以用儲蓄投資特別扣除額。',
