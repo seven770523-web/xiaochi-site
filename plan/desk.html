@@ -857,7 +857,7 @@ body.casesopen{overflow:hidden}
 <link rel="stylesheet" href="tech-blue.css?v=skin9">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
-<script src="lead.js?v=4"></script>
+<script src="lead.js?v=5"></script>
 <script src="advice-lib.js?v=r3"></script>
 <script src="entry-fx.js?v=fx2" defer></script>
 </head>
@@ -3911,7 +3911,9 @@ function socPuzzleHTML(showModelLink=false){
       <li><i class="retire-withdraw"></i><span><b>自己的存款與投資</b><small>退休時約 ${wan(x.available)} 可提領</small></span><em>${money(x.monthly)}</em><u>${pc(fromAst)}%</u></li>
       ${x.gap>0?`<li class="rc2-gap"><i class="retire-remaining"></i><span><b>還差</b><small>約等於今天的 ${money(x.today)}</small></span><em>${money(x.gap)}</em><u>${pc(x.gap)}%</u></li>`:''}
     </ul>
-    <p class="rc2-verdict ${x.gap>0?'is-gap':'is-ok'}">${x.gap>0?`目前能支應 <b>${cover}%</b>，每個月還差 <b>${money(x.gap)}</b>。`:'✓ 退休第一年的生活費夠用。'}</p>
+    <p class="rc2-verdict ${x.gap>0||rc.gap>0?'is-gap':'is-ok'}">${x.gap>0?`退休第一年就不夠：目前能支應 <b>${cover}%</b>，每個月還差 <b>${money(x.gap)}</b>。`
+      :rc.gap>0?`退休第一年夠用，但越往後越吃緊：整個退休期間（到 ${S.lifeEnd} 歲）算下來還差 <b>${wan(rc.gap)}</b>。`
+      :`✓ 退休生活費夠用，一路到 ${S.lifeEnd} 歲都不缺。`}</p>
     <details class="rc2-how"><summary>這些數字怎麼算的？</summary>
     <div class="retire-asset-panel">
       <dl class="retire-pairs"><div><dt>退休時預估總資產</dt><dd>${money(x.gross)}</dd></div><div><dt>其中可用於退休提領</dt><dd>${money(x.available)}</dd></div></dl>
@@ -3921,12 +3923,12 @@ function socPuzzleHTML(showModelLink=false){
     <p class="hint">自己的資產以每年提領 8% 試算，首年可提領 <b>${money(x.annual)}</b>，配息已包含在內。${x.social<=0?'目前未列入社會保險月領。':''}</p>
     <p class="hint">這裡只估算退休首年，金額會和全退休期的缺口不同；退休後每年夠不夠，請看全生涯模型。</p>
     </details>
-    ${x.add===0?'':`<section class="retire-save-action save-gap">
-      <h4><span class="result-icon" aria-hidden="true">＋</span>要補上這個差額，每月要多存多少？</h4>
-      ${Number.isFinite(x.add)
-        ? `<p class="retire-save-amount"><span>約</span> <strong>${fmt(Math.ceil(x.add))}</strong> <span>元／月</span></p>
-           <p class="retire-save-basis">退休時需再累積約 <b>${money(x.capitalGap)}</b>。以剩餘 ${x.n} 年、退休前報酬率 ${S.retire.ret}% 與固定月存金額試算。</p>`
-        : `<p class="retire-save-status">已到退休年齡</p><p class="retire-save-basis">要達到首年目標，需再準備約 <b>${money(x.capitalGap)}</b> 的可提領資產。</p>`}
+    ${rc.gap<=0?'':`<section class="retire-save-action save-gap">
+      <h4><span class="result-icon" aria-hidden="true">＋</span>要補足整個退休期間，每月要多存多少？</h4>
+      ${Number.isFinite(rc.addM)
+        ? `<p class="retire-save-amount"><span>約</span> <strong>${fmt(Math.ceil(rc.addM))}</strong> <span>元／月</span></p>
+           <p class="retire-save-basis">從現在存到 ${S.retireAge} 歲，退休時要再多準備約 <b>${wan(rc.gap)}</b>；和「我的退休目標」是同一個算法。</p>`
+        : `<p class="retire-save-status">已到退休年齡</p><p class="retire-save-basis">要補足整個退休期間，需要一次再準備約 <b>${wan(rc.gap)}</b>。</p>`}
     </section>`}
     ${showModelLink?'<button class="tbtn" type="button" data-tabgo="model">查看全生涯模型</button>':''}
   </div>`;
@@ -4295,10 +4297,18 @@ function rPaginate(el){const A4=Math.round(297*96/25.4)+2,fixed='.rph,.rpf,.rh2,
 const REPORT_LEAD_KEY='xcReportLead';
 function reportLeadDone(){try{return localStorage.getItem(REPORT_LEAD_KEY)==='1'}catch{return false}}
 function reportLeadLocked(){return !reportContactRoute&&!!(window.LeadForm&&LeadForm.on)&&!reportLeadDone()&&!unlockedReportCases.has(CS.cur)}
+/* 客戶同意後，把這次的數字做成「備份檔」格式送給小漆；小漆在「我的規劃 → 匯入備份檔」就能打開同一份完整報告 */
+function reportLeadData({name,phone,email}){
+  const t=Date.now(),d=clone(S);d.client=`${name}（網站）`;
+  const c={id:'web'+uid()+uid(),name:`${name}（網站）`,age:num(S.age)||null,stage:'初次面談',next:'',contact:[phone,email].filter(Boolean).join('／'),
+    note:`網站留資索取完整報告 ${new Date(t).toLocaleString('zh-TW')}`,created:t,updated:t,snap:null,data:d};
+  return JSON.stringify({app:'財務規劃積木桌',v:1,saved:t,list:[c],gone:{}});
+}
 function askReportLead(){
   LeadForm.open({title:'免費領取完整財務報告書',
     promise:'留下稱呼和電話，馬上打開你的完整報告（約 15 頁，可存成 PDF）。小漆會先看過你的數字，再聯絡你說明重點；要不要往下談，由你決定。',
     cta:'打開我的完整報告',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
+    data:reportLeadData,dataLabel:'把這份報告的數字一起存給小漆，他打來前可以先看過完整報告',
     onDone(){try{localStorage.setItem(REPORT_LEAD_KEY,'1')}catch{}unlockedReportCases.add(CS.cur);try{updateEntryNav()}catch{}openReport()}});
 }
 function openReport(){
