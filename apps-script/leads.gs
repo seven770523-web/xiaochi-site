@@ -9,7 +9,7 @@ const SHEET_NAME = '名單';
 const HEAD = ['時間', '稱呼', '電話', '年齡', '方便接電話的時段', '來源', '主題／試算重點', '已聯絡', '備註', '完整報告檔'];
 const REPORT_FOLDER = '網站客戶報告'; // 客戶同意附上數字時，備份檔存到雲端硬碟這個資料夾
 
-/* 把客戶的試算數字存成備份檔（.json），回傳檔案連結；小漆在財務航線「我的規劃 → 匯入備份檔」打開就是同一份完整報告 */
+/* 把客戶的試算數字存成備份檔（.json），回傳檔案連結；小漆在財務航線顧問模式（網址加 ?advisor=1）「我的規劃 → 匯入備份檔」打開就是同一份完整報告 */
 function saveReport_(name, json) {
   if (!json) return '';
   try {
@@ -64,7 +64,7 @@ function doPost(e) {
       subject: '【網站留資】' + row.name + ' 請小漆打給他（' + (row.time || '都可以') + '）',
       body: '稱呼：' + row.name + '\n電話：' + row.phone + '\n年齡：' + row.age +
         '\n方便時段：' + row.time + '\n來源：' + row.source + '\n\n' + row.note +
-        (reportUrl ? '\n\n完整報告檔：' + reportUrl + '\n（下載後到財務航線「我的規劃 → 匯入備份檔」，就能打開他的完整報告）' : '') +
+        (reportUrl ? '\n\n完整報告檔：' + reportUrl + '\n（下載後打開 https://seven770523-web.github.io/xiaochi-site/plan/desk.html?advisor=1 ，按「我的規劃 → 匯入備份檔」，就能打開他的完整報告）' : '') +
         '\n\n名單：https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit'
     });
   } catch (err) { /* 寄信失敗不影響寫入 */ }
