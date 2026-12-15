@@ -1705,7 +1705,9 @@ const liveYrM=()=>Math.max(1,liveM()||expM());
 function lifeOf(v){if(!(v>0))return'';const m=v/liveYrM(),who=hasFam()?'你家':'你';return m>=12?`≈ ${who} ${(m/12).toFixed(m>=120?0:1)} 年的生活費`:`≈ ${who} ${Math.max(1,Math.round(m))} 個月的生活費`}
 /* 每月金額 ≈ 每天多少、像什麼 */
 function dayOf(m){if(!(m>0)||!isFinite(m))return'';const d=Math.round(m/30);
-  const f=hasFam(),k=d<=80?'一杯手搖飲':d<=160?'一杯咖啡加早餐':d<=300?'一個便當加一杯咖啡':d<=600?(f?'一頓家庭晚餐':'一頓好一點的晚餐'):d<=1200?(f?'一次全家聚餐':'一次朋友聚餐'):(f?'一天的家庭開銷':'一天的生活開銷');
+  const f=hasFam(),k=d<=80?'一杯手搖飲':d<=160?'一杯咖啡加早餐':d<=300?'一個便當加一杯咖啡':d<=600?(f?'一頓家庭晚餐':'一頓好一點的晚餐'):d<=1200?(f?'一次全家聚餐':'一次朋友聚餐'):'';
+  /* 金額太大時不硬套生活比喻，改說占月收入幾成 */
+  if(!k){const p=incPctOf(m);return `≈ 每天 ${fmt(d)} 元${p?`，${p}`:''}`}
   return `≈ 每天 ${fmt(d)} 元（${k}）`}
 function incPctOf(m){const i=incM();return i>0&&m>0?`占收入 ${Math.round(m/i*100)}%`:''}
 
@@ -3141,12 +3143,15 @@ function umbsHTML(){return `<div class="cups">${umbList().map(u=>`<div class="cu
 function lightsHTML(H,click=true){return `<div class="lights">${H.map(x=>`<${click?`button type="button" data-tabgo="${x.go}"${x.step?` data-gostep="${x.step}"`:''}`:'div'} class="light lv-${x.lv}">
     <span class="lamp" style="--c:${LV[x.lv].c}"></span><span class="lt"><span class="lic">${x.icon}</span>${x.t}<em style="color:${LV[x.lv].c}">${LV[x.lv].t}</em></span><b>${x.big}</b><small>${x.txt}</small>${click?'<i class="go">看細節 →</i>':''}</${click?'button':'div'}>`).join('')}</div>`}
 /* 下一步：從紅燈、黃燈挑出最該先做的事，換成生活語言 */
-function nextSteps(H){H=H||healthItems();const out=[],em=calcEmerg(),rc=calcRetire();
+function nextSteps(H){H=H||healthItems();const out=[],em=calcEmerg(),rc=calcRetire(),sur=surplusM();
+  /* 每月入不敷出：先止血，和結果頁的結論一致；退休加碼等收支打平後再談 */
+  if(sur<0)out.push({icon:'💧',t:`先把每月短少的 ${fmt(-sur)} 元補起來`,d:'拿最近 3 個月的帳單，圈出可以少一點的支出，先求每月打平'});
   for(const x of H.filter(x=>x.lv==='r').concat(H.filter(x=>x.lv==='y'))){
     if(x.k==='emerg')out.push({icon:x.icon,t:`先把緊急預備金補到 ${S.emerg.months} 個月`,d:`還缺 ${wan(em.gap)}，${lifeOf(em.gap)}`});
     if(x.k==='prot'){const w=['life','ci','med','ltc'].filter(k=>protValue(k)<protNeed(k)*.9).map(k=>({k,g:protNeed(k)-protValue(k)})).sort((a,b)=>b.g-a.g)[0];if(w)out.push({icon:x.icon,t:`補強${PROT[w.k].name}`,d:`保障還差 ${wan(w.g)}，萬一發生要用掉${lifeOf(w.g).replace('≈ ','')}`})}
     if(x.k==='goal'){const g=S.goals.map(g=>({g,c:calcGoal(g)})).filter(o=>o.c.gap>0).sort((a,b)=>a.g.age-b.g.age)[0];if(g)out.push({icon:x.icon,t:`${g.g.name}：每月加碼 ${fmtUp(g.c.addM)} 元`,d:isFinite(g.c.addM)?dayOf(g.c.addM):`需要一次補 ${wan(g.c.gap)}`})}
-    if(x.k==='retire'&&rc.gap>0)out.push({icon:x.icon,t:rc.n>0?`退休金每月加碼 ${fmtUp(rc.addM)} 元`:`退休金需一次補足 ${wan(rc.gap)}`,d:rc.n>0&&isFinite(rc.addM)?dayOf(rc.addM):lifeOf(rc.gap)});
+    if(x.k==='retire'&&rc.gap>0&&sur<0)out.push({icon:x.icon,t:`退休還缺 ${wan(rc.gap)}`,d:'先把每月收支打平，再開始補退休'});
+    else if(x.k==='retire'&&rc.gap>0)out.push({icon:x.icon,t:rc.n>0?`退休金每月加碼 ${fmtUp(rc.addM)} 元`:`退休金需一次補足 ${wan(rc.gap)}`,d:rc.n>0&&isFinite(rc.addM)?dayOf(rc.addM):lifeOf(rc.gap)});
     if(x.k==='debt')out.push({icon:x.icon,t:'降低還款壓力',d:`每月還款 ${fmt(debtPay())} 元，${incPctOf(debtPay())}；可以評估轉貸或提前還款`});
     if(x.k==='legacy')out.push({icon:x.icon,t:'預留遺產稅的現金',d:x.txt})}
   return out.slice(0,3)}
@@ -4293,7 +4298,7 @@ function reportHTML(o={}){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=h
   let parentSkipped=false;
   const pages=[];let pn=0;const page=(title,lead,body)=>{const isSub=/^[一二三四五六七八九十]+之/.test(title);
     if(skipV(title)){if(!isSub)parentSkipped=true;return}
-    if(V){if(isSub&&parentSkipped){title=title.replace(/之[一二三四五]、/,'、');parentSkipped=false}else if(!isSub)parentSkipped=false;title=renum(title)}pn++;pages.push(`<section class="rpage"><header class="rph"><span>${cn}・財務規劃報告書</span><span>${date}</span></header><h2 class="rh2">${title}</h2>${lead?`<p class="rlead">${lead}</p>`:''}${body}<footer class="rpf"><span>${adv?`規劃顧問 ${adv}`:brand}</span><span>${pn}</span></footer></section>`)};
+    if(V){if(isSub&&parentSkipped){title=title.replace(/之[一二三四五]、/,'、');parentSkipped=false}else if(!isSub)parentSkipped=false;title=renum(title)}pn++;pages.push(`<section class="rpage"><header class="rph"><span>${cn}・${!o.full&&summaryOnlyReport()?'財務體檢報告（摘要）':'財務規劃報告書'}</span><span>${date}</span></header><h2 class="rh2">${title}</h2>${lead?`<p class="rlead">${lead}</p>`:''}${body}<footer class="rpf"><span>${adv?`規劃顧問 ${adv}`:brand}</span><span>${pn}</span></footer></section>`)};
 
   /* 封面 */
   const ppl=[`<div><span class="pe">🧑</span><b>${esc(S.client||'本人')}</b><small>${S.age} 歲</small></div>`,...(spOn()?[`<div><span class="pe">👩</span><b>${esc(SP().name)}</b><small>${num(SP().age)} 歲</small></div>`]:[]),...(S.family.kids||[]).map(k=>`<div><span class="pe">${num(k.age)<6?'👶':num(k.age)<18?'🧒':'🧑‍🎓'}</span><b>${esc(k.name)}</b><small>${num(k.age)} 歲</small></div>`)].join('');
@@ -4740,7 +4745,11 @@ function updatePlanningAge(el){
   if(adjusted.length)toast('已同步調整 '+adjusted.join('、'));
   el.value=S[field];
   save();
-  refresh();
+  /* 等焦點移到下一格（手機鍵盤的「下一個」或 Tab）再重畫，重畫後把游標放回同一格，鍵盤不會收起來 */
+  setTimeout(()=>{const a=document.activeElement,b=a?.dataset?.bind,s0=a?.selectionStart,s1=a?.selectionEnd;refresh();
+    if(b&&b!==field){const n=document.querySelector(`input[data-bind="${b}"]`);if(n){n.focus({preventScroll:true});
+      /* 原本是 0 或整格被選取：整格選起來，直接打字就會取代 */
+      try{if(!num(n.value)||(s0===0&&s1>0))n.select();else if(s0!=null)n.setSelectionRange(s0,s1)}catch{}}}},0);
 }
 
 /* 輸入 */
