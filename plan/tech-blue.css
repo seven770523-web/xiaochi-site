@@ -709,7 +709,7 @@ body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif}
 /* ===================== 輸入過程視覺：夜航（深藍＋金） ===================== */
 body.guided-entry.entry-core{background:#eef2f7;background-image:radial-gradient(1200px 500px at 50% -120px,#dbe6f1 0,transparent 70%)}
 /* 頂部深藍區：品牌、站點、進度、開場 */
-body.guided-entry.entry-core .entry-nav{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px 64px;margin:0;border:0;border-radius:0 0 28px 28px;color:#edf3fa;overflow:hidden;
+body.guided-entry.entry-core .entry-nav{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px 64px;margin:0 auto;border:0;border-radius:0 0 28px 28px;color:#edf3fa;overflow:hidden;
   background:radial-gradient(420px 220px at 92% 0,#e3c58a2e,transparent 70%),radial-gradient(500px 260px at 0 100%,#2f6fae40,transparent 70%),linear-gradient(160deg,#08131f 0,#0f2235 55%,#153049 100%)}
 body.guided-entry.entry-core .entry-nav::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
   background-image:radial-gradient(#ffffff55 1px,transparent 1.2px),radial-gradient(#e3c58a66 1px,transparent 1.3px);background-size:46px 46px,83px 83px;background-position:7px 11px,31px 40px;mask-image:linear-gradient(#000,transparent 85%)}
@@ -783,7 +783,7 @@ body.guided-entry.entry-core .entry-actions{background:#ffffffe6;backdrop-filter
 body.guided-entry.entry-core #entryNext{background:linear-gradient(135deg,#f0d9a4,#d4a94f)!important;color:#10233a!important;border:0!important;border-radius:14px;font-weight:800;box-shadow:0 8px 20px -6px #d4a94f99}
 body.guided-entry.entry-core #entryNext::after{content:" →"}
 body.guided-entry.entry-core #entryPrevious,body.guided-entry.entry-core #entrySkip{border-radius:14px}
-@media (min-width:900px){body.guided-entry.entry-core .entry-nav{padding-left:max(16px,calc(50% - 440px));padding-right:max(16px,calc(50% - 440px))}}
+@media (min-width:900px){body.guided-entry.entry-core .entry-nav{width:100%;padding-left:max(16px,calc(50% - 398px));padding-right:max(16px,calc(50% - 398px))}}
 /* 輸入頁的小圖表也換成深藍金色系 */
 body.guided-entry.entry-core main .plan-visual{background:#f7f9fc;border:1px solid #e2e9f1;border-radius:16px}
 body.guided-entry.entry-core main .plan-visual figcaption{color:#10233a}
