@@ -854,7 +854,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin8">
+<link rel="stylesheet" href="tech-blue.css?v=skin9">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=4"></script>
@@ -1363,9 +1363,9 @@ function allocCheck(){const liq=liqSum(),sur=Math.max(0,surplusM()),al=allocSum(
   return{liq,P,overP:Math.max(0,P-liq),M,cap,sur,al,overM:Math.max(0,M-cap)}}
 function allocWarnHTML(){const a=allocCheck();
   const line=(ok,txt)=>`<div class="aw ${ok?'ok':'bad'}">${ok?'✓':'!'} ${txt}</div>`;
-  return `<div class="awbox">${line(!a.overP,`各目標「已準備」合計 <b>${wan(a.P)}</b>／流動資產 <b>${wan(a.liq)}</b>${a.overP?`，超過 <b>${wan(a.overP)}</b>`:''}`)}
-    ${line(!a.overM,`各目標「每月投入」合計 <b>${fmt(a.M)}</b>／${a.al>0?'月結餘配置':'月結餘'} <b>${fmt(a.cap)}</b>${a.overM?`，超過 <b>${fmt(a.overM)}</b>`:''}`)}
-    ${a.overP||a.overM?'<div class="aw note">超過的部分已依比例縮小後再計算，所以各目標的已備會比填的少。請調低某些目標，或回四象限調整資產與結餘配置。</div>':''}</div>`}
+  return `<div class="awbox">${line(!a.overP,a.overP?`分給各目標的存款共 <b>${wan(a.P)}</b>，比手上可動用的 <b>${wan(a.liq)}</b> 多了 <b>${wan(a.overP)}</b>`:`分給各目標的存款共 <b>${wan(a.P)}</b>，沒有超過手上可動用的 <b>${wan(a.liq)}</b>`)}
+    ${line(!a.overM,a.overM?`各目標每月存的錢共 <b>${fmt(a.M)}</b> 元，比每月能存的 <b>${fmt(a.cap)}</b> 元多了 <b>${fmt(a.overM)}</b> 元`:`各目標每月存的錢共 <b>${fmt(a.M)}</b> 元，沒有超過每月能存的 <b>${fmt(a.cap)}</b> 元`)}
+    ${a.overP||a.overM?'<div class="aw note">多出來的部分，系統先照比例打折計算，所以「照目前會有」會比你填的少。可以調低某些目標，或回前面調整存款和每月結餘。</div>':''}</div>`}
 
 /* ===== 風險事件：成本、現有保障、缺口；保險槓桿或資產支付 ===== */
 /* 單身（沒勾配偶）時，所有風險事件都算在本人身上 */
@@ -2514,55 +2514,77 @@ function addRisk(k){const m=RISKK[k];const it={id:uid(),kind:k,name:m.name,age:M
 /* 編輯抽屜 */
 let SH=null;
 const sf2=(it,k,l,u,money)=>`<div class="f"><label>${l}</label><div class="inp"><input type="text" ${money?'inputmode="decimal" data-money':'inputmode="decimal"'} data-sh="${k}" value="${money?fmt(it[k]):esc(it[k])}"><span class="u">${u}</span></div></div>`;
+/* 編輯畫面共用格式：標題＋輸入框＋一行白話說明（目標、風險事件、退休都用這一種） */
+function shf(it,k,l,u,hint,o={}){const money=!!o.money,attr=o.bind?`data-shbind="${o.bind}"`:`data-sh="${k}"`,v=o.bind?S[o.bind]:it[k];
+  return `<div class="gf"><label>${l}</label><div class="inp"><input type="text" ${money?'inputmode="decimal" data-money':k==='name'?'':'inputmode="decimal"'} ${attr} value="${money?fmt(v):esc(v)}"><span class="u">${u}</span></div>${hint?`<small>${hint}</small>`:''}</div>`}
+const shSec=(n,t,body)=>`<section class="gs-sec"><h3><span>${n}</span>${t}</h3>${body}</section>`;
+const shAdv=(n,t,sum,body)=>`<details class="gs-sec gs-adv"><summary><span>${n}</span>${t}<em>${sum}</em></summary>${body}</details>`;
+/* 各種目標的白話說明：金額要填什麼、要不要問「花幾年」 */
+const GOALTXT={
+  house:{amt:'頭期款要多少',amtH:'填頭期款，不是房屋總價；例如 1,500 萬的房子付 2 成，就填 300 萬'},
+  car:{amt:'買車要準備多少',amtH:'填要自己拿出來的錢；有車貸的話，填頭期款就好'},
+  edu:{amt:'每年學費加生活費',amtH:'用今天的價格估一年大約多少',yrs:'要念幾年',yrsH:'例如大學 4 年就填 4',age:'開始念時你幾歲'},
+  wed:{amt:'結婚要花多少',amtH:'婚禮、喜宴、蜜月等加起來'},
+  trip:{amt:'旅費要多少',amtH:'機票、住宿、吃喝玩樂加起來'},
+  biz:{amt:'創業要準備多少',amtH:'開店、設備、頭幾個月的週轉金'},
+  parent:{amt:'每年給爸媽多少',amtH:'例如每月 1 萬，就填 12 萬',yrs:'要給幾年',yrsH:'預計照顧幾年'},
+  custom:{amt:'需要多少錢',amtH:'用今天的價格估',yrs:'這筆錢要花幾年',yrsH:'一次花完填 1；連續好幾年都要花就填年數'}
+};
 function openSheet(type,id){let it,h='';
   if(type==='retire'){it=S.retire;SH={type};
-    h=`<h2 class="shh">🏖 退休生活（每月退休金）</h2><p class="hint" style="margin:-4px 0 10px">每月生活費用今天的物價填，會依通膨換算到退休那年；社會保險月領會先扣掉。</p>
-    <div class="row2"><div class="f"><label>退休年齡</label><div class="inp"><input type="text" inputmode="decimal" data-shbind="retireAge" value="${S.retireAge}"><span class="u">歲</span></div></div><div class="f"><label>規劃到</label><div class="inp"><input type="text" inputmode="decimal" data-shbind="lifeEnd" value="${S.lifeEnd}"><span class="u">歲</span></div></div></div>
-    <div class="row2">${sf2(it,'expM','你想要的每月退休生活費（今天的錢）','元',true)}${sf2(it,'infl','通膨率','%')}</div><p class="hint">只填日常開銷，<b>不含房貸、保費</b>：退休後還沒繳完的貸款和保單，系統會照實際年數另外扣，扣到繳完為止。</p><section class="retirement-lifestyle"><h3>退休準備摘要</h3>${lifestyleHTML()}</section>
-    <div class="row2">${sf2(it,'prepared','已準備金額','元',true)}${sf2(it,'dca','每月投入','元',true)}</div>
-    <div class="row2">${sf2(it,'ret','退休前報酬率','%')}${sf2(it,'rPost','退休後報酬率','%')}</div>${wdSegHTML(sf2(it,'wdRate','每年提領率','%'))}`}
+    h=`<h2 class="shh">🏖 退休生活</h2><p class="gs-lead">用今天的物價想像就好，系統會自動加上通膨，再扣掉勞保、勞退等收入。</p>
+    ${shSec(1,'什麼時候退休、每月要花多少',`<div class="gs-2">${shf(it,'retireAge','幾歲退休','歲','勞保一般 65 歲可以領',{bind:'retireAge'})}${shf(it,'lifeEnd','規劃到幾歲','歲','一般抓 90 歲',{bind:'lifeEnd'})}</div>
+      ${shf(it,'expM','退休後每月生活費','元','只填日常開銷，不含房貸、保費；還沒繳完的部分系統會另外算',{money:true})}
+      <section class="retirement-lifestyle"><h3>退休準備摘要</h3>${lifestyleHTML()}</section>`)}
+    ${shSec(2,'已經準備多少',`${shf(it,'prepared','已經存下的退休金','元','從前面「現在的錢」裡，打算留給退休的部分；沒有填 0',{money:true})}${shf(it,'dca','從現在起每月存','元','每月固定撥給退休的金額',{money:true})}`)}
+    ${shAdv(3,'進階假設',`通膨 ${esc(it.infl)}%・報酬 ${esc(it.ret)}%`,`<div class="gs-2">${shf(it,'infl','每年漲價','%','一般抓 2%')}${shf(it,'ret','退休前投資報酬率','%','還在工作、慢慢存的期間')}</div>
+      ${shf(it,'rPost','退休後投資報酬率','%','開始領錢以後，通常抓得比較保守')}${wdSegHTML(shf(it,'wdRate','每年從資產領幾 %','%','一般抓 4%'))}`)}`}
   else if(type==='goal'){it=S.goals.find(x=>x.id===id);if(!it)return;SH={type,id};
-    /* 目標編輯：每一格都是「標題＋輸入框＋一行說明」，分成三段 */
-    const gf=(k,l,u,hint,money)=>`<div class="gf"><label>${l}</label><div class="inp"><input type="text" ${money?'inputmode="decimal" data-money':k==='name'?'':'inputmode="decimal"'} data-sh="${k}" value="${money?fmt(it[k]):esc(it[k])}"><span class="u">${u}</span></div><small>${hint}</small></div>`;
+    const T={...GOALTXT.custom,...(GOALTXT[it.kind]||{})},multi=!!(GOALTXT[it.kind]||GOALTXT.custom).yrs;
     h=`<h2 class="shh">${(GOALK[it.kind]||GOALK.custom).icon} ${esc(it.name)||'財務目標'}</h2>
     <p class="gs-lead">用今天的價格填就好，系統會自動加上通膨，算出到時候要準備多少。</p>
-    <section class="gs-sec"><h3><span>1</span>什麼時候、要多少</h3>
-      ${gf('name','目標名稱','','例如：買房頭期款、換車、孩子出國念書')}
-      <div class="gs-2">${gf('age','幾歲要用到','歲','你那時候的年齡')}${gf('yrs','分幾年付','年','一次付清填 1')}</div>
-      ${gf('amt',num(it.yrs)>1?'每年要花多少':'需要多少錢','元',num(it.yrs)>1?'用今天的價格估，每年的金額':'用今天的價格估',true)}
-    </section>
-    <section class="gs-sec"><h3><span>2</span>已經準備多少</h3>
-      ${gf('prepared','已經存下的錢','元','專門留給這個目標的存款或投資；沒有填 0',true)}
-      ${gf('dca','從現在起每月存','元','每月固定撥給這個目標的金額',true)}
-    </section>
-    <details class="gs-sec gs-adv"><summary><span>3</span>進階假設<em>通膨 ${esc(it.infl)}%・報酬 ${esc(it.ret)}%</em></summary>
-      <div class="gs-2">${gf('infl','每年漲價','%','房價、車價等，一般抓 2%')}${gf('ret','準備期間報酬率','%','時間越短越保守')}</div>
-    </details>`}
+    ${shSec(1,'什麼時候、要多少',`${shf(it,'name','目標名稱','','例如：買房頭期款、換車、孩子出國念書')}
+      ${multi?`<div class="gs-2">${shf(it,'age',T.age||'你幾歲時要用到','歲','填你自己那時的年齡')}${shf(it,'yrs',T.yrs,'年',T.yrsH)}</div>`:shf(it,'age','你幾歲時要用到','歲','填你自己那時的年齡，不是孩子或家人的')}
+      ${shf(it,'amt',T.amt,'元',T.amtH,{money:true})}`)}
+    ${shSec(2,'已經準備多少',`${shf(it,'prepared','已經存下的錢','元','從前面「現在的錢」裡，打算撥給這個目標的部分；不是另外多出來的錢，沒有就填 0',{money:true})}
+      ${shf(it,'dca','從現在起每月存','元','從每月結餘裡，固定撥給這個目標的金額',{money:true})}`)}
+    ${shAdv(3,'進階假設',`通膨 ${esc(it.infl)}%・報酬 ${esc(it.ret)}%`,`<div class="gs-2">${shf(it,'infl','每年漲價','%','房價、車價等，一般抓 2%')}${shf(it,'ret','存錢期間投資報酬率','%','時間越短，抓得越保守')}</div>
+      ${multi?'':shf(it,'yrs','分幾年花','年','一次花完填 1（一般都是 1）')}`)}`}
   else{it=S.risks.find(x=>x.id===id);if(!it)return;SH={type,id};const k=it.kind,m=RISKK[k];
-    h=`<h2 class="shh">⚠ 風險事件</h2><p class="hint" style="margin:-4px 0 8px">${m.sub}</p>${sf2(it,'name','名稱','')}
-    <div class="row2">${sf2(it,'age','幾歲發生','歲')}${k==='death'||k==='med'||k==='market'?'<span></span>':sf2(it,'yrs',k==='ci'?'收入中斷幾年':'持續幾年','年')}</div>`;
-    if(spOn()&&k!=='market')h+=`<div class="f"><label>發生在誰身上</label><div class="seg"><button type="button" data-who="me" class="${(it.who||'me')==='me'?'on':''}">本人</button><button type="button" data-who="sp" class="${it.who==='sp'?'on':''}">${esc(SP().name)}</button></div></div>`;
-    if(k==='med'||k==='ci')h+=`<div class="row2">${sf2(it,'amt','自費醫療金額（今天的錢）','元',true)}${sf2(it,'infl','醫療通膨率','%')}</div>`;
-    if(k==='ltc')h+=`<div class="row2">${sf2(it,'amt','每月照護費（今天的錢）','元',true)}${sf2(it,'infl','通膨率','%')}</div>${sf2(it,'gov','政府長照補助（每月可抵）','元',true)}<p class="hint">失能也用這一項說明：退休前發生，這段期間的工作收入會中斷，一起算進成本。照護費參考：外籍看護薪資約 2.4 萬＋就業安定費等，約 3 萬／月（勞動部 114 年）；國人不健康存活約 7.9 年（衛福部 113 年）。長照 2.0／3.0 照顧及專業服務依失能等級每月 10,020～36,180 元，一般戶自付 16%；聘外籍看護的家庭可用額度較少，請依實際情況填。</p>`;
-    if(k==='death')h+=`${sf2(it,'infl','通膨率','%')}${(it.who||'me')==='me'||!spOn()?`<label class="chk" style="margin:4px 0 8px"><input type="checkbox" data-racc="1" ${it.acc?'checked':''}> 意外身故（意外險也會理賠${S.prot.acc.on?' '+wan(S.prot.acc.amt):'，目前沒有意外險'}）</label>`:''}<p class="hint">缺口＝那一年的負債餘額＋（年生活支出 − 另一半的收入）× 家庭責任年數（最小的孩子到 22 歲，沒有孩子用 ${S.refs.lifeYears} 年）。</p>`;
-    if(k==='market')h+=sf2(it,'amt','累積型資產當年報酬','%');
-    if(m.ins)h+=`<div class="f"><label>缺口怎麼補</label><div class="seg"><button type="button" data-fund="ins" class="${it.fund==='ins'?'on':''}">用保險槓桿</button><button type="button" data-fund="asset" class="${it.fund!=='ins'?'on':''}">用資產支付</button></div></div>
-      ${it.fund==='ins'?`<div class="row2">${sf2(it,'prem0','第一年保費','元',true)}${sf2(it,'premG','保費每年成長（自然費率）','%')}</div><p class="hint">自然費率保費會隨年齡逐年變貴，這裡用固定成長率估算；實際保費以商品費率表為準。</p>`:''}`;
-    else h+=`<p class="hint">這個風險不能用保險轉嫁，只能用資產支付。</p>`}
+    const yrsF=k==='ci'?shf(it,'yrs','沒辦法工作幾年','年','治療、休養期間沒有工作收入的年數')
+      :k==='ltc'?shf(it,'yrs','需要照顧幾年','年','國人平均約 7.9 年')
+      :k==='unemp'?shf(it,'yrs','沒有收入幾年','年','找到下一份工作前的時間'):'';
+    const who=spOn()&&k!=='market'?`<div class="f"><label>發生在誰身上</label><div class="seg"><button type="button" data-who="me" class="${(it.who||'me')==='me'?'on':''}">本人</button><button type="button" data-who="sp" class="${it.who==='sp'?'on':''}">${esc(SP().name)}</button></div></div>`:'';
+    let cost='';
+    if(k==='med'||k==='ci')cost=shf(it,'amt','自費醫療費要多少','元','健保不給付的部分，例如自費藥物、新式手術；用今天的價格估',{money:true});
+    if(k==='ltc')cost=shf(it,'amt','每月照護費','元','請外籍看護大約每月 3 萬',{money:true})+shf(it,'gov','政府長照補助（每月）','元','長照 2.0 每月可補助的金額，不確定填 0',{money:true})+'<p class="gs-note">退休前發生的話，這段期間的工作收入也會停掉，系統會一起算進去。長照 2.0 依失能等級每月補助約 1～3.6 萬，一般家庭自付 16%；請外籍看護的家庭可用額度較少。</p>';
+    if(k==='death')cost=`${(it.who||'me')==='me'||!spOn()?`<label class="chk" style="margin:0 0 10px"><input type="checkbox" data-racc="1" ${it.acc?'checked':''}> 如果是意外（意外險也會賠${S.prot.acc.on?' '+wan(S.prot.acc.amt):'，目前沒有意外險'}）</label>`:''}<p class="gs-note">家人需要的錢＝那時還沒還完的貸款＋家人每年生活費（扣掉另一半的收入）× 要照顧的年數（照顧到最小的孩子 22 歲；沒有孩子算 ${S.refs.lifeYears} 年）。</p>`;
+    if(k==='unemp')cost='<p class="gs-note">這段期間的工作收入會停掉，系統會自動算出少了多少。</p>';
+    if(k==='market')cost=shf(it,'amt','那一年投資虧幾 %','%','例如跌 25% 就填 -25');
+    const fund=m.ins?`<div class="seg"><button type="button" data-fund="ins" class="${it.fund==='ins'?'on':''}">用保險支付</button><button type="button" data-fund="asset" class="${it.fund!=='ins'?'on':''}">用自己的存款</button></div>
+      ${it.fund==='ins'?`<div style="margin-top:12px">${shf(it,'prem0','第一年保費','元','買保險補這個缺口，第一年大約要繳多少',{money:true})}</div>`:'<p class="gs-note">發生時直接從存款拿錢出來付。</p>'}`
+      :'<p class="gs-note">這種狀況沒辦法買保險轉嫁，只能用自己的存款支付。</p>';
+    const advBody=`${k==='market'||k==='unemp'?'':shf(it,'infl',k==='med'||k==='ci'?'醫療費每年漲價':'每年漲價','%','醫療費通常漲得比物價快，一般抓 3%')}${m.ins&&it.fund==='ins'?shf(it,'premG','保費每年變貴幾 %','%','一年一約的保險，年紀越大越貴，一般抓 4～7%'):''}`;
+    h=`<h2 class="shh">⚠ ${esc(it.name)||'風險事件'}</h2><p class="gs-lead">${m.sub}。先估算萬一發生要花多少，再看錢從哪裡來。</p>
+    ${shSec(1,'什麼事、什麼時候',`${shf(it,'name','名稱','','')}${yrsF?`<div class="gs-2">${shf(it,'age','你幾歲時發生','歲','只是用來估算')}${yrsF}</div>`:shf(it,'age','你幾歲時發生','歲','只是用來估算')}${who}`)}
+    ${cost?shSec(2,'要花多少錢',cost):''}
+    ${shSec(cost?3:2,'錢從哪裡來',fund)}
+    ${advBody?shAdv(cost?4:3,'進階假設',`${k==='market'||k==='unemp'?'':`漲價 ${esc(it.infl)}%`}${m.ins&&it.fund==='ins'?`${k==='market'||k==='unemp'?'':'・'}保費 +${esc(it.premG)}%／年`:''}`,advBody):''}`}
   $('sheetBody').innerHTML=h+`<div class="shres" id="shRes"></div>`;$('sheetDel').hidden=type==='retire';
   sheetResult();$('sheet').hidden=false;SH.t=Date.now()}
 function resBox(items){return `<div class="cmp3">${items.map(x=>`<div class="cmpbox${x.cls?' '+x.cls:''}"><span>${x.l}</span><b>${x.v}</b>${x.s?`<span>${x.s}</span>`:''}</div>`).join('')}</div>`}
 function sheetResult(){const el=$('shRes');if(!el||!SH)return;let h='';
-  if(SH.type==='retire'){const c=calcRetire();
-    h=resBox([{l:`應備（${S.retireAge} 歲時）`,v:wan(c.need),s:`退休第一年每月 ${fmt(c.first)}，社保月領 ${fmt(c.ben)}`},{l:'已備',v:wan(c.have),s:`其他流動資產 ${wan(c.gen)}＋已準備 ${wan(c.fvP)}＋每月投入 ${wan(c.fvM)}`},{l:'缺口',v:c.gap>0?wan(c.gap):'已足夠',cls:c.gap>0?'bad':'good',s:c.gap>0?(Number.isFinite(c.addM)?`每月需再加碼 ${fmt(Math.ceil(c.addM))} 元`:'需一次補足'):`準備度 ${Math.round(c.ready*100)}%`}])+
-    `<p class="hint">應備以退休 ${c.N} 年的各年度收支計算。先按退休後報酬率 ${S.retire.rPost}% 折算到退休時，再取各年度的最高累計缺口。已備＝退休專款（已準備＋每月投入）＋退休那年其他流動資產（現金、確定型、累積型，已先扣掉退休後才發生的目標缺口），和全生涯圖用同一套資產。${c.carry>0?`其中退休後還要繳的房貸、保費，折算約 <b>${wan(c.carry)}</b>（退休第一年每月 ${fmt(c.carry1)} 元）。`:''}退休第一年每月還差 <b>${fmt(c.netM)}</b> 元。</p>${wdNoteHTML()}`}
-  else if(SH.type==='goal'){const it=S.goals.find(x=>x.id===SH.id);if(!it)return;const c=calcGoal(it);
-    const adv=document.querySelector('#sheetBody .gs-adv em');if(adv)adv.textContent=`通膨 ${num(it.infl)}%・報酬 ${num(it.ret)}%`;
-    h=resBox([{l:`應備（${it.age} 歲時）`,v:wan(c.need),s:num(it.yrs)>1?`第一年 ${wan(c.first)}，共 ${it.yrs} 年`:`通膨後 ${wan(c.first)}`},{l:'已備',v:wan(c.have),s:`已準備 ${wan(c.fvP)}＋每月投入 ${wan(c.fvM)}`},{l:'缺口',v:c.gap>0?wan(c.gap):'已足夠',cls:c.gap>0?'bad':'good',s:c.gap>0?(isFinite(c.addM)?`每月需再加碼 ${fmtUp(c.addM)} 元`:'需要一次補足'):`準備度 ${Math.round(c.ready*100)}%`}])}
+  const advEm=t=>{const e=document.querySelector('#sheetBody .gs-adv em');if(e)e.textContent=t};
+  if(SH.type==='retire'){const c=calcRetire();advEm(`通膨 ${num(S.retire.infl)}%・報酬 ${num(S.retire.ret)}%`);
+    h=resBox([{l:`到 ${S.retireAge} 歲要準備`,v:wan(c.need),s:`退休第一年每月要 ${fmt(c.first)} 元，勞保勞退等每月 ${fmt(c.ben)} 元`},{l:'照目前會有',v:wan(c.have),s:`其他存款 ${wan(c.gen)}＋已存 ${wan(c.fvP)}＋每月存 ${wan(c.fvM)}（含報酬）`},{l:c.gap>0?'還差':'已經夠了',v:c.gap>0?wan(c.gap):'✓',cls:c.gap>0?'bad':'good',s:c.gap>0?(Number.isFinite(c.addM)?`每月要多存 ${fmt(Math.ceil(c.addM))} 元`:'要一次補足'):`準備了 ${Math.round(c.ready*100)}%`}])+
+    `<details class="rc2-how"><summary>這些數字怎麼算的？</summary><p class="hint">「要準備」是把退休後每一年的生活費、扣掉勞保勞退等收入後，以退休後報酬率 ${S.retire.rPost}% 折算回退休那一年。「會有」＝專門存的退休金（已存＋每月存）＋退休那年其他可動用的存款與投資（已先扣掉其他目標要用的錢），和全生涯圖用同一套數字。${c.carry>0?`其中退休後還要繳的房貸、保費，約 <b>${wan(c.carry)}</b>（退休第一年每月 ${fmt(c.carry1)} 元）。`:''}退休第一年每月還差 <b>${fmt(c.netM)}</b> 元。</p></details>${wdNoteHTML()}`}
+  else if(SH.type==='goal'){const it=S.goals.find(x=>x.id===SH.id);if(!it)return;const c=calcGoal(it);advEm(`通膨 ${num(it.infl)}%・報酬 ${num(it.ret)}%`);
+    h=resBox([{l:`到 ${it.age} 歲要準備`,v:wan(c.need),s:num(it.yrs)>1?`第一年 ${wan(c.first)}，共 ${it.yrs} 年（已加通膨）`:'已加上通膨'},{l:'照目前會有',v:wan(c.have),s:`已存 ${wan(c.fvP)}＋每月存 ${wan(c.fvM)}（含報酬）`},{l:c.gap>0?'還差':'已經夠了',v:c.gap>0?wan(c.gap):'✓',cls:c.gap>0?'bad':'good',s:c.gap>0?(isFinite(c.addM)?`每月要多存 ${fmtUp(c.addM)} 元`:'要一次補足'):`準備了 ${Math.round(c.ready*100)}%`}])}
   else{const it=S.risks.find(x=>x.id===SH.id);if(!it)return;const c=calcRisk(it);
-    h=resBox([{l:`事件成本（${it.age} 歲，含通膨）`,v:wan(c.cost)},{l:'現有保障可理賠',v:wan(c.exist)},{l:'缺口',v:c.gap>0?wan(c.gap):'沒有缺口',cls:c.gap>0?'bad':'good'}]);
-    if(c.gap>0)h+=c.fund==='ins'?`<div class="callout"><b>用保險槓桿</b>：補 ${wan(c.cover)} 保額。從現在繳到 ${it.age} 歲前，共 ${c.n} 年，保費合計約 <b>${wan(c.prem)}</b>${c.n?`（最後一年約 ${fmt(c.lastPrem)} 元）`:''}，槓桿約 <b>${c.lev?c.lev.toFixed(1):'—'} 倍</b>。</div>`
-      :`<div class="callout"><b>用資產支付</b>：事件發生時要從資產拿出 <b>${wan(c.gap)}</b>，會直接反映在全生涯圖的資產線。</div>`}
+    advEm([it.kind==='market'||it.kind==='unemp'?'':`漲價 ${num(it.infl)}%`,RISKK[it.kind]?.ins&&it.fund==='ins'?`保費 +${num(it.premG)}%／年`:''].filter(Boolean).join('・'));
+    h=resBox([{l:`${it.age} 歲時要花`,v:wan(c.cost),s:'已加上通膨'},{l:'現在的保單可以賠',v:wan(c.exist)},{l:c.gap>0?'還差':'保障夠了',v:c.gap>0?wan(c.gap):'✓',cls:c.gap>0?'bad':'good'}]);
+    if(c.gap>0)h+=c.fund==='ins'?`<div class="callout"><b>用保險支付</b>：補買 ${wan(c.cover)} 的保障。從現在繳到 ${it.age} 歲前，共 ${c.n} 年，保費加起來約 <b>${wan(c.prem)}</b>${c.n?`（最後一年約 ${fmt(c.lastPrem)} 元）`:''}。等於每 1 塊錢保費，換到約 <b>${c.lev?c.lev.toFixed(1):'—'} 塊</b>的保障。實際保費以保險公司的費率為準。</div>`
+      :`<div class="callout"><b>用自己的存款</b>：發生那一年要從存款拿出 <b>${wan(c.gap)}</b>，全生涯圖的資產線會往下掉。</div>`}
   if(SH.type!=='risk')h+=allocWarnHTML();
   el.innerHTML=h}
 function closeSheet(){$('sheet').hidden=true;SH=null;save();renderGantt();renderTlSide();if(S.tab==='model')renderModel()}

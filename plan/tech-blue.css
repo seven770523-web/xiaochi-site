@@ -266,6 +266,11 @@ body.guided-entry { display:block; height:auto; min-height:100%; overflow:visibl
 .gf > small { display:block; margin-top:4px; color:#6b7b8c; font-size:.78rem; line-height:1.45; }
 .gf .fx-wan { position:absolute; top:1px; right:2px; margin:0; }
 .gs-2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 10px; }
+.gs-note { margin:0 0 12px; color:#5b6b7d; font-size:.82rem; line-height:1.6; }
+.gs-sec > .seg { margin-bottom:12px; }
+.gs-sec .f { margin-bottom:12px; }
+.gs-sec .retirement-lifestyle { margin:0 0 12px; }
+#sheetBody .shres .cmpbox > span:first-child { font-weight:700; }
 /* 看結果下方三張流程卡：每月投資與存款 → 退休後錢從哪來 → 下一步補資料 */
 .flow-card { margin:16px 0; padding:18px 16px; border:1px solid #dbe4ef; border-radius:20px; background:#fff; box-shadow:0 10px 28px -20px #13283f66; }
 .flow-card > .vcard { margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
