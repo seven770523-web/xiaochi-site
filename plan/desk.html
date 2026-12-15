@@ -860,9 +860,9 @@ body.casesopen{overflow:hidden}
 <link rel="stylesheet" href="tech-blue.css?v=skin14">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
-<script src="lead.js?v=8"></script>
+<script src="lead.js?v=9"></script>
 <script src="advice-lib.js?v=r3"></script>
-<script src="entry-fx.js?v=fx5" defer></script>
+<script src="entry-fx.js?v=fx6" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小漆學長">
 <meta property="og:title" content="免費財務體檢｜每個月剩下的錢，能帶你走多遠？">
@@ -1840,8 +1840,10 @@ function drawFlows(){const bd=$('board'),svg=$('flows'),R=bd.getBoundingClientRe
   svg.innerHTML=s}
 
 /* ===== 側欄 ===== */
+/* 客戶自己填的全新規劃、還沒動過年齡：年齡欄留空，避免照用預設的 35 歲（舊資料有輸入過收支就當作已填） */
+const ageBlank=()=>entryMode&&!ADVISOR&&!S.ageSet&&!(num(S.simpleInc)>0)&&!Object.hasOwn(curCase()||{},'exampleReturn');
 function fld(bind,label,unit,v,o={}){const money=unit==='元'||unit==='元／月';
-  return `<div class="f"><label>${label}</label><div class="inp"><input type="text" inputmode="decimal" aria-label="${esc(label)}" data-bind="${bind}" ${money?'data-money':''} value="${money?fmt(v):v}"><span class="u">${unit}</span></div>${o.hint?`<div class="hint">${o.hint}</div>`:''}</div>`}
+  return `<div class="f"><label>${label}</label><div class="inp"><input type="text" inputmode="decimal" aria-label="${esc(label)}" data-bind="${bind}" ${money?'data-money':''} value="${money&&v!==''?fmt(v):v}"${o.ph?` placeholder="${esc(o.ph)}"`:''}><span class="u">${unit}</span></div>${o.hint?`<div class="hint">${o.hint}</div>`:''}</div>`}
 function stepperFld(bind,label,v,step){return `<div class="f"><label>${label}</label><div class="stepper"><button type="button" data-inc="${bind}" data-d="${-step}">−</button><div class="inp"><input type="text" inputmode="decimal" data-bind="${bind}" data-money value="${fmt(v)}"><span class="u">元／月</span></div><button type="button" data-inc="${bind}" data-d="${step}">＋</button></div></div>`}
 const PC={have:'#8e6bb5',plan:'#c9b2e3'};
 function premRow(k){const p=S.prot[k];return `<div class="row2">${fld(`prot.${k}.prem`,'已備：年繳保費','元',p.prem)}${fld(`prot.${k}.payTo`,'繳到幾歲','歲',p.payTo)}</div>`}
@@ -1865,7 +1867,7 @@ function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
   const sur=surplusM();
   if(st===1){h+=`<h2>① 簡易版收支</h2><p class="lead">先填兩個數字就好：每月大概進來多少、出去多少。</p>
     <div class="entry-simple-fields">${entryMode&&!S.entryFull?`
-      ${fld('age','你今年幾歲','歲',S.age,{hint:'退休倒數，從這裡開始算。'})}
+      ${ageBlank()?fld('age','你今年幾歲','歲','',{ph:`例如 ${S.age}`,hint:'請填你的實際年齡，退休倒數從這裡開始算。'}):fld('age','你今年幾歲','歲',S.age,{hint:'退休倒數，從這裡開始算。'})}
       <div class="row2">${fld('simpleInc','每月實際入帳的收入','元',S.simpleInc)}${fld('simpleExp','每月生活開銷（貸款先不算）','元',S.simpleExp)}</div>
       <p class="hint">看存摺入帳金額就好，收入不固定就抓近 3 個月平均。開銷包含吃、住、交通、保費；房貸車貸在下面另外填。</p>
       <div class="entry-cash-result" id="entryCashResult" aria-live="polite"></div><div id="entryCashVisual"></div>`: `${stepperFld('simpleInc',spOn()?'月收入（家庭，含配偶）':'月收入',S.simpleInc,5000)}${chipsHTML('simpleInc',[40000,65000,100000,150000],v=>({40000:'3～5 萬',65000:'5～8 萬',100000:'8～12 萬',150000:'12 萬以上'})[v])}
@@ -2685,10 +2687,10 @@ function updateEntryRetireEstimate(){
     : `${period}填入退休預算後，即可試算每月需要準備多少。`;
 }
 
-/* 退休生活費不知道填多少：一鍵帶入常見的估法 */
+/* 退休生活費不知道填多少：以現在的月收入為基準（一樣或更高）——退休後時間變多，旅遊、醫療、照顧的花費也會增加 */
 function retireBudgetChips(){
-  const now=nonLoanExpM(),r1000=v=>Math.round(v/1000)*1000;
-  const opts=[...(now>0?[['和現在生活費一樣',r1000(now)],['現在的 8 成',r1000(now*.8)]]:[]),['每月 3 萬',30000],['每月 5 萬',50000]];
+  const inc=incM(),r1000=v=>Math.round(v/1000)*1000;
+  const opts=[...(inc>0?[['和現在月收入一樣',r1000(inc)],['月收入的 1.2 倍',r1000(inc*1.2)]]:[]),['每月 5 萬',50000],['每月 8 萬',80000]];
   return `<div class="entry-budget-chips" role="group" aria-label="快速帶入退休生活費"><span>不確定？點一個先算</span>${opts.map(([l,v])=>`<button class="tbtn sm${num(S.retire.expM)===v?' on':''}" type="button" data-setp="retire.expM" data-val="${v}">${l}${l.startsWith('每月')?'':`（${fmt(v)}）`}</button>`).join('')}</div>`;
 }
 function renderTlSide(){const el=$('tlSide');
@@ -3016,7 +3018,10 @@ function healthItems(){const inc=incM(),exp=expM(),em=calcEmerg(),L=[];
     txt:exp<=0?'先輸入每月支出':em.gap>0?`目標 ${S.emerg.months} 個月，還缺 ${wan(em.gap)}`:`已達 ${S.emerg.months} 個月的目標`,go:'board',step:2});
   let nd=0,cv=0;const weak=[];for(const k of ['life','ci','med','ltc']){const n=protNeed(k),v=protValue(k);if(n>0){nd+=n;cv+=Math.min(v,n);if(v<n*.9)weak.push(PROT[k].name)}}
   const pr=nd?cv/nd:0;
-  L.push({k:'prot',icon:'☂️',t:'保障',lv:nd<=0?'n':pr>=.9?'g':pr>=.6?'y':'r',big:nd?`到位 ${pc100(pr)}`:'待填需求',txt:!nd?'先確認保障需求':weak.length?`還不夠：${weak.join('、')}`:'主要保障都到位',go:'board',step:3});
+  /* 客戶自己填、還沒填任何保單：不顯示 0% 和缺口（沒問就說不夠，像在推銷），改成見面一起看 */
+  const noPol=!ADVISOR&&!['life','ci','med','acc','ltc'].some(k=>S.prot?.[k]?.on&&protValue(k)>0);
+  if(noPol)L.push({k:'prot',icon:'☂️',t:'保障',lv:'n',big:'還沒填保單',txt:'見面時帶保單，一起看',go:'board',step:3});
+  else L.push({k:'prot',icon:'☂️',t:'保障',lv:nd<=0?'n':pr>=.9?'g':pr>=.6?'y':'r',big:nd?`到位 ${pc100(pr)}`:'待填需求',txt:!nd?'先確認保障需求':weak.length?`還不夠：${weak.join('、')}`:'主要保障都到位',go:'board',step:3});
   let gn=0,gh=0,gg=0,gc=0;for(const g of S.goals){const c=calcGoal(g);gn+=c.need;gh+=Math.min(c.have,c.need);gg+=c.gap;if(c.gap>0)gc++}
   const gr=gn?gh/gn:1;
   L.push({k:'goal',icon:'🎯',t:'財務目標',lv:!S.goals.length?'n':gg<=0?'g':gr>=.7?'y':'r',big:S.goals.length?`準備 ${pc100(gr)}`:'還沒設定',
@@ -3029,8 +3034,8 @@ function healthItems(){const inc=incM(),exp=expM(),em=calcEmerg(),L=[];
   L.push({k:'debt',icon:'🏠',t:'負債',lv:dT<=0?'g':inc<=0?'n':bur<=.3&&dr<=.4?'g':bur<=.4&&dr<=.7?'y':'r',big:dT<=0?'沒有負債':inc>0?`還款占收入 ${pc100(bur)}`:'待填收入',
     txt:dT<=0?'不用擔心還款壓力':`負債 ${wan(dT)}，占總資產 ${pc100(dr)}`,go:'board',step:4});
   const E=calcEstate(),cash=E.liq+E.lifeOut+(E.insOut||0);
-  L.push({k:'legacy',icon:'🌳',t:'傳承',lv:E.tax<=0?'g':cash>=E.tax?'y':'r',big:E.tax?`估算 ${wan(E.tax)}`:'模型估算為 0',
-    txt:E.tax?(cash>=E.tax?`${E.A} 歲發生時，家人有現金可以繳`:`${E.A} 歲發生時現金不夠繳稅，可能要賣房`):`以 ${E.A} 歲發生繼承估算`,go:'legacy'});
+  L.push({k:'legacy',icon:'🌳',t:'傳承',lv:E.tax<=0?'g':cash>=E.tax?'y':'r',big:E.tax?`遺產稅約 ${wan(E.tax)}`:'不用繳遺產稅',
+    txt:E.tax?(cash>=E.tax?`${E.A} 歲發生時，家人有現金可以繳`:`${E.A} 歲發生時現金不夠繳稅，可能要賣房`):'目前資產在免稅額以內',go:'legacy'});
   return L}
 
 /* 財務比率 */
@@ -3403,7 +3408,7 @@ function instantAnswer(){
         acts.push({k:'ret',t:`退休：每月要存 ${fmt(need)} 元，比${lowEm?'存完預備金後剩下的':'現在的'}結餘多`,d:`${avail>0?`每月還差約 ${fmt(r100(need-avail))} 元。`:''}比較實際的作法是組合調整${alt.length?'，例如：'+alt.join('；'):''}，或想辦法提高收入。`})}}
     if(budget<nonLoanExpM()*.5)notes.push(`退休生活費只填了現在生活費的 ${pct(budget/nonLoanExpM())}；如果低估，退休缺口也會被低估。`);
   }else if(!hasBudget&&sur>=0){flag('info',`每月結餘約 ${fmt(sur)} 元。填上退休後的生活費，就能看出夠不夠退休。`);
-    acts.push({k:'ret',t:'填退休後每月想花多少',d:'不確定的話，先用「現在生活費的 8 成」試算就好，之後隨時可以改。'})}
+    acts.push({k:'ret',t:'填退休後每月想花多少',d:'不確定的話，先用「和現在月收入一樣」試算就好，之後隨時可以改。'})}
 
   /* 8. 次要提醒；都很好時給一個能做的事 */
   acts.push(...minor);
@@ -3429,15 +3434,26 @@ function instantAnswer(){
   }
   return {tone,head,acts:acts.slice(0,3),notes};
 }
+/* 客戶已經填了「每月再存入」：上面的分配改照他自己的數字說，不另外給一套分法，免得同一頁出現兩種 */
+function ownAllocPlan(a){
+  const A=S.alloc||{},saved=num(A.certain)+num(A.grow)+num(A.income),sur=surplusM();
+  if(!a.plan||!(saved>0)||!(sur>0)||saved>sur)return a.plan;
+  const rc=calcRetire(),need=num(S.retire.expM)>0&&rc.gap>0&&isFinite(rc.addM)?Math.ceil(rc.addM/100)*100:0,em=calcEmerg(),rest=sur-saved;
+  /* calcRetire 的 addM 是「在現在的存法之外，還要每月多存」 */
+  const parts=[{key:'ret',label:'已經在存',amt:saved,why:num(S.retire.expM)>0?(need?`照這樣存，退休還差一些`:'照這樣存，退休缺口已經補上'):'照你填的每月再存入'}];
+  if(rest>0)parts.push({key:em.gap>0?'em':'goal',label:'留在戶頭',amt:rest,why:em.gap>0?`先存到 ${S.emerg.months} 個月生活費（還差約 ${wan(em.gap)}）`:need?`其中 ${fmt(Math.min(need,rest))} 元可以轉去存退休`:'換屋、進修、旅行、孩子教育，各自分開存'});
+  const after=need?(rest>=need?`每月從留在戶頭的錢多轉 ${fmt(need)} 元去存退休，就能補上缺口。`:`退休每月還要多存 ${fmt(need)} 元，比留在戶頭的錢多，見面時一起看怎麼調整。`):'';
+  return {parts,after,own:true};
+}
 function instantAnswerHTML(){
-  const a=instantAnswer();
+  const a=instantAnswer();a.plan=ownAllocPlan(a);
   return `<section class="instant-answer tone-${a.tone}" aria-labelledby="iaHead">
     <p class="ia-kicker">依你填的數字，快速結論${a.profile?`<span class="ia-type">${a.profile.name}</span>`:''}</p>
     <h2 id="iaHead">${a.head}</h2>
     ${a.ratios?`<div class="ia-ratios">${a.ratios.map(r=>`<div class="ia-ratio" style="--rc:${r.color}"><span class="ia-rl">${r.label}</span><b>${r.value}</b><i class="ia-bar"><em style="width:${r.bar}%"></em></i><span class="ia-lv">${r.level}</span><small>${r.bench}</small></div>`).join('')}</div>`:''}
     ${a.now?`<div class="ia-now"><span>這個月先做一件事</span><p>${a.now}</p></div>`:''}
     ${a.plan&&a.plan.parts.length?(()=>{const tot=a.plan.parts.reduce((s,p)=>s+p.amt,0),C={em:'#2e7d5b',debt:'#c0392b',ret:'#2f6fae',goal:'#c9a24e'};
-      return `<div class="ia-plan"><p class="ia-sub">每月結餘 ${fmt(tot)} 元，建議這樣分</p><div class="ia-stack">${a.plan.parts.map(p=>`<i style="width:${p.amt/tot*100}%;background:${C[p.key]}"></i>`).join('')}</div>
+      return `<div class="ia-plan"><p class="ia-sub">每月結餘 ${fmt(tot)} 元，${a.plan.own?'照你填的這樣分':'建議這樣分'}</p><div class="ia-stack">${a.plan.parts.map(p=>`<i style="width:${p.amt/tot*100}%;background:${C[p.key]}"></i>`).join('')}</div>
       <ul>${a.plan.parts.map(p=>`<li><i style="background:${C[p.key]}"></i><b>${p.label}</b><em>${fmt(p.amt)} 元</em><span>${p.why}</span></li>`).join('')}</ul>${a.plan.after?`<p class="ia-after">${a.plan.after}</p>`:''}</div>`})():''}
     ${a.ratios?`<p class="ia-sub">給你的建議（${a.band}）</p>`:''}
     ${a.acts.length?`<ol class="ia-acts">${a.acts.map(x=>`<li><b>${x.t}</b><span>${x.d}</span></li>`).join('')}</ol>`:''}
@@ -4287,7 +4303,7 @@ function reportHTML(o={}){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=h
   const steps=nextSteps(H);
   page('一、財務健康檢查','六個燈號一眼看出哪裡健康、哪裡要補強。',`${entryScopeNote()}${lightsHTML(H,false)}
     ${rCards([{l:'每月結餘',v:fmt(sur)+' 元',c:sur<0?'bad':'good'},{l:'儲蓄率',v:inc>0?rPct(sur/inc):'—',s:'建議 20% 以上'},{l:'淨值',v:wan(net),c:net<0?'bad':''},{l:sim.depleted!=null?'資產用完的年齡':`${S.lifeEnd} 歲時資產`,v:sim.depleted!=null?sim.depleted+' 歲':wan(last),c:sim.depleted!=null?'bad':'good'}])}
-    <h3 class="rh3">最優先要做的事</h3>${steps.length?`<div class="nsteps">${steps.map((n,i)=>`<div><span class="nn">${i+1}</span><div><b>${n.icon} ${esc(n.t)}</b><small>${esc(n.d)}</small></div></div>`).join('')}</div>`:'<p class="rbig good">六個燈都很健康，建議每年檢查一次。</p>'}`);
+    <h3 class="rh3">最優先要做的事</h3>${steps.length?`<div class="nsteps">${steps.map((n,i)=>`<div><span class="nn">${i+1}</span><div><b>${n.icon} ${esc(n.t)}</b><small>${esc(n.d)}</small></div></div>`).join('')}</div>`:H.some(h=>h.lv==='n')?'<p class="rbig good">目前沒有要馬上處理的；還沒填的項目，見面時一起看。</p>':'<p class="rbig good">六個燈都很健康，建議每年檢查一次。</p>'}`);
 
   /* 2 每月收支 */
   page('二、每月的錢從哪來、去哪裡','收入像一艘進港的貨船，支出是把貨載走的小船，倉庫裡留下的才是能準備未來的錢。',`${bucketHTML(inc,exp)}
@@ -4470,7 +4486,7 @@ function caseCreate(f){caseFlush();const from=f.from;let d=from==='guided-exampl
   const c=caseNew(f.name,d);Object.assign(c,{stage:f.stage,next:f.next,contact:f.contact,note:f.note});
   if(from==='guided-example')c.exampleReturn=CS.cur;
   CS.list.push(c);
-  S=d;normalize();c.data=S;CS.cur=c.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}c.snap=snapOf();csSave();init();casesClose();caseLockBar();toast(`已新增 ${c.name}，從第 ① 步開始輸入`)}
+  S=d;normalize();c.data=S;CS.cur=c.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}c.snap=snapOf();csSave();init();casesClose();caseLockBar();if(!entryMode||ADVISOR)toast(`已新增 ${c.name}，從第 ① 步開始輸入`)}
 function caseDup(id){caseFlush();const o=CS.list.find(x=>x.id===id);if(!o)return;const c=caseNew(o.name+'（複本）',clone(o.data));c.data.client=c.name;Object.assign(c,{stage:o.stage,contact:o.contact,note:o.note,snap:o.snap,age:o.age});CS.list.push(c);csSave();renderCases();toast('已複製')}
 function caseDel(id){const c=CS.list.find(x=>x.id===id);if(!c)return;
   if(!confirm(`要刪除「${c.name}」這份規劃嗎？\n\n裡面所有試算資料都會刪除，無法復原。`))return;
@@ -4704,6 +4720,8 @@ function updatePlanningAge(el){
   const field=el.dataset.bind;
   const raw=el.value.trim();
   const value=Number(raw);
+  /* 客戶還沒填年齡就離開欄位：維持空白，不跳錯誤 */
+  if(field==='age'&&raw===''&&ageBlank())return;
   const [min,max]=field==='age'?[18,90]:field==='retireAge'?[S.age,100]:[S.retireAge+1,110];
   if(!/^\d+$/.test(raw)||!Number.isInteger(value)||value<min||value>max){
     el.value=S[field];
@@ -4711,7 +4729,7 @@ function updatePlanningAge(el){
     return;
   }
   const priorRetire=S.retireAge,priorEnd=S.lifeEnd;
-  S[field]=value;
+  S[field]=value;if(field==='age')S.ageSet=true;
   S.retireAge=Math.max(S.age,S.retireAge);
   S.lifeEnd=Math.max(S.retireAge+1,S.lifeEnd);
   const adjusted=[];
@@ -5388,7 +5406,8 @@ function setupEntryNav(){
   $('entryFooter').hidden=false;
   $('entryTrail').onclick=e=>{const button=e.target.closest('[data-entry-jump]');if(button)openEntryPage(Number(button.dataset.entryJump))};
   $('entryPrevious').onclick=()=>openEntryPage(entryIndex(entryPages())-1);
-  $('entryNext').onclick=()=>S.entryFull?openEntryPage(entryPages().length-1):openEntryPage(entryIndex(entryPages())+1);
+  $('entryNext').onclick=()=>{const a=document.querySelector('input[data-bind="age"]');if(a&&!a.value.trim()&&ageBlank()){a.focus();a.scrollIntoView({block:'center'});toast('先填你今年幾歲，退休要準備多少才算得準');return}
+    S.entryFull?openEntryPage(entryPages().length-1):openEntryPage(entryIndex(entryPages())+1)};
   $('entrySkip').onclick=()=>openEntryPage(entryIndex(entryPages())+1);
   $('entryResult').onclick=()=>openEntryPage(entryPages().length-1);
   $('entryCashMode').onchange=e=>{

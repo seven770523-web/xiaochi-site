@@ -153,7 +153,7 @@
   const TIP = {
     cash: '很多人第一次算，都會發現開銷比想像中多一點。很正常，先抓大概，之後隨時能改。',
     assets: '預備金是你的安全網。先確定它夠厚，再談投資，順序不要反過來。',
-    retirement: '很多上班族會抓現在生活費的 7～8 成；想多旅行、多陪家人，就往上加一點。'
+    retirement: '退休後時間變多，旅行、醫療、照顧的花費也會跟著增加；建議抓和現在的月收入一樣，甚至更高。'
   };
   function skin() {
     if (!document.body.classList.contains('entry-core')) return;

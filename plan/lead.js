@@ -25,6 +25,8 @@
 #leadForm .lf-sum{margin:-4px 0 10px 26px;padding:8px 10px;border-radius:10px;background:#f5f8fb;font-size:.82rem;color:#4b5d70;line-height:1.6}
 #leadForm .lf-go{width:100%;min-height:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#f3dfae,#d9b56c 60%,#c9a24e);color:#10233a;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 10px 22px -10px #c9a24ee6}
 #leadForm .lf-go:disabled{opacity:.6;cursor:progress}
+#leadForm .lf-chk.lf-need{outline:2px solid #d93025;outline-offset:3px;border-radius:8px;background:#fdecea;animation:lfShake .35s}
+@keyframes lfShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 #leadForm .lf-msg{min-height:1.2em;margin:8px 0 0;font-size:.88rem;color:#b3261e}
 #leadForm .lf-act{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:.88rem}
 #leadForm .lf-act button{border:0;background:none;color:#4b5d70;font:inherit;cursor:pointer;padding:6px 0}
@@ -76,7 +78,13 @@
     if (age && (+age < 18 || +age > 100)) { msg.textContent = '年齡請填 18 到 100 之間。'; f.age.focus(); return; }
     const email = f.email ? f.email.value.trim() : '';
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Email 格式好像不對，再確認一下（也可以不填）。'; f.email.focus(); return; }
-    if (!f.agree.checked) { msg.textContent = '請勾選同意，小漆才能打給你。'; return; }
+    if (!f.agree.checked) {
+      msg.textContent = '請勾選上面框起來的「我同意」，小漆才能打給你。';
+      const lab = f.agree.closest('label'); lab.classList.add('lf-need');
+      lab.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.agree.focus({ preventScroll: true });
+      f.agree.addEventListener('change', () => lab.classList.remove('lf-need'), { once: true });
+      return;
+    }
     const note = [opts.topic || '', email ? 'Email：' + email : '', f.withsum && f.withsum.checked ? (opts.numbers || []).join('；') : ''].filter(Boolean).join('｜');
     go.disabled = true; msg.textContent = '';
     try {
