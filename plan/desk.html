@@ -2692,7 +2692,9 @@ function updateEntryRetireEstimate(){
 /* 退休生活費不知道填多少：以現在的月收入為基準（一樣或更高）——退休後時間變多，旅遊、醫療、照顧的花費也會增加 */
 function retireBudgetChips(){
   const inc=incM(),r1000=v=>Math.round(v/1000)*1000;
-  const opts=[...(inc>0?[['和現在月收入一樣',r1000(inc)],['月收入的 1.2 倍',r1000(inc*1.2)]]:[]),['每月 5 萬',50000],['每月 8 萬',80000]];
+  /* 高收入的人月收入裡含房貸和原本在存的錢，另外給一個「和現在生活費一樣」（不含貸款）當實際參考 */
+  const live=r1000(nonLoanExpM());
+  const opts=[...(inc>0?[['和現在月收入一樣',r1000(inc)],['月收入的 1.2 倍',r1000(inc*1.2)]]:[]),...(live>0&&live<r1000(inc)?[['和現在生活費一樣',live]]:[]),['每月 5 萬',50000],['每月 8 萬',80000]];
   return `<div class="entry-budget-chips" role="group" aria-label="快速帶入退休生活費"><span>不確定？點一個先算</span>${opts.map(([l,v])=>`<button class="tbtn sm${num(S.retire.expM)===v?' on':''}" type="button" data-setp="retire.expM" data-val="${v}">${l}${l.startsWith('每月')?'':`（${fmt(v)}）`}</button>`).join('')}</div>`;
 }
 function renderTlSide(){const el=$('tlSide');
