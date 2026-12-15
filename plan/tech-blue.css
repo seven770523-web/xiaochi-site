@@ -219,6 +219,40 @@ body.guided-entry { display:block; height:auto; min-height:100%; overflow:visibl
 .entry-advanced-content #entryMode { padding:8px 0; border:0; background:transparent; }
 .entry-core #overviewSide { display:none; }
 #entryReportMount #entryReport { border:1px solid var(--line); border-radius:12px; }
+/* 完整報告卡：深藍底、金色大按鈕 */
+#entryReport.erc { display:block; margin:16px 0; padding:20px 18px 16px; border:0; border-radius:20px; color:#eef3fa; background:radial-gradient(120% 90% at 100% 0%,#24507f 0%,#13283f 55%,#0d1c2e 100%); box-shadow:0 18px 40px -22px #08131fcc; }
+#entryReport.erc[hidden] { display:none; }
+.erc-top { display:flex; gap:14px; align-items:center; }
+.erc-doc { width:64px; height:76px; flex:none; filter:drop-shadow(0 8px 14px #0006); }
+.erc-tag { display:inline-block; padding:2px 10px; border-radius:99px; background:#e3c58a; color:#10233a; font-size:.78rem; font-weight:800; letter-spacing:.06em; }
+#entryReport.erc h2 { margin:6px 0 4px; color:#fff; font-family:"Noto Serif TC",serif; font-size:1.35rem; line-height:1.3; }
+#entryReport.erc p { margin:0; color:#c3d0de; line-height:1.6; font-size:.93rem; }
+.erc-list { display:grid; grid-template-columns:repeat(4,1fr); gap:6px 10px; margin:14px 0 16px; padding:12px 14px; list-style:none; border-radius:14px; background:#ffffff10; border:1px solid #ffffff1c; font-size:.88rem; }
+.erc-list li { position:relative; padding-left:18px; color:#dbe5f0; }
+.erc-list li::before { content:"✓"; position:absolute; left:0; color:#e3c58a; font-weight:800; }
+.erc-list .erc-star { color:#f3dfae; font-weight:800; }
+.erc-list .erc-star::before { content:"★"; }
+.erc-act { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.erc-go { flex:1 1 260px; min-height:58px; padding:0 22px; border:0; border-radius:16px; background:linear-gradient(135deg,#f6e4b6,#dfbb6f 55%,#c9a24e); color:#10233a; font:inherit; font-size:1.15rem; font-weight:900; letter-spacing:.03em; cursor:pointer; box-shadow:0 12px 26px -10px #e3c58acc,inset 0 1px 0 #fff8; animation:erc-glow 2.6s ease-in-out infinite; }
+.erc-go:hover { filter:brightness(1.05); transform:translateY(-1px); }
+.erc-go:focus-visible,.erc-alt:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+@keyframes erc-glow { 0%,100% { box-shadow:0 12px 26px -10px #e3c58acc,inset 0 1px 0 #fff8; } 50% { box-shadow:0 12px 34px -6px #e3c58aff,inset 0 1px 0 #fff8; } }
+@media (prefers-reduced-motion:reduce) { .erc-go { animation:none; } }
+.erc-alt { flex:0 1 auto; min-height:58px; padding:0 18px; border:1.5px solid #ffffff55; border-radius:16px; background:transparent; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.erc-alt:hover { background:#ffffff14; }
+#entryReport.erc .erc-note { margin-top:10px; font-size:.82rem; color:#9fb1c8; }
+.entry-example-hint { margin:-6px 4px 12px; }
+.erc-sticky { min-height:44px; padding:0 16px; border:0; border-radius:12px; background:linear-gradient(135deg,#f6e4b6,#dfbb6f 55%,#c9a24e); color:#10233a; font:inherit; font-weight:900; cursor:pointer; box-shadow:0 6px 16px -6px #c9a24ecc; white-space:nowrap; }
+.erc-sticky[hidden] { display:none; }
+#entryStickyContact:not([hidden]) + .erc-sticky { margin-inline-start:8px; }
+#entryStickyContact[hidden] + .erc-sticky { margin-inline-start:auto; }
+@media (max-width:640px) {
+  #entryReport.erc { padding:18px 14px 14px; border-radius:18px; }
+  .erc-doc { width:52px; height:62px; }
+  .erc-list { grid-template-columns:1fr 1fr; }
+  .erc-go,.erc-alt { flex:1 1 100%; }
+  .erc-alt { min-height:48px; }
+}
 .entry-overview-more > .chartcard { margin-top:12px; }
 
 .retire-coverage { min-width:0; }

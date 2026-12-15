@@ -16,7 +16,7 @@
 #leadForm .lf-who small{display:block;color:#6b5a32;font-size:.8rem}
 #leadForm .lf-promise{margin:0 0 14px;padding:10px 12px;border-left:3px solid #e3c58a;border-radius:6px;background:#fbf6ec;font-size:.9rem;line-height:1.6}
 #leadForm label.lf{display:block;margin:0 0 10px;font-size:.9rem;font-weight:700}
-#leadForm input[type=text],#leadForm input[type=tel],#leadForm input[type=number],#leadForm select{display:block;width:100%;height:48px;margin-top:5px;padding:0 12px;border:1.5px solid #d6e2ee;border-radius:12px;background:#f5f8fb;font:inherit;font-size:16px;color:#13283f}
+#leadForm input[type=text],#leadForm input[type=tel],#leadForm input[type=email],#leadForm input[type=number],#leadForm select{display:block;width:100%;height:48px;margin-top:5px;padding:0 12px;border:1.5px solid #d6e2ee;border-radius:12px;background:#f5f8fb;font:inherit;font-size:16px;color:#13283f}
 #leadForm input:focus,#leadForm select:focus{outline:0;border-color:#c9a24e;box-shadow:0 0 0 4px #e3c58a40;background:#fff}
 #leadForm .lf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #leadForm .lf-chk{display:flex;gap:8px;align-items:flex-start;margin:4px 0 10px;font-size:.85rem;line-height:1.55;font-weight:400}
@@ -41,18 +41,19 @@
   function form() {
     const sum = (opts.numbers || []).filter(Boolean);
     d.innerHTML = `<form novalidate>
-      <div class="lf-who"><img src="${opts.photo || '../assets/me/head.webp'}" alt="小漆學長"><div><h2 id="lfTitle">請小漆打給你</h2><small>小漆學長・特許財務規劃師 FChFP</small></div></div>
-      <p class="lf-promise">${esc(opts.topic || '留下電話，小漆會親自看過你的數字，打給你聊聊可以怎麼調整。')}要不要再往下談，由你決定。</p>
+      <div class="lf-who"><img src="${opts.photo || '../assets/me/head.webp'}" alt="小漆學長"><div><h2 id="lfTitle">${esc(opts.title || '請小漆打給你')}</h2><small>小漆學長・特許財務規劃師 FChFP</small></div></div>
+      <p class="lf-promise">${opts.promise ? esc(opts.promise) : esc(opts.topic || '留下電話，小漆會親自看過你的數字，打給你聊聊可以怎麼調整。') + '要不要再往下談，由你決定。'}</p>
       <p hidden><label>請勿填寫<input name="company" tabindex="-1" autocomplete="off"></label></p>
       <label class="lf">怎麼稱呼你<input type="text" name="name" maxlength="30" autocomplete="name" placeholder="例如：王小姐"></label>
       <label class="lf">手機號碼<input type="tel" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="09xx-xxx-xxx"></label>
+      ${opts.email ? '<label class="lf">Email（選填，可收報告重點）<input type="email" name="email" maxlength="80" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>' : ''}
       <div class="lf-row">
         <label class="lf">年齡<input type="number" name="age" min="18" max="100" inputmode="numeric" value="${opts.age ? esc(opts.age) : ''}"></label>
         <label class="lf">方便接電話<select name="time"><option>都可以</option><option>平日白天</option><option>平日晚上</option><option>週末</option></select></label>
       </div>
       ${sum.length ? `<label class="lf-chk"><input type="checkbox" name="withsum" checked><span>附上這次的試算重點，小漆打來前先看過</span></label><div class="lf-sum">${sum.map(x => '・' + esc(x)).join('<br>')}</div>` : ''}
-      <label class="lf-chk"><input type="checkbox" name="agree"><span>我同意小漆學長用這支電話與我聯繫，已閱讀<a href="${opts.privacy || '../privacy.html'}" target="_blank" rel="noopener">資料與隱私說明</a>。</span></label>
-      <button class="lf-go" type="submit">請小漆打給我</button>
+      <label class="lf-chk"><input type="checkbox" name="agree"><span>我同意小漆學長用${opts.email ? '這支電話或 Email' : '這支電話'}與我聯繫，已閱讀<a href="${opts.privacy || '../privacy.html'}" target="_blank" rel="noopener">資料與隱私說明</a>。</span></label>
+      <button class="lf-go" type="submit">${esc(opts.cta || '請小漆打給我')}</button>
       <p class="lf-msg" role="status"></p>
       <div class="lf-act"><span>請勿填身分證字號或健康資料</span><button type="button" data-close>返回</button></div>
     </form>`;
@@ -68,14 +69,17 @@
     if (!name) { msg.textContent = '請留一個稱呼，小漆打來才知道怎麼叫你。'; nm.focus(); return; }
     if (digits.length < 8 || !/^[\d\s()+-]+$/.test(phone)) { msg.textContent = '電話號碼好像不完整，再確認一下。'; f.phone.focus(); return; }
     if (age && (+age < 18 || +age > 100)) { msg.textContent = '年齡請填 18 到 100 之間。'; f.age.focus(); return; }
+    const email = f.email ? f.email.value.trim() : '';
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Email 格式好像不對，再確認一下（也可以不填）。'; f.email.focus(); return; }
     if (!f.agree.checked) { msg.textContent = '請勾選同意，小漆才能打給你。'; return; }
-    const note = [opts.topic || '', f.withsum && f.withsum.checked ? (opts.numbers || []).join('；') : ''].filter(Boolean).join('｜');
+    const note = [opts.topic || '', email ? 'Email：' + email : '', f.withsum && f.withsum.checked ? (opts.numbers || []).join('；') : ''].filter(Boolean).join('｜');
     go.disabled = true; msg.textContent = '';
     try {
       if (CFG.ACTION) {
         const body = new URLSearchParams({ name, phone, age, time: f.time.value, source: opts.source || '財務航線', note, company: f.company ? f.company.value : '' });
         await fetch(CFG.ACTION, { method: 'POST', mode: 'no-cors', body });
       }
+      if (opts.onDone) { d.close(); opts.onDone({ name, time: f.time.value }); return; }
       d.innerHTML = `<div class="lf-done"><img src="${opts.photo || '../assets/me/head.webp'}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid #e3c58a"><b>收到了，${esc(name)}！</b><p>小漆會在你方便的時段（${esc(f.time.value)}）打給你。<br>來電前會先看過你的試算數字。</p><button class="lf-go" type="button" data-close>回到結果</button></div>`;
       d.querySelector('[data-close]').onclick = () => d.close();
     } catch {

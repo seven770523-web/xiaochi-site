@@ -854,10 +854,10 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin5">
+<link rel="stylesheet" href="tech-blue.css?v=skin6">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
-<script src="lead.js?v=3"></script>
+<script src="lead.js?v=4"></script>
 <script src="advice-lib.js?v=r3"></script>
 <script src="entry-fx.js?v=fx2" defer></script>
 </head>
@@ -902,9 +902,14 @@ body.casesopen{overflow:hidden}
     <button type="button" class="tbtn" id="entryResult">先看目前結果 →</button>
     <div id="entryMode" hidden><label for="entryCashMode">收支填寫方式</label><select id="entryCashMode"><option value="simple">直接填每月合計</option><option value="detail">逐筆收入與支出</option></select></div>
   </div>
-  <section id="entryReport" aria-labelledby="entryReportTitle" hidden>
-    <div><h2 id="entryReportTitle">查看財務報告</h2><p>用一頁摘要看重點，或開啟完整報告查看各項試算，兩者都可存成 PDF。</p><p id="entryReportAccess" class="hint"></p></div>
-    <div class="entry-report-actions"><button type="button" class="btn" id="entrySummary">查看一頁摘要</button><button type="button" class="tbtn" id="entryFullReport">查看完整報告</button></div>
+  <section id="entryReport" class="erc" aria-labelledby="entryReportTitle" hidden>
+    <div class="erc-top">
+      <svg class="erc-doc" viewBox="0 0 72 84" aria-hidden="true"><rect x="14" y="2" width="54" height="70" rx="5" fill="#ffffff22"/><rect x="8" y="7" width="54" height="70" rx="5" fill="#ffffff40"/><rect x="2" y="12" width="54" height="70" rx="5" fill="#fff"/><rect x="9" y="20" width="26" height="5" rx="2" fill="#13283f"/><rect x="9" y="30" width="40" height="3" rx="1.5" fill="#c9d6e4"/><rect x="9" y="37" width="34" height="3" rx="1.5" fill="#c9d6e4"/><rect x="9" y="47" width="11" height="22" rx="2" fill="#e3c58a"/><rect x="23" y="54" width="11" height="15" rx="2" fill="#7fb2e5"/><rect x="37" y="43" width="11" height="26" rx="2" fill="#1d4f86"/></svg>
+      <div><span class="erc-tag">免費領取</span><h2 id="entryReportTitle">你的完整財務報告書</h2><p>把剛剛填的數字，整理成約 15 頁的報告，可以存成 PDF 留著看。</p></div>
+    </div>
+    <ul class="erc-list"><li>財務健康檢查</li><li>每月現金流</li><li>資產與負債</li><li>保障缺口</li><li>目標與退休</li><li>人生時間線</li><li>傳承與稅務</li><li class="erc-star">專屬規劃建議</li></ul>
+    <div class="erc-act"><button type="button" class="erc-go" id="entryFullReport">免費領取完整報告</button><button type="button" class="erc-alt" id="entrySummary">先看一頁摘要</button></div>
+    <p id="entryReportAccess" class="erc-note"></p>
   </section>
 </section>
 <main>
@@ -1036,6 +1041,7 @@ body.casesopen{overflow:hidden}
   <button type="button" class="tbtn" id="entrySkip" hidden>稍後再填</button>
   <button type="button" class="btn" id="entryNext">下一頁</button>
   <button type="button" class="btn" id="entryStickyContact" data-consult hidden>傳給小漆看</button>
+  <button type="button" class="erc-sticky" id="entryStickyReport" hidden>📄 完整報告</button>
 </nav>
 
 <div class="sheet" id="sheet" hidden><div class="sheetbox" role="dialog" aria-modal="true"><div id="sheetBody"></div><div class="sheetact"><button class="btn ghost" id="sheetDel" type="button">刪除</button><button class="btn" id="sheetOk" type="button">完成</button></div></div></div>
@@ -3504,12 +3510,7 @@ function supplementalHTML(){
 
 function followUpHTML(){
   const example=Object.hasOwn(curCase()||{},'exampleReturn');
-  return `<div id="entryReportMount"></div>
-  <section class="entry-follow-up">
-    <h2>想知道這個差距怎麼補？</h2>
-    <p>可以和小漆一起討論退休時間、每月投入和生活預算。</p>
-    ${example?'<p class="hint">回到自己的規劃後，就能送出諮詢。</p>':!HAS_FORMS?'<p class="hint">按下方「傳給小漆看」，就能一鍵把這次的重點傳到 LINE。</p>':reportContactRoute?'<p class="hint">可用下方固定的「請顧問一起看」留下聯絡方式。</p>':'<p class="hint">線上諮詢接收尚未開通。你可以先保存財務報告。</p>'}
-  </section>`;
+  return `<div id="entryReportMount"></div>${example?'<p class="hint entry-example-hint">這是範例家庭的報告；回到自己的規劃後，就能看到你自己的版本。</p>':''}`;
 }
 
 function renderOverview(){const H=healthItems(),R=ratioItems();
@@ -3518,7 +3519,7 @@ function renderOverview(){const H=healthItems(),R=ratioItems();
   $('overviewSide').innerHTML=`<h2>財務總覽</h2><p class="lead">先看每月還剩多少、手上有多少資產，再確認預備金與退休缺口。</p>
     <div class="grp"><h3>方案比較</h3><p class="hint">把目前的規劃存成方案 A，調整後再存成方案 B，就能左右並排比較。</p><button class="btn sm" type="button" data-plans="1">打開方案比較</button></div>
     <p class="hint" style="margin-top:12px">燈號與比率為規劃參考值，請依家庭責任與收入穩定度判讀。緊急預備金達目標月數；保障到位＝壽險、重大傷病、醫療、長照的現有保障÷需求參考值；目標、退休依準備度與全生涯資產；負債看還款占收入（30%）與負債比（40%）；傳承看遺產稅與家人可用的現金。</p>`;
-  $('overviewMain').innerHTML=(entryMode?instantAnswerHTML():'')+retirementPlanHTML()+entryScopeNote()+overviewSnapshot()+(entryMode?supplementalHTML()+followUpHTML():'')+(S.entryFixedInvestment?`<div class="chartcard"><h3>每月投資與存款</h3>${investmentAllocationHTML(entryMissing().includes('每月收支'))}<p class="hint">投資年化報酬率假設：${num(S.assume.rGrow)}%</p></div>`:'')+`
+  $('overviewMain').innerHTML=(entryMode?instantAnswerHTML():'')+retirementPlanHTML()+entryScopeNote()+overviewSnapshot()+(entryMode?followUpHTML()+supplementalHTML():'')+(S.entryFixedInvestment?`<div class="chartcard"><h3>每月投資與存款</h3>${investmentAllocationHTML(entryMissing().includes('每月收支'))}<p class="hint">投資年化報酬率假設：${num(S.assume.rGrow)}%</p></div>`:'')+`
    <details class="entry-follow-up entry-disclosure"><summary>查看試算明細與圖表</summary>
    ${defHTML()}
    <div class="chartcard pzlcard">${socPuzzleHTML(true)}</div>
@@ -4237,11 +4238,22 @@ function rPaginate(el){const A4=Math.round(297*96/25.4)+2,fixed='.rph,.rpf,.rh2,
       let first=np.querySelector('.rpf');while(cur.getBoundingClientRect().height>A4&&blocks().length>1){const b=blocks().pop();np.insertBefore(b,first);first=b}
       cur.after(np);cur=np}}
   [...el.querySelectorAll('.rpage')].forEach((p,i)=>{const f=p.querySelector('.rpf span:last-child');if(f)f.textContent=i+1})}
+/* 完整報告：在 GitHub Pages 上，第一次要先留聯絡資料（寫進小漆的留資名單），同一台裝置之後直接開 */
+const REPORT_LEAD_KEY='xcReportLead';
+function reportLeadDone(){try{return localStorage.getItem(REPORT_LEAD_KEY)==='1'}catch{return false}}
+function reportLeadLocked(){return !reportContactRoute&&!!(window.LeadForm&&LeadForm.on)&&!reportLeadDone()&&!unlockedReportCases.has(CS.cur)}
+function askReportLead(){
+  LeadForm.open({title:'免費領取完整財務報告書',
+    promise:'留下稱呼和電話，馬上打開你的完整報告（約 15 頁，可存成 PDF）。小漆會先看過你的數字，再聯絡你說明重點；要不要往下談，由你決定。',
+    cta:'打開我的完整報告',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
+    onDone(){try{localStorage.setItem(REPORT_LEAD_KEY,'1')}catch{}unlockedReportCases.add(CS.cur);try{updateEntryNav()}catch{}openReport()}});
+}
 function openReport(){
   if(reportContactRoute&&!Object.hasOwn(curCase()||{},'exampleReturn')&&!unlockedReportCases.has(CS.cur)){
     requestEmailUnlock('report');
     return;
   }
+  if(reportLeadLocked()){askReportLead();return}
   let el=$('report');if(!el){el=document.createElement('div');el.id='report';document.body.appendChild(el)}
   const sumEl=$('summary');if(sumEl)sumEl.hidden=true;document.body.classList.remove('sumopen');
   el.innerHTML=`<div class="sumbar"><b>完整財務報告書</b><span class="muted">手機／平板：按「列印／存成 PDF」後，在預覽頁放大文件，再用分享功能儲存。</span><span style="flex:1"></span><button class="btn" type="button" id="rptPrint">列印／存成 PDF</button><button class="btn ghost" type="button" id="rptClose">關閉</button></div><div class="rpages">${reportHTML()}</div>`;
@@ -4802,8 +4814,10 @@ function updateEntryNav(){
   const example=Object.hasOwn(curCase()||{},'exampleReturn');
   $('entryStickyContact').hidden=(HAS_FORMS&&!reportContactRoute)||example||page[0]!=='overview';
   const locked=reportContactRoute&&!example&&!unlockedReportCases.has(CS.cur);
-  $('entryFullReport').textContent=locked?'填 Email，查看完整報告':'查看完整報告';
-  $('entryReportAccess').textContent=locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':'一頁摘要和完整報告都可以直接查看，並存成 PDF。';
+  const leadLocked=reportLeadLocked();
+  $('entryStickyReport').hidden=page[0]!=='overview';
+  $('entryFullReport').textContent=locked?'填 Email，查看完整報告':leadLocked?'免費領取完整報告 →':'打開完整報告 →';
+  $('entryReportAccess').textContent=locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':leadLocked?'留下稱呼和電話就能打開，不收任何費用；資料只給小漆本人看。':'已可直接打開，按報告上方「列印／存成 PDF」就能保存。';
   $('entryExamplePrompt').hidden=example||page[0]==='overview';
   $('entryExampleActive').hidden=!example;
   $('entryExampleInputs').hidden=page[0]==='board'&&page[1]===1;
@@ -5209,6 +5223,7 @@ function setupEntryNav(){
   $('entryExampleBack').onclick=returnFromGuidedExample;
   $('entrySummary').onclick=openSummary;
   $('entryFullReport').onclick=openReport;
+  $('entryStickyReport').onclick=openReport;
   if(entryMode==='new'||entryMode==='example'){
     const url=new URL(location.href);
     url.searchParams.set('input','continue');
