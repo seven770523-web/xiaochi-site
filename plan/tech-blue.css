@@ -242,6 +242,30 @@ body.guided-entry { display:block; height:auto; min-height:100%; overflow:visibl
 .erc-alt:hover { background:#ffffff14; }
 #entryReport.erc .erc-note { margin-top:10px; font-size:.82rem; color:#9fb1c8; }
 .entry-example-hint { margin:-6px 4px 12px; }
+/* 編輯抽屜（目標、風險、退休）：欄位間距一致，手機單欄時不再多出空格 */
+#sheetBody .row2 { gap:0 10px; }
+#sheetBody .row2 > span:empty { display:none; }
+#sheetBody .f { margin-bottom:12px; }
+#sheetBody .f > label { display:block; margin-bottom:5px; font-weight:700; }
+/* 財務目標（買房、換車…）編輯畫面 */
+.gs-lead { margin:-4px 0 12px; color:#5b6b7d; font-size:.9rem; line-height:1.6; }
+.gs-sec { margin:0 0 12px; padding:14px 14px 4px; border:1px solid #e1e8f0; border-radius:16px; background:#f8fafd; }
+.gs-sec h3,.gs-adv summary { display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:1rem; color:#13283f; }
+.gs-sec h3 span,.gs-adv summary span { display:grid; place-items:center; width:24px; height:24px; flex:none; border-radius:50%; background:#13283f; color:#e3c58a; font-size:.8rem; font-weight:800; }
+.gs-adv { padding-bottom:14px; }
+.gs-adv[open] { padding-bottom:4px; }
+.gs-adv summary { margin:0; cursor:pointer; list-style:none; }
+.gs-adv summary::-webkit-details-marker { display:none; }
+.gs-adv summary em { margin-left:auto; font-style:normal; font-weight:500; font-size:.82rem; color:#5b6b7d; }
+.gs-adv summary::after { content:"▾"; color:#5b6b7d; }
+.gs-adv[open] summary::after { content:"▴"; }
+.gs-adv[open] summary { margin-bottom:12px; }
+.gf { position:relative; margin-bottom:12px; min-width:0; }
+.gf > label { display:block; margin-bottom:5px; font-weight:700; font-size:.92rem; color:#13283f; }
+.gf .inp { min-height:48px; background:#fff; }
+.gf > small { display:block; margin-top:4px; color:#6b7b8c; font-size:.78rem; line-height:1.45; }
+.gf .fx-wan { position:absolute; top:1px; right:2px; margin:0; }
+.gs-2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 10px; }
 /* 看結果下方三張流程卡：每月投資與存款 → 退休後錢從哪來 → 下一步補資料 */
 .flow-card { margin:16px 0; padding:18px 16px; border:1px solid #dbe4ef; border-radius:20px; background:#fff; box-shadow:0 10px 28px -20px #13283f66; }
 .flow-card > .vcard { margin:0; padding:0; border:0; background:transparent; box-shadow:none; }

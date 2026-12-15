@@ -854,7 +854,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin7">
+<link rel="stylesheet" href="tech-blue.css?v=skin8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=4"></script>
@@ -2522,11 +2522,22 @@ function openSheet(type,id){let it,h='';
     <div class="row2">${sf2(it,'prepared','已準備金額','元',true)}${sf2(it,'dca','每月投入','元',true)}</div>
     <div class="row2">${sf2(it,'ret','退休前報酬率','%')}${sf2(it,'rPost','退休後報酬率','%')}</div>${wdSegHTML(sf2(it,'wdRate','每年提領率','%'))}`}
   else if(type==='goal'){it=S.goals.find(x=>x.id===id);if(!it)return;SH={type,id};
-    h=`<h2 class="shh">${(GOALK[it.kind]||GOALK.custom).icon} 財務目標</h2>${sf2(it,'name','名稱','')}
-    <div class="row2">${sf2(it,'age','幾歲開始','歲')}${sf2(it,'yrs','持續幾年','年')}</div>
-    <div class="row2">${sf2(it,'amt',num(it.yrs)>1?'每年金額（今天的錢）':'金額（今天的錢）','元',true)}${sf2(it,'infl','通膨率','%')}</div>
-    <div class="row2">${sf2(it,'prepared','已準備金額','元',true)}${sf2(it,'dca','每月投入','元',true)}</div>
-    ${sf2(it,'ret','準備期間報酬率','%')}`}
+    /* 目標編輯：每一格都是「標題＋輸入框＋一行說明」，分成三段 */
+    const gf=(k,l,u,hint,money)=>`<div class="gf"><label>${l}</label><div class="inp"><input type="text" ${money?'inputmode="decimal" data-money':k==='name'?'':'inputmode="decimal"'} data-sh="${k}" value="${money?fmt(it[k]):esc(it[k])}"><span class="u">${u}</span></div><small>${hint}</small></div>`;
+    h=`<h2 class="shh">${(GOALK[it.kind]||GOALK.custom).icon} ${esc(it.name)||'財務目標'}</h2>
+    <p class="gs-lead">用今天的價格填就好，系統會自動加上通膨，算出到時候要準備多少。</p>
+    <section class="gs-sec"><h3><span>1</span>什麼時候、要多少</h3>
+      ${gf('name','目標名稱','','例如：買房頭期款、換車、孩子出國念書')}
+      <div class="gs-2">${gf('age','幾歲要用到','歲','你那時候的年齡')}${gf('yrs','分幾年付','年','一次付清填 1')}</div>
+      ${gf('amt',num(it.yrs)>1?'每年要花多少':'需要多少錢','元',num(it.yrs)>1?'用今天的價格估，每年的金額':'用今天的價格估',true)}
+    </section>
+    <section class="gs-sec"><h3><span>2</span>已經準備多少</h3>
+      ${gf('prepared','已經存下的錢','元','專門留給這個目標的存款或投資；沒有填 0',true)}
+      ${gf('dca','從現在起每月存','元','每月固定撥給這個目標的金額',true)}
+    </section>
+    <details class="gs-sec gs-adv"><summary><span>3</span>進階假設<em>通膨 ${esc(it.infl)}%・報酬 ${esc(it.ret)}%</em></summary>
+      <div class="gs-2">${gf('infl','每年漲價','%','房價、車價等，一般抓 2%')}${gf('ret','準備期間報酬率','%','時間越短越保守')}</div>
+    </details>`}
   else{it=S.risks.find(x=>x.id===id);if(!it)return;SH={type,id};const k=it.kind,m=RISKK[k];
     h=`<h2 class="shh">⚠ 風險事件</h2><p class="hint" style="margin:-4px 0 8px">${m.sub}</p>${sf2(it,'name','名稱','')}
     <div class="row2">${sf2(it,'age','幾歲發生','歲')}${k==='death'||k==='med'||k==='market'?'<span></span>':sf2(it,'yrs',k==='ci'?'收入中斷幾年':'持續幾年','年')}</div>`;
@@ -2546,6 +2557,7 @@ function sheetResult(){const el=$('shRes');if(!el||!SH)return;let h='';
     h=resBox([{l:`應備（${S.retireAge} 歲時）`,v:wan(c.need),s:`退休第一年每月 ${fmt(c.first)}，社保月領 ${fmt(c.ben)}`},{l:'已備',v:wan(c.have),s:`其他流動資產 ${wan(c.gen)}＋已準備 ${wan(c.fvP)}＋每月投入 ${wan(c.fvM)}`},{l:'缺口',v:c.gap>0?wan(c.gap):'已足夠',cls:c.gap>0?'bad':'good',s:c.gap>0?(Number.isFinite(c.addM)?`每月需再加碼 ${fmt(Math.ceil(c.addM))} 元`:'需一次補足'):`準備度 ${Math.round(c.ready*100)}%`}])+
     `<p class="hint">應備以退休 ${c.N} 年的各年度收支計算。先按退休後報酬率 ${S.retire.rPost}% 折算到退休時，再取各年度的最高累計缺口。已備＝退休專款（已準備＋每月投入）＋退休那年其他流動資產（現金、確定型、累積型，已先扣掉退休後才發生的目標缺口），和全生涯圖用同一套資產。${c.carry>0?`其中退休後還要繳的房貸、保費，折算約 <b>${wan(c.carry)}</b>（退休第一年每月 ${fmt(c.carry1)} 元）。`:''}退休第一年每月還差 <b>${fmt(c.netM)}</b> 元。</p>${wdNoteHTML()}`}
   else if(SH.type==='goal'){const it=S.goals.find(x=>x.id===SH.id);if(!it)return;const c=calcGoal(it);
+    const adv=document.querySelector('#sheetBody .gs-adv em');if(adv)adv.textContent=`通膨 ${num(it.infl)}%・報酬 ${num(it.ret)}%`;
     h=resBox([{l:`應備（${it.age} 歲時）`,v:wan(c.need),s:num(it.yrs)>1?`第一年 ${wan(c.first)}，共 ${it.yrs} 年`:`通膨後 ${wan(c.first)}`},{l:'已備',v:wan(c.have),s:`已準備 ${wan(c.fvP)}＋每月投入 ${wan(c.fvM)}`},{l:'缺口',v:c.gap>0?wan(c.gap):'已足夠',cls:c.gap>0?'bad':'good',s:c.gap>0?(isFinite(c.addM)?`每月需再加碼 ${fmtUp(c.addM)} 元`:'需要一次補足'):`準備度 ${Math.round(c.ready*100)}%`}])}
   else{const it=S.risks.find(x=>x.id===SH.id);if(!it)return;const c=calcRisk(it);
     h=resBox([{l:`事件成本（${it.age} 歲，含通膨）`,v:wan(c.cost)},{l:'現有保障可理賠',v:wan(c.exist)},{l:'缺口',v:c.gap>0?wan(c.gap):'沒有缺口',cls:c.gap>0?'bad':'good'}]);
