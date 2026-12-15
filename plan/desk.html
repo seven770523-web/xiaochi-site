@@ -860,7 +860,7 @@ body.casesopen{overflow:hidden}
 <link rel="stylesheet" href="tech-blue.css?v=skin14">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
-<script src="lead.js?v=7"></script>
+<script src="lead.js?v=8"></script>
 <script src="advice-lib.js?v=r3"></script>
 <script src="entry-fx.js?v=fx5" defer></script>
 <meta property="og:type" content="website">
@@ -4262,7 +4262,7 @@ function socialReport(page){
   page('五之二、勞保與退休金：政府和公司會給多少','依你在「社會保險」選的方案整理；其他領法也一起列出來，方便比較。',
     me+sp+`<p class="note">本頁為情境試算，金額未計入物價調整；給付資格與實際金額以勞保局核定為準，可用<a href="https://www.bli.gov.tw/0109187.htm" target="_blank" rel="noopener">勞保局官方試算</a>確認。依據：勞工保險條例第 58、58-1、58-2、59 條；勞工退休金條例第 23、24 條。</p>`);
 }
-function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healthItems(),R=ratioItems(),d=new Date(),date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+function reportHTML(o={}){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healthItems(),R=ratioItems(),d=new Date(),date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
   const cn=esc(S.client||'我的規劃'),adv=esc(S.advisor||''),fam=hasFam(),on=k=>esc(ownName(k)),V=document.body.classList.contains('guided-entry'),brand=V&&!adv?'小漆學長・特許財務規劃師 FChFP':'';
   const inc=incM(),exp=expM(),sur=inc-exp,liq=liqSum(),oth=assetSum('other'),dT=debtSum(),ta=assetSum(),net=ta-dT,last=sim.astT[sim.astT.length-1];
   const astImg=chartImage().url;
@@ -4279,7 +4279,7 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
 
   /* 封面 */
   const ppl=[`<div><span class="pe">🧑</span><b>${esc(S.client||'本人')}</b><small>${S.age} 歲</small></div>`,...(spOn()?[`<div><span class="pe">👩</span><b>${esc(SP().name)}</b><small>${num(SP().age)} 歲</small></div>`]:[]),...(S.family.kids||[]).map(k=>`<div><span class="pe">${num(k.age)<6?'👶':num(k.age)<18?'🧒':'🧑‍🎓'}</span><b>${esc(k.name)}</b><small>${num(k.age)} 歲</small></div>`)].join('');
-  pages.push(`<section class="rpage rcover"><div class="smark big"><i></i><i></i><i></i><i></i></div><h1>財務規劃報告書</h1><p class="rcl">${cn}</p><div class="ppl big">${ppl}</div>
+  pages.push(`<section class="rpage rcover"><div class="smark big"><i></i><i></i><i></i><i></i></div><h1>${!o.full&&summaryOnlyReport()?'財務體檢報告（摘要）':'財務規劃報告書'}</h1><p class="rcl">${cn}</p><div class="ppl big">${ppl}</div>
     <div class="rcmeta"><div><span>規劃期間</span><b>${S.age}～${S.lifeEnd} 歲</b></div><div><span>預計退休</span><b>${S.retireAge} 歲</b></div><div><span>報告日期</span><b>${date}</b></div>${adv?`<div><span>規劃顧問</span><b>${adv}</b></div>`:brand?`<div><span>想一起討論</span><b>小漆學長（FChFP）</b></div>`:''}</div>
     <p class="rcnote">本報告依您提供的資料與假設試算，作為財務規劃討論之用，不代表任何商品的報酬或保證。</p></section>`);pn++;
 
@@ -4356,7 +4356,7 @@ function reportHTML(){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=healt
     <ul class="rnote"><li>本報告依您提供的資料與上述假設試算，數字會隨假設改變；建議每年或人生階段改變時重新檢視。</li><li>社會保險依截至 115 年 11 月的法規試算，實際給付以各主管機關核定為準。</li><li>報酬率、配息率皆為假設值，不代表任何商品的報酬或保證；實際保費以商品費率表為準。</li><li>本報告為財務規劃討論之用，不構成投資建議或保險商品推薦。</li></ul>
     <div class="rsign"><div><span>客戶簽名</span><i></i></div><div><span>規劃顧問</span><i></i>${adv?`<small>${adv}</small>`:''}</div><div><span>日期</span><i></i></div></div>`);
   /* 客戶模式：只給封面＋財務健康檢查，最後一頁列出完整報告的章節，完整報告書由小漆見面時當面說明 */
-  if(summaryOnlyReport()){
+  if(!o.full&&summaryOnlyReport()){
     const titles=pages.slice(2).map(p=>(p.match(/<h2 class="rh2">([\s\S]*?)<\/h2>/)||[])[1]).filter(Boolean);
     pages.length=2;pn=2;
     page('完整報告書：見面時當面給你',`這份是你的財務體檢摘要。依你填的數字，你的完整報告書共 <b>${titles.length+2} 頁</b>，小漆會親自看過、印好，約時間當面說明給你聽。`,
@@ -4384,12 +4384,13 @@ function reportLeadLocked(){return !Object.hasOwn(curCase()||{},'exampleReturn')
 /* 報告卡上的縮圖：用客戶自己的數字畫出封面、中間一頁、規劃建議頁；還沒留資料時中間和建議頁模糊 */
 function fillReportPeek(){clearTimeout(fillReportPeek.t);fillReportPeek.t=setTimeout(()=>{
   const box=$('ercPeek');if(!box||!box.offsetParent)return;
-  let html;try{html=reportHTML()}catch(e){box.hidden=true;return}
+  /* 縮圖用完整報告的頁面；客戶模式只給摘要，所以中間頁和建議頁一直模糊，當作見面會拿到的預告 */
+  let html;try{html=reportHTML({full:true})}catch(e){box.hidden=true;return}
   html=html.replace(/\bid="([^"]+)"/g,'id="pk-$1"').replace(/url\(#([^)]+)\)/g,'url(#pk-$1)').replace(/href="#([^"]+)"/g,'href="#pk-$1"');
   const t=document.createElement('template');t.innerHTML=html;const P=[...t.content.querySelectorAll('.rpage')];
   if(P.length<3){box.hidden=true;return}
   const pick=[P[0],P.find(p=>/保障防護罩|目標燈塔/.test(p.textContent))||P[2],P.find(p=>/規劃建議/.test(p.textContent))||P[P.length-2]];
-  const locked=reportLeadLocked(),cap=['封面','保障與目標','專屬規劃建議'];
+  const locked=reportLeadLocked()||summaryOnlyReport(),cap=['封面','保障與目標','專屬規劃建議'];
   box.hidden=false;box.innerHTML=pick.map((p,i)=>`<figure class="erc-thumb${locked&&i>0?' is-locked':''}"><div class="erc-scale">${p.outerHTML}</div>${locked&&i>0?'<span class="erc-lock">🔒</span>':''}<figcaption>${cap[i]}</figcaption></figure>`).join('');
 },350)}
 /* 客戶同意後，把這次的數字做成「備份檔」格式送給小漆；小漆在「我的規劃 → 匯入備份檔」就能打開同一份完整報告 */
@@ -4403,9 +4404,11 @@ function askReportLead(){
   window.xcTrack?.('report_gate',{},true);
   LeadForm.open({title:'免費領取財務體檢報告',
     promise:'留下稱呼和電話，馬上打開你的財務體檢摘要（可存成 PDF）。完整的 10 多頁報告書和規劃建議，小漆會親自看過、印好，約時間當面說明給你；要不要往下談，由你決定。',
-    cta:'打開我的體檢摘要',doneCta:'打開我的體檢摘要 →',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
+    cta:'打開我的體檢摘要',doneCta:'打開我的體檢摘要 →',doneNote:'完整的 10 多頁報告書，小漆會印好，約時間當面說明給你。',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
     data:reportLeadData,dataLabel:'把這份報告的數字一起存給小漆，他會用這些數字準備你的完整報告書',
-    onDone(){try{localStorage.setItem(REPORT_LEAD_KEY,'1')}catch{}unlockedReportCases.add(CS.cur);try{updateEntryNav();fillReportPeek()}catch{}openReport()}});
+    onDone(r){try{localStorage.setItem(REPORT_LEAD_KEY,'1')}catch{}
+      /* 報告封面改用客戶留下的稱呼，不再顯示「我的財務規劃」 */
+      if(r?.name&&(!S.client||S.client==='我的財務規劃')){S.client=r.name;const c=curCase();if(c)c.name=r.name;try{save()}catch{}}unlockedReportCases.add(CS.cur);try{updateEntryNav();fillReportPeek()}catch{}openReport()}});
 }
 function openReport(){
   if(reportContactRoute&&!Object.hasOwn(curCase()||{},'exampleReturn')&&!unlockedReportCases.has(CS.cur)){

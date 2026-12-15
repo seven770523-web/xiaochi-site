@@ -32,6 +32,7 @@
 #leadForm .lf-done b{display:block;font-family:"Noto Serif TC",serif;font-size:1.3rem;margin:8px 0}
 #leadForm .lf-done p{margin:0 0 14px;color:#4b5d70;line-height:1.7}
 #leadForm .lf-done strong{color:#10233a}
+#leadForm .lf-done .lf-note{background:#fbf5e8;border:1px solid #ecd9ae;border-radius:12px;padding:8px 12px;color:#5b4a26;font-size:.95em}
 #leadForm .lf-line{display:block;margin-top:10px;padding:11px;border-radius:12px;border:1.5px solid #06c755;color:#06a648;font-weight:700;text-decoration:none}
 #leadForm .lf-line:hover{background:#06c75514}`;
   let d, opts = {};
@@ -86,7 +87,7 @@
       }
       window.xcTrack?.('generate_lead', { source: opts.source || '財務航線' });
       const goLabel =opts.onDone ? (opts.doneCta || '打開我的報告 →') : '回到結果';
-      d.innerHTML = `<div class="lf-done"><img src="${opts.photo || '../assets/me/head.webp'}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid #e3c58a"><b>收到了，${esc(name)}！</b><p>小漆通常 <strong>1 個工作天內</strong>，在你方便的時段（${esc(f.time.value)}）打給你。<br>來電前會先看過你的試算數字。</p><button class="lf-go" type="button" data-close>${goLabel}</button><a class="lf-line" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">等不及？加 LINE 先聊</a></div>`;
+      d.innerHTML = `<div class="lf-done"><img src="${opts.photo || '../assets/me/head.webp'}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid #e3c58a"><b>收到了，${esc(name)}！</b><p>小漆通常 <strong>1 個工作天內</strong>，在你方便的時段（${esc(f.time.value)}）打給你。<br>來電前會先看過你的試算數字。</p>${opts.doneNote ? `<p class="lf-note">${esc(opts.doneNote)}</p>` : ''}<button class="lf-go" type="button" data-close>${goLabel}</button><a class="lf-line" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">等不及？加 LINE 先聊</a></div>`;
       d.querySelector('[data-close]').onclick = () => d.close();
       if (opts.onDone) d.addEventListener('close', () => opts.onDone({ name, time: f.time.value }), { once: true });
     } catch {
