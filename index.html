@@ -93,6 +93,16 @@ body{overflow-x:hidden}
 .hero-gift{display:inline-flex;gap:10px;align-items:center;margin-top:16px;padding:10px 14px;border:1px solid #e3c58a66;border-radius:14px;background:#e3c58a14;color:var(--fg);font-size:.92rem;line-height:1.5;text-decoration:none}
 .hero-gift:hover{background:#e3c58a26}
 .hero-gift b{color:#e3c58a}
+.sample-link{display:inline-block;margin:12px 0 0 4px;color:var(--gold);font-weight:700;font-size:.95rem;text-decoration:underline;text-underline-offset:4px}
+.sample-link:hover{color:#f0d9a8}
+.faq{display:grid;gap:12px;max-width:860px}
+.faq details{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:0 22px}
+.faq summary{cursor:pointer;list-style:none;padding:18px 28px 18px 0;position:relative;font-weight:700;font-size:1.05rem;line-height:1.5}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:0;top:14px;font-size:1.4rem;color:var(--gold);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 18px;color:var(--muted);line-height:1.8}
+.faq details a{color:var(--gold)}
 .portrait{position:relative;justify-self:center;width:min(420px,100%);aspect-ratio:4/5}
 .portrait .orb{position:absolute;inset:8% 4% 18%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2b5a83,#0e2236 70%);box-shadow:0 0 120px rgba(91,150,200,.35)}
 .portrait img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:auto;object-fit:contain}
@@ -415,6 +425,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
           <div class="step"><span class="k">03</span><b>領報告書</b><small>免費 10 多頁，可存 PDF</small></div>
         </div>
         <a class="btn btn-primary" href="plan/">開始免費財務體檢 →</a>
+        <a class="sample-link" href="plan/desk.html?input=example&amp;report=1">📄 先看一份範例報告（不用填資料）</a>
         <p class="fine">試算結果僅供情境參考，不保證未來成果。</p>
       </div>
       <div class="card reveal">
@@ -560,6 +571,28 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="card strip reveal">
       <p><b>保單太多，不知從何找起？</b>　透過我的河馬保險名片聯絡我，我們先把手上的保單列出來。</p>
       <a class="btn btn-ghost" href="https://www.hippoinsurance.com.tw/InsuranceExpert/businessCard.do?id=FD5422A82B" target="_blank" rel="noopener">查看河馬保險名片</a>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">FAQ</div><h2>常見問題</h2></div>
+    <div class="faq">
+      <details class="reveal"><summary>財務體檢真的免費嗎？之後會一直被推銷嗎？</summary>
+        <p>財務體檢和報告書都免費，也不用註冊。領完整報告時會請你留下稱呼和電話，小漆會打一通電話跟你說明報告重點；要不要往下談由你決定，不想聊直接說就好。</p></details>
+      <details class="reveal"><summary>我在財務航線填的數字，會被誰看到？</summary>
+        <p>你填的數字只存在你自己的手機或電腦瀏覽器裡。只有在你領完整報告、並勾選「把這份報告的數字一起存給小漆」時，才會傳給小漆本人，不會公開、出售或提供給其他人。詳細說明在<a href="privacy.html">資料與隱私說明</a>。</p></details>
+      <details class="reveal"><summary>手邊沒有準確的數字，可以先填大概嗎？</summary>
+        <p>可以。收入看存摺入帳金額、存款抓整數就好，不用打開每個 App 對帳。不確定的地方先空著，之後隨時可以回來改。</p></details>
+      <details class="reveal"><summary>完整報告書裡有什麼？</summary>
+        <p>依你填的資料，整理成 10 多頁：財務健康檢查、資產與負債、每月現金流、保障缺口、目標與退休試算、人生時間線，最後是專屬規劃建議，可以存成 PDF。<a href="plan/desk.html?input=example&amp;report=1">先看一份範例報告 →</a></p></details>
+      <details class="reveal"><summary>試算結果準嗎？可以直接照著做嗎？</summary>
+        <p>這是依你填的數字和一般假設（例如報酬率、通膨）算出的情境試算，用來看清方向，不保證未來結果。投保、解約或投資前，建議和專業人員一起看過你的實際狀況再決定。</p></details>
+      <details class="reveal"><summary>已經有保險了，還需要找小漆聊嗎？</summary>
+        <p>很多人保了好幾年，卻說不出自己保了什麼。小漆可以把你手上的保單整理成看得懂的樣子，讓你知道哪些已經有了、哪些地方值得再討論；不一定要買新的。</p></details>
+      <details class="reveal"><summary>找小漆聊，會怎麼進行？</summary>
+        <p>先說你在意的事，小漆先聽、再整理，把專有名詞換成日常的話；接著把幾種做法並排給你看，決定權在你手上。之後人生階段改變時，也可以回來一起更新。</p></details>
     </div>
   </div>
 </section>

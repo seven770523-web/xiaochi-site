@@ -903,10 +903,10 @@ body.casesopen{overflow:hidden}
     <button type="button" class="tbtn" id="entryLoadExample">看一個家庭範例</button>
   </div>
   <div class="entry-example" id="entryExampleActive" hidden>
-    <div><strong>示範資料</strong><p>你可以查看填法，或回到原本的規劃繼續填。</p></div>
+    <div><strong>這是範例家庭</strong><p>35 歲、月收 10 萬的家庭。看完想算自己的，按「填我自己的數字」。</p></div>
     <div class="entry-example-actions">
       <button type="button" class="tbtn" id="entryExampleInputs">查看範例怎麼填</button>
-      <button type="button" class="btn" id="entryExampleBack">回到我的規劃</button>
+      <button type="button" class="btn" id="entryExampleBack">填我自己的數字 →</button>
     </div>
   </div>
   <div class="entry-options">
@@ -4326,7 +4326,8 @@ function rPaginate(el){const A4=Math.round(297*96/25.4)+2,fixed='.rph,.rpf,.rh2,
 /* 完整報告：在 GitHub Pages 上，第一次要先留聯絡資料（寫進小漆的留資名單），同一台裝置之後直接開 */
 const REPORT_LEAD_KEY='xcReportLead';
 function reportLeadDone(){try{return localStorage.getItem(REPORT_LEAD_KEY)==='1'}catch{return false}}
-function reportLeadLocked(){return !reportContactRoute&&!!(window.LeadForm&&LeadForm.on)&&!reportLeadDone()&&!unlockedReportCases.has(CS.cur)}
+/* 範例家庭的報告不用留資料，讓客戶先看到成品長什麼樣子 */
+function reportLeadLocked(){return !Object.hasOwn(curCase()||{},'exampleReturn')&&!reportContactRoute&&!!(window.LeadForm&&LeadForm.on)&&!reportLeadDone()&&!unlockedReportCases.has(CS.cur)}
 /* 報告卡上的縮圖：用客戶自己的數字畫出封面、中間一頁、規劃建議頁；還沒留資料時中間和建議頁模糊 */
 function fillReportPeek(){clearTimeout(fillReportPeek.t);fillReportPeek.t=setTimeout(()=>{
   const box=$('ercPeek');if(!box||!box.offsetParent)return;
@@ -4949,9 +4950,9 @@ function updateEntryNav(){
   const locked=reportContactRoute&&!example&&!unlockedReportCases.has(CS.cur);
   const leadLocked=reportLeadLocked();
   $('entryStickyReport').hidden=page[0]!=='overview';
-  $('entryStickyReport').textContent=leadLocked&&!example?'📄 免費領完整報告':'📄 打開完整報告';
-  $('entryFullReport').textContent=locked?'填 Email，查看完整報告':leadLocked?'免費領取完整報告 →':'打開完整報告 →';
-  $('entryReportAccess').textContent=locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':leadLocked?'留下稱呼和電話就能打開，不收任何費用；資料只給小漆本人看。':'已可直接打開，按報告上方「列印／存成 PDF」就能保存。';
+  $('entryStickyReport').textContent=example?'📄 看範例報告':leadLocked?'📄 免費領完整報告':'📄 打開完整報告';
+  $('entryFullReport').textContent=locked?'填 Email，查看完整報告':example?'打開範例報告 →':leadLocked?'免費領取完整報告 →':'打開完整報告 →';
+  $('entryReportAccess').textContent=example?'這是範例家庭的報告，可以直接打開看。想要你自己的，按上方「填我自己的數字」，做完一樣免費領。':locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':leadLocked?'留下稱呼和電話就能打開，不收任何費用；資料只給小漆本人看。':'已可直接打開，按報告上方「列印／存成 PDF」就能保存。';
   $('entryExamplePrompt').hidden=example||page[0]==='overview';
   $('entryExampleActive').hidden=!example;
   $('entryExampleInputs').hidden=page[0]==='board'&&page[1]===1;
@@ -5306,7 +5307,9 @@ function openGuidedExample(){
 }
 
 function returnFromGuidedExample(){
-  const ex=curCase(),origin=CS.list.find(c=>c.id===ex?.exampleReturn)||(singlePlan()?mainPlan():null);
+  let ex=curCase(),origin=CS.list.find(c=>c.id===ex?.exampleReturn)||(singlePlan()?mainPlan():null);
+  /* 客戶模式：系統自帶的王先生範例不算他的規劃，改開一份空白的 */
+  if(singlePlan()&&origin&&/（範例）$/.test(origin.name)){CS.list=CS.list.filter(c=>c!==origin);CS.gone[origin.id]=Date.now();origin=null}
   if(origin)caseOpen(origin.id);
   else caseCreate({from:'blank',name:'我的財務規劃',stage:STAGES[0],next:'',contact:'',note:''});
   /* 客戶模式：範例只是暫存，回到自己的規劃就刪掉 */
@@ -5364,8 +5367,10 @@ function setupEntryNav(){
   if(entryMode==='new'||entryMode==='example'){
     const url=new URL(location.href);
     url.searchParams.set('input','continue');
+    const wantReport=url.searchParams.get('report')==='1';url.searchParams.delete('report');
     history.replaceState(null,'',url);
-    if(entryMode==='example')openGuidedExample();
+    /* desk.html?input=example&report=1：直接打開範例家庭的完整報告 */
+    if(entryMode==='example'){openGuidedExample();if(wantReport)setTimeout(openReport,500)}
     else{
       /* 已經有一份還沒填的空白規劃，就直接打開它，不要每按一次就多一份 */
       /* 客戶模式：第一次進來時系統自帶的範例（王先生）不算他的規劃，換成空白的 */
