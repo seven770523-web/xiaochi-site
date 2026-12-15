@@ -305,6 +305,8 @@ body.guided-entry { display:block; height:auto; min-height:100%; overflow:visibl
 .fc-primary b { font-size:1.08rem; }
 .fc-primary em { font-style:normal; color:#c3d0de; font-size:.86rem; }
 .fc-arrow { font-size:1.3rem; font-weight:800; color:#e3c58a; }
+.fc-primary.fc-sm > span { flex:0 0 auto; }
+.fc-primary.fc-sm .fc-arrow { line-height:1; }
 .fc-allok { margin:12px 0 4px; padding:12px 14px; border-radius:12px; background:#e9f7ef; color:#1d6b43; font-weight:700; }
 .fc-list { margin:10px 0 0; padding:0; list-style:none; display:grid; gap:6px; }
 .fc-row { display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border:1px solid #e3eaf2; border-radius:12px; background:#fff; font:inherit; color:#13283f; text-align:left; cursor:pointer; }
