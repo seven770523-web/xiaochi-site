@@ -34,6 +34,8 @@ h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.35}
 .lead strong{color:var(--gold2);font-weight:700}
 .gift{display:flex;gap:10px;align-items:flex-start;max-width:34em;margin:-12px 0 24px;padding:10px 14px;border:1px solid rgba(227,197,138,.45);border-radius:14px;background:rgba(227,197,138,.08);font-size:14.5px;line-height:1.6;color:var(--muted)}
 .gift b{color:var(--gold)}
+.xc-count{margin:-12px 0 20px;font-size:14px;color:var(--muted)}
+.xc-count b{color:var(--gold);font-size:15.5px}
 
 /* 主要按鈕 */
 .go{display:flex;align-items:center;gap:14px;padding:14px 18px 14px 14px;border-radius:20px;text-decoration:none;color:var(--navy2);

@@ -23,8 +23,20 @@ function saveReport_(name, json) {
   return file.getUrl();
 }
 
+/* 「已有 X 人做過免費財務體檢」：網站每台裝置看完結果時送一次 hit=result，這裡加 1；不記錄任何個人資料 */
+const COUNT_KEY = 'resultCount';
+function addCount_() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const pr = PropertiesService.getScriptProperties();
+    pr.setProperty(COUNT_KEY, String((parseInt(pr.getProperty(COUNT_KEY), 10) || 0) + 1));
+  } finally { lock.releaseLock(); }
+}
+
 function doPost(e) {
   const p = (e && e.parameter) || {};
+  if (p.hit === 'result') { try { addCount_(); } catch (err) {} return ok_(); }
   if (p.company) return ok_(); // 防機器人欄位，有填就當作垃圾訊息丟掉
   const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const name = clip(p.name, 40), phone = clip(p.phone, 20);
@@ -71,7 +83,14 @@ function doPost(e) {
   return ok_();
 }
 
-function doGet() { return ok_(); }
+/* 網站讀人數：…/exec?count=1 → {"n":123} */
+function doGet(e) {
+  if (e && e.parameter && e.parameter.count) {
+    const n = parseInt(PropertiesService.getScriptProperties().getProperty(COUNT_KEY), 10) || 0;
+    return ContentService.createTextOutput(JSON.stringify({ n: n })).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ok_();
+}
 function ok_() { return ContentService.createTextOutput('ok'); }
 
 // 第一次授權用：在編輯器選這個函式按「執行」

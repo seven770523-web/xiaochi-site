@@ -25,6 +25,33 @@
     if (params && params.page) p.link_page = params.page;
     try { window.gtag('event', name, p); } catch (e) {}
   };
+  /* 「已有 X 人做過免費財務體檢」：計數存在小漆的 Apps Script，只記次數、不含任何個人資料 */
+  var COUNT_URL = 'https://script.google.com/macros/s/AKfycbwP0f82UYWS9idu-5KcwbTJZ6UQV1zyQgwOFXtE-WaQT70vclimJVR4aB6rHL9rH9mNrA/exec';
+  var COUNT_MIN = 100; /* 未滿這個數字先不顯示，避免「已有 3 人」反而扣分 */
+  var live = /github\.io$/.test(location.hostname);
+  window.xcCountResult = function () {
+    try {
+      if (!live || localStorage.getItem('xcCounted')) return;
+      localStorage.setItem('xcCounted', '1');
+      var body = new URLSearchParams({ hit: 'result' });
+      if (!(navigator.sendBeacon && navigator.sendBeacon(COUNT_URL, body)))
+        fetch(COUNT_URL, { method: 'POST', mode: 'no-cors', body: body });
+    } catch (e) {}
+  };
+  function showCount() {
+    var els = document.querySelectorAll('[data-xc-count]');
+    if (!els.length) return;
+    fetch(COUNT_URL + '?count=1').then(function (r) { return r.json(); }).then(function (d) {
+      var n = d && +d.n;
+      if (!(n >= COUNT_MIN)) return;
+      Array.prototype.forEach.call(els, function (el) {
+        var b = el.querySelector('b'); if (b) b.textContent = n.toLocaleString('zh-TW');
+        el.hidden = false;
+      });
+    }).catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showCount); else showCount();
+
   if (!GA_ID) return;
   var s = document.createElement('script');
   s.async = true;

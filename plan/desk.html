@@ -870,7 +870,7 @@ body.casesopen{overflow:hidden}
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
-<script src="../assets/track.js?v=2"></script>
+<script src="../assets/track.js?v=3"></script>
 </head>
 <body>
 <header class="top">
@@ -4965,7 +4965,7 @@ function openEntryPage(index){
   if(step!==null){S.step=step;S.sel=null}
   showTab(tab);
   caseFlush();
-  if(!Object.hasOwn(curCase()||{},'exampleReturn'))window.xcTrack?.(tab==='overview'?'plan_result':['plan_cash','plan_assets','plan_retire'][index]||'plan_step',{},true);
+  if(!Object.hasOwn(curCase()||{},'exampleReturn')){window.xcTrack?.(tab==='overview'?'plan_result':['plan_cash','plan_assets','plan_retire'][index]||'plan_step',{},true);if(tab==='overview')window.xcCountResult?.()}
   window.scrollTo(0,0);
   ($('entryTrail').querySelector('[aria-current="step"]')||$('entryResult')).focus({preventScroll:true});
 }

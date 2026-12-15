@@ -95,6 +95,8 @@ body{overflow-x:hidden}
 .hero-gift b{color:#e3c58a}
 .sample-link{display:inline-block;margin:12px 0 0 4px;color:var(--gold);font-weight:700;font-size:.95rem;text-decoration:underline;text-underline-offset:4px}
 .sample-link:hover{color:#f0d9a8}
+.xc-count{margin:10px 0 0;font-size:.92rem;color:var(--muted)}
+.xc-count b{color:var(--gold);font-family:var(--num);font-size:1.05rem}
 .faq{display:grid;gap:12px;max-width:860px}
 .faq details{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:0 22px}
 .faq summary{cursor:pointer;list-style:none;padding:18px 28px 18px 0;position:relative;font-weight:700;font-size:1.05rem;line-height:1.5}
@@ -323,7 +325,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/track.js?v=2"></script>
+<script src="assets/track.js?v=3"></script>
 </head>
 <body>
 
@@ -352,6 +354,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <a class="btn btn-ghost" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">LINE 問小漆</a>
       </div>
       <a class="hero-gift" href="plan/"><span aria-hidden="true">🎁</span><span>做完體檢，免費領一份 <b>10 多頁的財務規劃報告書</b>（含專屬規劃建議，可存成 PDF）</span></a>
+      <p class="xc-count" data-xc-count hidden>✓ 已有 <b></b> 人做過免費財務體檢</p>
       <ul class="proof">
         <li><b>100+</b><span>位服務過的客戶</span></li>
         <li><b>400+</b><span>張整理過的保單</span></li>
