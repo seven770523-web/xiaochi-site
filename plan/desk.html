@@ -841,7 +841,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin4">
+<link rel="stylesheet" href="tech-blue.css?v=skin5">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=3"></script>
@@ -2122,6 +2122,26 @@ function payBoxHTML(d){const c=debtCalc(d),m=d.method||'annuity';
   return `<span>${m==='principal'?'這個月還款':'每月還款'}（自動推算）</span><b>${fmt(c.pay)}</b>
     <span>現在剩餘本金</span><b>${wan(c.bal)}</b>
     <small>已繳 ${Math.floor(c.paid/12)} 年${c.paid%12?` ${c.paid%12} 個月`:''}，還剩 ${Math.floor(c.rem/12)} 年；剩下要付的利息約 ${wan(c.interest)}${m==='principal'?'；每月逐漸變少':''}${m==='interest'?'；到期要一次還清本金':''}</small>`}
+
+/* 快速輸入的貸款：選種類帶入常見年限和利率（只是起點，可以改）；「已經還了幾年」＝貸款年限－還剩幾年 */
+const LOANKINDS=['房貸','信貸','車貸','保單借款'];
+const LOANPRESET={'房貸':[30,2.2,'annuity'],'信貸':[7,4,'annuity'],'車貸':[5,3,'annuity'],'保單借款':[5,3.5,'interest']};
+const loanPaidYrs=d=>Math.max(0,Math.round((num(d.term)-num(d.yrs))*10)/10);
+function loanFld(d,k,label,unit,val,hint){return `<div class="f"><label>${label}</label><div class="inp"><input type="text" inputmode="decimal" data-loanfld="${k}" data-id="${d.id}"${unit==='元'?' data-money':''} value="${val}"><span class="u">${unit}</span></div>${hint?`<small class="hint">${hint}</small>`:''}</div>`}
+/* 逐月攤還，每年年底記一次：剩餘本金、這一年付的利息、這一年總共還多少 */
+function loanSchedule(d){const r=num(d.rate)/100/12,N=Math.max(1,Math.round(num(d.term)*12)),O=num(d.orig),m=d.method||'annuity';
+  const ann=r?O*r/(1-Math.pow(1+r,-N)):O/N,prin=O/N,rows=[];let bal=O,yi=0,yp=0;
+  for(let k=1;k<=N;k++){const it=bal*r;const p=m==='principal'?Math.min(bal,prin)+it:m==='interest'?it+(k===N?bal:0):Math.min(ann,bal+it);
+    bal=Math.max(0,bal+it-p);yi+=it;yp+=p;if(k%12===0||k===N){rows.push({y:Math.ceil(k/12),bal,interest:yi,paid:yp});yi=0;yp=0}}
+  return rows}
+function loanResultHTML(d){if(num(d.orig)<=0)return '<p class="hint">填入貸款金額後，這裡會算出每月還款。</p>';
+  const c=debtCalc(d),py=loanPaidYrs(d),rows=loanSchedule(d),m=d.method||'annuity';
+  const paidPrin=Math.max(0,num(d.orig)-c.bal),paidPct=Math.round(paidPrin/num(d.orig)*100);
+  return `<div class="paybox"><span>${m==='principal'?'這個月還款':'每月還款'}</span><b>${fmt(c.pay)} 元</b>
+    <span>${py>0?`還了 ${py} 年，本金剩下`:'目前本金'}</span><b>${fmt(c.bal)} 元</b>
+    <small>${py>0?`已還本金 ${fmt(paidPrin)} 元（${paidPct}%）；`:''}還剩 ${Math.floor(c.rem/12)} 年${c.rem%12?` ${c.rem%12} 個月`:''}，之後還要付利息約 ${fmt(c.interest)} 元${m==='principal'?'；本金平均攤還的月付會逐月變少':''}${m==='interest'?'；只繳利息，到期要一次還清本金':''}</small></div>
+    <details class="loan-table"><summary>看每一年還剩多少本金</summary><table><thead><tr><th>第幾年</th><th>年底剩餘本金</th><th>這一年付的利息</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr${Math.round(py)===x.y?' class="on"':''}><td>${x.y}</td><td>${fmt(x.bal)}</td><td>${fmt(x.interest)}</td></tr>`).join('')}</tbody></table></details>`}
 
 /* ===== 社會保險試算：勞保、勞退、公教（含公保）、軍人、私校 =====
    公式依據：全國法規資料庫（整編至 115-11-20）、勞保局公告。詳見各面板的「來源」。 */
@@ -4300,6 +4320,7 @@ document.addEventListener('click',e=>{if(DRAG_T&&Date.now()-DRAG_T<450)return;co
   if(d.del){const arr=d.del;
     S[arr]=S[arr].filter(x=>x.id!==d.id);save();refresh();return}
   if(d.dmeth){const it=S.debts.find(x=>x.id===d.id);if(it){it.method=d.dmeth;syncDebt(it);save();refresh()}return}
+  if(d.entryloan){const P=LOANPRESET['房貸'];S.debts.push({id:uid(),name:'房貸',orig:0,term:P[0],yrs:P[0],rate:P[1],method:P[2],pay:0,bal:0});save();refresh();return}
   if(d.src&&(d.asrcId||d.asrcAlloc)){if(d.asrcAlloc)S.assume.incSrc=d.src;else{const a=S.assets.find(x=>x.id===d.asrcId);if(a)a.src=d.src}save();refresh();return}
   if(d.atype){const a=S.assets.find(x=>x.id===d.id);if(a)a.type=d.atype;save();refresh();return}
   if(d.addgoal){addGoal(d.addgoal);return}
@@ -4371,6 +4392,13 @@ function validMoneyInput(el){
 }
 document.addEventListener('input',e=>{const el=e.target;const d=el.dataset;
   if(d.wi){wiInput(d.wi,el.value);return}
+  if(d.loanfld){const it=S.debts.find(x=>x.id===d.id);if(!it)return;if(el.matches('[data-money]')&&!validMoneyInput(el))return;
+    const v=Math.max(0,num(el.value)),paid=loanPaidYrs(it);
+    if(d.loanfld==='paid')it.yrs=Math.max(0,num(it.term)-Math.min(v,num(it.term)));
+    else if(d.loanfld==='term'){it.term=v;it.yrs=Math.max(0,v-paid)}
+    else it[d.loanfld]=v;
+    syncDebt(it);const bx=document.querySelector(`[data-loanres="${it.id}"]`);if(bx){const op=bx.querySelector('details')?.open;bx.innerHTML=loanResultHTML(it);if(op)bx.querySelector('details').open=true}
+    updateEntryCash();save();refresh(true);return}
   if(d.pw){wiSet(PW,d.pw,el.value,'pw');cancelAnimationFrame(pwRender.f);pwRender.f=requestAnimationFrame(pwRender);return}
   if(el.id==='ageRange'){AGE_AT=+el.value;$('ageVal').textContent=AGE_AT+' 歲';ageBody();return}
   if(planningAgeFields.includes(d.bind)||planningAgeFields.includes(d.shbind))return;
@@ -4439,6 +4467,12 @@ document.addEventListener('input',e=>{const el=e.target;const d=el.dataset;
 let RS;
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
   if(d.socchk){const[k,f]=d.socchk.split('.');socS()[k][f]=el.checked;save();syncSocial();renderSocial();return}
+  if(d.debtkind){const it=S.debts.find(x=>x.id===d.debtkind);if(!it)return;const k=el.value,P=LOANPRESET[k];
+    it.name=k==='其他'?'':k;if(P){const paid=loanPaidYrs(it);it.term=P[0];it.rate=P[1];it.yrs=Math.max(0,P[0]-paid);if(it.method!=='manual')it.method=P[2]}
+    syncDebt(it);save();refresh();return}
+  if(d.debtmeth){const it=S.debts.find(x=>x.id===d.debtmeth);if(!it)return;
+    if(el.value==='manual'){it.method='manual'}else{if(it.method==='manual'&&!num(it.orig)){it.orig=num(it.bal);it.term=num(it.term)||num(it.yrs)}it.method=el.value}
+    syncDebt(it);save();refresh();return}
   if(el.matches('[data-spon]')){S.family.spouse.on=el.checked;save();refresh();return}
   if(d.racc&&SH){const it=S.risks.find(x=>x.id===SH.id);if(it){it.acc=el.checked;save();sheetResult()}return}
   if(d.lgchk){S.legacy[d.lgchk]=el.checked;save();renderLegacy();return}
@@ -4641,16 +4675,18 @@ function entryLoanFields(){
 }
 function entryLoanBody(){
   return `<section class="grp"><h3>每月貸款還款</h3>
-    <p class="hint">照帳單輸入。每月結餘會扣掉這裡的月付；剩餘本金和剩餘年數用於未來支出試算。</p>
-    ${S.debts.map(d=>d.method==='manual'?`<div class="entry-asset-row">
-      <label>貸款名稱<input type="text" data-arr="debts" data-id="${d.id}" data-k="name" placeholder="例如：房貸" value="${esc(d.name)}"></label>
-      ${dfld(d,'pay','每月還款','元')}
-      ${dfld(d,'bal','剩餘本金','元')}
-      ${dfld(d,'yrs','剩餘年數','年')}
+    <p class="hint">選貸款種類，填金額、利率和年限，系統自動算每月還款；填「已經還了幾年」，就知道現在本金還剩多少。也可以改成照帳單填。</p>
+    ${S.debts.map(d=>{const m=d.method||'annuity',kind=LOANKINDS.includes(d.name)?d.name:'其他';return `<div class="entry-asset-row entry-loan-row">
+      <label>貸款種類<select data-debtkind="${d.id}">${LOANKINDS.concat('其他').map(k=>`<option${k===kind?' selected':''}>${k}</option>`).join('')}</select></label>
+      <label>還款方式<select data-debtmeth="${d.id}">${['annuity','principal','interest','manual'].map(k=>`<option value="${k}"${k===m?' selected':''}>${k==='manual'?'照帳單填':DMETH[k]}</option>`).join('')}</select></label>
+      ${kind==='其他'?`<label>貸款名稱<input type="text" data-arr="debts" data-id="${d.id}" data-k="name" placeholder="例如：學貸" value="${esc(d.name)}"></label>`:''}
+      ${m==='manual'?`${dfld(d,'pay','每月還款','元')}${dfld(d,'bal','剩餘本金','元')}${dfld(d,'yrs','剩餘年數','年')}`:
+      `${loanFld(d,'orig','貸款金額','元',fmt(d.orig))}${loanFld(d,'rate','年利率','%',d.rate)}${loanFld(d,'term','貸款年限','年',d.term)}${loanFld(d,'paid','已經還了幾年','年',loanPaidYrs(d),'剛貸款填 0；還到第 3 年就填 3')}
+      <div class="loan-result" data-loanres="${d.id}">${loanResultHTML(d)}</div>`}
       <button class="tbtn" type="button" data-del="debts" data-id="${d.id}">移除此筆</button>
-    </div>`:`<p>${esc(d.name)}・每月 ${fmt(d.pay)} 元</p>`).join('')}
+    </div>`}).join('')}
     <div class="callout" id="entryLoanTotal">每月貸款合計 NT$ ${fmt(debtPay())}</div>
-    <div class="addrow"><button class="tbtn" type="button" data-add="debts" data-manual="1">新增貸款月付</button>
+    <div class="addrow"><button class="tbtn" type="button" data-entryloan="1">＋ 新增一筆貸款</button>
     <button class="tbtn" type="button" data-tabgo="board" data-gostep="4">查看完整貸款欄位</button></div>
   </section>`;
 }

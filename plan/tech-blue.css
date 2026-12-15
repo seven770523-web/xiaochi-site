@@ -807,3 +807,12 @@ body.guided-entry.entry-core #entryRetireEstimate{font-size:.86rem;font-weight:7
 .ia-cta-line{min-height:46px;padding:0 16px;border:1px solid #06c755;border-radius:13px;background:transparent;color:#7ee2a8;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:420px){.ia-cta{grid-template-columns:1fr}.ia-cta img{width:56px;height:56px}.ia-cta-act>*{flex:1}}
 .ia-cta-go,.ia-cta-line{white-space:nowrap}@media(max-width:420px){.ia-cta-go,.ia-cta-line{padding:0 12px;font-size:.95rem}}
+
+/* 快速輸入：貸款試算結果與逐年攤還表 */
+.entry-loan-row .loan-result{grid-column:1/-1;display:grid;gap:8px}
+.entry-loan-row .f .hint{display:block;margin-top:2px;font-size:.78rem;color:var(--muted)}
+.loan-table summary{cursor:pointer;font-weight:650;color:#2f4a63;min-height:30px}
+.loan-table table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+.loan-table th,.loan-table td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+.loan-table th:first-child,.loan-table td:first-child{text-align:center}
+.loan-table tr.on td{background:#fff4d6;font-weight:700}
