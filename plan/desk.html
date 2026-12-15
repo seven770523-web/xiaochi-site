@@ -854,7 +854,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin6">
+<link rel="stylesheet" href="tech-blue.css?v=skin7">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=4"></script>
@@ -3472,42 +3472,60 @@ function hasRetirementIncome(){
     S.family.spouse.streams?.some(item=>num(item.monthly)>0||num(item.lump)>0)));
 }
 
+/* 下一步：資料完整度清單，已填打勾、沒填的標出來，最該先補的放最上面 */
 function supplementalHTML(){
-  const topics=[
-    ['social',0,'社會保險與退休金'],['board',4,'貸款明細'],
-    ['board',3,'保單與保障'],['timeline',0,'其他目標與風險'],
-    ['legacy',0,'傳承與稅務'],['board',1,'家庭資料與逐筆收支']
+  const missing=entryMissing(),protOn=['life','ci','med','acc','ltc'].some(k=>S.prot[k]?.on);
+  const kids=(S.family.kids||[]).length;
+  const rows=[
+    {ic:'💰',t:'每月收支',ok:!missing.includes('每月收支'),go:'data-tabgo="board" data-gostep="1"',why:'算出每個月能留下多少'},
+    {ic:'🏦',t:'現在的存款與投資',ok:!missing.includes('現在的錢'),go:'data-tabgo="board" data-gostep="2"',why:'退休試算會算進已經準備好的錢'},
+    {ic:'🌅',t:'退休後每月生活費',ok:!missing.includes('退休生活預算'),go:'data-tabgo="timeline"',why:'有了它才算得出退休缺口'},
+    {ic:'🏛️',t:'勞保、勞退與退休金',ok:hasRetirementIncome(),go:'data-topic="social" data-topic-step="0"',why:'通常能補上退休生活費的一大塊'},
+    {ic:'🛡️',t:'保單與保障',ok:protOn,go:'data-topic="board" data-topic-step="3"',why:'找出生病、意外時的缺口'},
+    {ic:'🏠',t:'貸款明細',ok:S.debts.length>0,okText:`已填 ${S.debts.length} 筆`,go:'data-topic="board" data-topic-step="4"',why:'沒有貸款可以略過'},
+    {ic:'👨‍👩‍👧',t:'家人',ok:spOn()||kids>0,go:'data-topic="board" data-topic-step="1"',why:'有家人要照顧，保障需求會不同'},
+    {ic:'🎯',t:'買房、教育金等目標',ok:S.goals.length>0,okText:`已填 ${S.goals.length} 個`,go:'data-topic="timeline" data-topic-step="0"',why:'幫你排出先後順序'},
+    {ic:'📜',t:'傳承與稅務',ok:null,go:'data-topic="legacy" data-topic-step="0"',why:'資產較多時再看'}
   ];
-  const [social,loans,insurance,goals,legacy,family]=topics;
-  const missing=entryMissing();
-  const hasSocial=hasRetirementIncome();
-  const retirementPrimaryShown=!hasSocial&&num(S.retire.expM)>0;
-  const topic=([tab,step,label],primary=false)=>`<button class="${primary?'btn':'tbtn'}" type="button" data-topic="${tab}" data-topic-step="${step}">${label}</button>`;
-  const groups=(label,items)=>`<section class="entry-topic-group"><h3>${label}</h3><div class="entry-topics">${items.map(item=>topic(item)).join('')}</div></section>`;
-  let next;
-  if(missing.includes('每月收支'))next='先補上每月收支，就能把需要補存的金額和目前月結餘一起看。';
-  else if(missing.includes('現在的錢'))next='可以補上存款或投資，讓退休試算納入你已經準備的資產。';
-  else if(missing.includes('退休生活預算'))next='先填退休後每月生活費，才能算出是否還有差距。';
-  else if(!hasSocial)next=retirementPrimaryShown
-    ? '上方已提示先補社保或退休金；若還有貸款、保障或其他目標，可依需要繼續補充。'
-    : '目前還沒填社保或退休金收入。有預估給付時，補上後會更新退休缺口與每月需準備金額。';
-  else next='想讓估算更貼近你的狀況，可以按需要補上其他資料。';
-  return `<section class="entry-follow-up">
-    <h2>下一步可以做什麼？</h2>
-    <p>${next}</p>
-    ${missing.includes('每月收支')?'<button class="btn" type="button" data-tabgo="board" data-gostep="1">補填收支</button>':
-      missing.includes('現在的錢')?'<button class="btn" type="button" data-tabgo="board" data-gostep="2">補填資產</button>':
-      missing.includes('退休生活預算')?'<button class="btn" type="button" data-tabgo="timeline">設定退休預算</button>':
-      !hasSocial&&!retirementPrimaryShown?topic(['social',0,'補填退休金'],true):''}
-    <details class="entry-disclosure">
-      <summary>查看其他可補資料</summary>
-      ${groups('家庭與收入',hasSocial||missing.length?[family,social]:[family])}
-      ${groups('貸款與保障',[loans,insurance])}
-      ${groups('其他財務規劃',[goals,legacy])}
-    </details>
+  const req=rows.filter(r=>r.ok!==null),done=req.filter(r=>r.ok).length,pct=Math.round(done/req.length*100);
+  const first=req.find(r=>!r.ok);
+  const rowHTML=r=>`<li><button type="button" class="fc-row ${r.ok?'is-ok':r.ok===null?'is-opt':'is-todo'}" ${r.go}><span class="fc-ri" aria-hidden="true">${r.ic}</span><span class="fc-rt"><b>${r.t}</b><small>${r.ok?'':r.why}</small></span><span class="fc-st">${r.ok?`✓ ${r.okText||'已填'}`:r.ok===null?'選填':'去填 →'}</span></button></li>`;
+  const open=[...rows.filter(r=>r.ok===false&&r!==first),...rows.filter(r=>r.ok===null)],okRows=rows.filter(r=>r.ok);
+  return `<section class="flow-card fc-next">
+    <div class="fc-h"><span class="fc-ic" aria-hidden="true">🧭</span><div><h2>下一步：讓結果更準</h2><p>資料越完整，退休缺口和建議越貼近你。</p></div></div>
+    <div class="fc-meter"><div class="fc-meter-top"><span>資料完整度</span><b>${done} / ${req.length}</b></div><div class="fc-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>
+    ${first?`<button type="button" class="fc-primary" ${first.go}><span class="fc-pi" aria-hidden="true">${first.ic}</span><span><small>建議先補</small><b>${first.t}</b><em>${first.why}</em></span><span class="fc-arrow" aria-hidden="true">→</span></button>`
+      :'<p class="fc-allok">👍 主要資料都填好了，這份結果已經很接近你的真實狀況。</p>'}
+    <ul class="fc-list">${open.map(rowHTML).join('')}</ul>
+    ${okRows.length?`<details class="fc-done"><summary>✓ 已填好 ${okRows.length} 項（點開可修改）</summary><ul class="fc-list">${okRows.map(rowHTML).join('')}</ul></details>`:''}
   </section>`;
 }
-
+/* 每月投資與存款：結餘怎麼分，照這樣存到退休大約累積多少 */
+function investFlowHTML(){
+  const head=`<div class="fc-h"><span class="fc-ic" aria-hidden="true">🌱</span><div><h2>每月投資與存款</h2><p>每個月留下來的錢，怎麼分、能長成多少。</p></div></div>`;
+  if(entryMissing().includes('每月收支'))return `<section class="flow-card fc-invest">${head}<p class="fc-empty">先填每月收支，才算得出每個月能存多少。</p><button type="button" class="fc-primary fc-sm" data-tabgo="board" data-gostep="1"><span><b>補填收支</b></span><span class="fc-arrow">→</span></button></section>`;
+  const B=monthlyInvestmentBudget(),money=v=>fmt(Math.round(v))+' 元';
+  if(B.surplus<=0)return `<section class="flow-card fc-invest">${head}<div class="fc-warn"><b>每月結餘 ${money(B.surplus)}</b><span>錢還不夠分到存款和投資。先把收支打平，每月有結餘之後，這裡就會算出能累積多少。</span></div><button type="button" class="fc-primary fc-sm" data-tabgo="board" data-gostep="1"><span><b>檢查每月收支</b></span><span class="fc-arrow">→</span></button></section>`;
+  const conf=Object.keys(S.alloc).filter(t=>num(S.alloc[t])>0&&ATYPE[t]);
+  const tot=conf.reduce((a,t)=>a+num(S.alloc[t]),0),scale=tot>0?Math.min(1,B.assigned/tot):0;
+  const rate={certain:num(S.assume.rCertain),grow:num(S.assume.rGrow),income:num(S.assume.rIncNav)+num(S.assume.rIncY)};
+  const col={certain:'#5281d6',grow:'#1f9e8c',income:'#c9a24e'};
+  let parts=conf.map(t=>({t,name:ATYPE[t].name,v:num(S.alloc[t])*scale,r:rate[t]??0,c:col[t]||'#7a8ca3'}));
+  if(!parts.length&&B.assigned>0)parts=[{t:'x',name:'存入或投資',v:B.assigned,r:0,c:'#5281d6'}];
+  const keep=Math.max(0,B.surplus-parts.reduce((a,p)=>a+p.v,0));
+  const n=Math.max(0,S.retireAge-S.age),fv=(p,r)=>{const m=r/1200,k=n*12;return m>0?p*((Math.pow(1+m,k)-1)/m):p*k};
+  const F=parts.reduce((a,p)=>a+fv(p.v,p.r),0),P=parts.reduce((a,p)=>a+p.v*12*n,0);
+  const seg=(v,c,lab)=>v>0?`<i style="width:${v/B.surplus*100}%;background:${c}" title="${lab}"></i>`:'';
+  return `<section class="flow-card fc-invest">${head}
+    <div class="fc-split"><div class="fc-split-top"><span>每月結餘</span><b>${money(B.surplus)}</b></div>
+      <div class="fc-stack" aria-hidden="true">${parts.map(p=>seg(p.v,p.c,p.name)).join('')}${seg(keep,'#d5dee9','留在戶頭')}</div>
+      <ul class="fc-legend">${parts.map(p=>`<li><i style="background:${p.c}"></i><span>${p.name}${p.r?`<small>假設年報酬 ${p.r}%</small>`:''}</span><b>${money(p.v)}</b></li>`).join('')}<li><i style="background:#d5dee9"></i><span>留在戶頭${keep>0?'<small>可當緊急預備金</small>':''}</span><b>${money(keep)}</b></li></ul>
+    </div>
+    ${F>0&&n>0?`<div class="fc-grow"><span>照這樣存到 <b>${S.retireAge} 歲</b>（${n} 年），大約累積</span><strong>${wan(F)}</strong><small>自己存進去的 ${wan(P)} ＋ 報酬 ${wan(Math.max(0,F-P))}</small></div>`:''}
+    ${B.over>0?`<p class="fc-note">⚠ 設定的每月投入比結餘多 ${money(B.over)}，上面已依結餘換算。</p>`:''}
+    <p class="fc-note">報酬率是規劃假設，不是保證；實際會隨市場上下波動。</p>
+  </section>`;
+}
 function followUpHTML(){
   const example=Object.hasOwn(curCase()||{},'exampleReturn');
   return `<div id="entryReportMount"></div>${example?'<p class="hint entry-example-hint">這是範例家庭的報告；回到自己的規劃後，就能看到你自己的版本。</p>':''}`;
@@ -3519,10 +3537,10 @@ function renderOverview(){const H=healthItems(),R=ratioItems();
   $('overviewSide').innerHTML=`<h2>財務總覽</h2><p class="lead">先看每月還剩多少、手上有多少資產，再確認預備金與退休缺口。</p>
     <div class="grp"><h3>方案比較</h3><p class="hint">把目前的規劃存成方案 A，調整後再存成方案 B，就能左右並排比較。</p><button class="btn sm" type="button" data-plans="1">打開方案比較</button></div>
     <p class="hint" style="margin-top:12px">燈號與比率為規劃參考值，請依家庭責任與收入穩定度判讀。緊急預備金達目標月數；保障到位＝壽險、重大傷病、醫療、長照的現有保障÷需求參考值；目標、退休依準備度與全生涯資產；負債看還款占收入（30%）與負債比（40%）；傳承看遺產稅與家人可用的現金。</p>`;
-  $('overviewMain').innerHTML=(entryMode?instantAnswerHTML():'')+retirementPlanHTML()+entryScopeNote()+overviewSnapshot()+(entryMode?followUpHTML()+supplementalHTML():'')+(S.entryFixedInvestment?`<div class="chartcard"><h3>每月投資與存款</h3>${investmentAllocationHTML(entryMissing().includes('每月收支'))}<p class="hint">投資年化報酬率假設：${num(S.assume.rGrow)}%</p></div>`:'')+`
+  $('overviewMain').innerHTML=(entryMode?instantAnswerHTML():'')+retirementPlanHTML()+entryScopeNote()+overviewSnapshot()+(entryMode?followUpHTML()+investFlowHTML()+`<div class="flow-card fc-retire">${socPuzzleHTML(true)}</div>`+supplementalHTML():(S.entryFixedInvestment?`<div class="chartcard"><h3>每月投資與存款</h3>${investmentAllocationHTML(entryMissing().includes('每月收支'))}<p class="hint">投資年化報酬率假設：${num(S.assume.rGrow)}%</p></div>`:''))+`
    <details class="entry-follow-up entry-disclosure"><summary>查看試算明細與圖表</summary>
    ${defHTML()}
-   <div class="chartcard pzlcard">${socPuzzleHTML(true)}</div>
+   ${entryMode?'':`<div class="chartcard pzlcard">${socPuzzleHTML(true)}</div>`}
    <section class="entry-overview-more" aria-label="財務明細">
    <div class="chartcard"><h3>財務健康燈號</h3>${lightsHTML(H)}</div>
    <div class="chartcard"><h3>財務比率</h3><div class="ratios">${R.map(x=>`<div class="ratio"><span>${x.t}</span><b style="color:${LV[x.lv].c}">${x.f(x.v)}</b><small>${x.goal}</small></div>`).join('')}</div></div>
@@ -3846,35 +3864,36 @@ function socPuzzleHTML(showModelLink=false){
   const bar=(value,cls)=>value>0?`<i class="${cls}" style="width:${value/denom*100}%"></i>`:'';
   const pct=x.gross>0?clamp(x.available/x.gross*100,0,100):0;
   const money=v=>fmt(v)+' 元';
-  return `<div class="vcard retire-coverage">
-    <h3>退休首年提領情境</h3>
-    <p class="hint">${S.retireAge} 歲退休首年 · 以 8% 試算提領</p>
+  const pc=v=>x.need>0?Math.round(Math.min(v,x.need)/x.need*100):0;
+  const fromInc=Math.min(x.income,x.need),fromAst=Math.min(x.monthly,Math.max(0,x.need-fromInc));
+  const cover=x.need>0?Math.min(100,Math.round((fromInc+fromAst)/x.need*100)):100;
+  return `<div class="vcard retire-coverage rc2">
+    <h3>退休後每個月，錢從哪裡來？</h3>
+    <p class="hint">${S.retireAge} 歲退休的第一年</p>
+    <div class="rc2-need"><span>每月需要</span><b>${money(x.need)}</b><small>今天的 ${money(S.retire.expM)}，加上通膨${rc.carry1>0?'與當年還沒繳完的貸款、保費':''}</small></div>
+    <div class="rc2-bar" aria-hidden="true">${[[fromInc,'retire-income'],[fromAst,'retire-withdraw'],[x.gap,'retire-remaining']].map(([v,c])=>v>0&&x.need>0?`<i class="${c}" style="width:${v/x.need*100}%"></i>`:'').join('')}</div>
+    <ul class="rc2-src">
+      <li><i class="retire-income"></i><span><b>勞保、勞退等收入</b>${x.income<=0?'<small>還沒填，補上通常能少很多缺口</small>':''}</span><em>${money(x.income)}</em><u>${pc(x.income)}%</u></li>
+      <li><i class="retire-withdraw"></i><span><b>自己的存款與投資</b><small>退休時約 ${wan(x.available)} 可提領</small></span><em>${money(x.monthly)}</em><u>${pc(fromAst)}%</u></li>
+      ${x.gap>0?`<li class="rc2-gap"><i class="retire-remaining"></i><span><b>還差</b><small>約等於今天的 ${money(x.today)}</small></span><em>${money(x.gap)}</em><u>${pc(x.gap)}%</u></li>`:''}
+    </ul>
+    <p class="rc2-verdict ${x.gap>0?'is-gap':'is-ok'}">${x.gap>0?`目前能支應 <b>${cover}%</b>，每個月還差 <b>${money(x.gap)}</b>。`:'✓ 退休第一年的生活費夠用。'}</p>
+    <details class="rc2-how"><summary>這些數字怎麼算的？</summary>
     <div class="retire-asset-panel">
       <dl class="retire-pairs"><div><dt>退休時預估總資產</dt><dd>${money(x.gross)}</dd></div><div><dt>其中可用於退休提領</dt><dd>${money(x.available)}</dd></div></dl>
       <div class="retire-asset-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
       <p class="hint">自住房等未規劃變現的資產，以及保留給其他目標的資金，先排除在提領金額之外。</p>
     </div>
-    <div class="vbig"><span>退休第一年每月需要</span><b>${money(x.need)}</b><small>今天每月生活費 ${money(S.retire.expM)}，已換算通膨${rc.carry1>0?'，另含當年未繳完的貸款與保費':''}。</small></div>
-    <div class="retire-month-bar" aria-hidden="true">${bar(x.income,'retire-income')}${bar(x.monthly,'retire-withdraw')}${bar(x.gap,'retire-remaining')}</div>
-    <dl class="retire-legend">
-      <div><dt><i class="retire-income"></i>社保與其他收入</dt><dd>${money(x.income)}／月</dd></div>
-      <div><dt><i class="retire-withdraw"></i>自己的資產可提領</dt><dd>${money(x.monthly)}／月</dd></div>
-      <div><dt><i class="retire-remaining"></i>${x.gap>0?'每月尚待補足':'首年生活費可支應'}</dt><dd>${x.gap>0?money(x.gap)+'／月':'達到設定目標'}</dd></div>
-    </dl>
-    <p class="hint">按照 8% 試算，首年可提領 <b>${money(x.annual)}</b>。可提領資產的配息已包含在提領金額中。${x.social<=0?'目前未列入社會保險月領。':''}</p>
-    <section class="retire-save">
-      <h4>換算成今天的錢</h4><p>${x.gap>0?`這筆退休生活費差額，約等於現在每月 <b>${money(x.today)}</b> 的購買力。`:'這個情境的第一年沒有生活費差額。'}</p>
-    </section>
-    <section class="retire-save-action ${x.add===0?'save-met':'save-gap'}">
-      <h4><span class="result-icon" aria-hidden="true">${x.add===0?'✓':'＋'}</span>只補退休首年差額，每月要多存多少？</h4>
-      ${x.add===0
-        ? '<p class="retire-save-status">暫無需額外補存</p><p class="retire-save-basis">依退休首年生活費與提領情境估算。</p>'
-        : Number.isFinite(x.add)
+    <p class="hint">自己的資產以每年提領 8% 試算，首年可提領 <b>${money(x.annual)}</b>，配息已包含在內。${x.social<=0?'目前未列入社會保險月領。':''}</p>
+    <p class="hint">這裡只估算退休首年，金額會和全退休期的缺口不同；退休後每年夠不夠，請看全生涯模型。</p>
+    </details>
+    ${x.add===0?'':`<section class="retire-save-action save-gap">
+      <h4><span class="result-icon" aria-hidden="true">＋</span>要補上這個差額，每月要多存多少？</h4>
+      ${Number.isFinite(x.add)
         ? `<p class="retire-save-amount"><span>約</span> <strong>${fmt(Math.ceil(x.add))}</strong> <span>元／月</span></p>
            <p class="retire-save-basis">退休時需再累積約 <b>${money(x.capitalGap)}</b>。以剩餘 ${x.n} 年、退休前報酬率 ${S.retire.ret}% 與固定月存金額試算。</p>`
         : `<p class="retire-save-status">已到退休年齡</p><p class="retire-save-basis">要達到首年目標，需再準備約 <b>${money(x.capitalGap)}</b> 的可提領資產。</p>`}
-    </section>
-    <p class="hint">這裡只估算退休首年的提領差額，因此金額會和全退休期缺口不同。要確認退休後每年的資金是否夠用，請看全生涯模型。</p>
+    </section>`}
     ${showModelLink?'<button class="tbtn" type="button" data-tabgo="model">查看全生涯模型</button>':''}
   </div>`;
 }
