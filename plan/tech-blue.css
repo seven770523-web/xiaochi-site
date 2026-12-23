@@ -1071,3 +1071,15 @@ body.guided-entry.entry-core main .entry-disclosure.entry-result-more .ia-advice
 /* 「現在的錢」的「更多（選填）」裡面，再分小段 */
 .entry-more .entry-quick-assets{margin-top:4px}
 .entry-more .entry-more-income{margin:6px 0 4px}
+/* 輸入頁精簡：頂部只留一行「01 第 1 站・每月現金流」，問題留在白色卡片上 */
+.fx-hero:not([data-key="result"]){grid-template-columns:auto 1fr;gap:10px;margin-top:4px}
+.fx-hero:not([data-key="result"]) .fx-hero-num{font-size:1.5rem;margin-top:0;align-self:center}
+.fx-hero:not([data-key="result"]) .fx-hero-txt p{margin:0;font-size:.82rem}
+.fx-hero:not([data-key="result"]) .fx-hero-txt h1,.fx-hero:not([data-key="result"]) .fx-hero-txt span,.fx-hero:not([data-key="result"]) .fx-hero-art{display:none}
+/* 「不知道怎麼抓數字？」點開才看說明 */
+.entry-howto{margin:2px 0 10px;font-size:.86rem;color:#4a6178}
+.entry-howto summary{cursor:pointer;color:#1d4f86;font-weight:700;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:4px 0}
+.entry-howto summary::-webkit-details-marker{display:none}
+.entry-howto summary::before{content:"?";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e8f0f8;color:#1d4f86;font-size:.75rem}
+.entry-howto ul{margin:6px 0 0;padding:10px 12px 10px 28px;background:#f5f8fb;border-radius:12px;line-height:1.65}
+.entry-howto li+li{margin-top:3px}

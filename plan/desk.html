@@ -859,12 +859,12 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin19">
+<link rel="stylesheet" href="tech-blue.css?v=skin20">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=11"></script>
 <script src="advice-lib.js?v=r4"></script>
-<script src="entry-fx.js?v=fx8" defer></script>
+<script src="entry-fx.js?v=fx9" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小漆學長">
 <meta property="og:title" content="免費財務體檢｜每個月剩下的錢，能帶你走多遠？">
@@ -1878,7 +1878,7 @@ function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
     <div class="entry-simple-fields">${entryMode&&!S.entryFull?`
       ${ageBlank()?fld('age','你今年幾歲','歲','',{ph:`例如 ${S.age}`,hint:'請填你的實際年齡，退休倒數從這裡開始算。'}):fld('age','你今年幾歲','歲',S.age,{hint:'退休倒數，從這裡開始算。'})}
       <div class="row2">${fld('simpleInc','每月實際入帳的收入','元',entryCashVal('simpleInc'),{ph:'例如 50,000'})}${fld('simpleExp','每月生活開銷（貸款先不算）','元',entryCashVal('simpleExp'),{ph:'例如 35,000'})}</div>
-      <p class="hint">看存摺每月入帳就好；收入不固定就抓近 3 個月平均。有年終、三節獎金的，把一年加起來除以 12 加進去（例如年終 12 萬＝每月多 1 萬）。開銷包含吃、住、交通、保費；房貸車貸在下面另外填。</p>
+      <details class="entry-howto"><summary>不知道怎麼抓數字？</summary><ul><li><b>收入</b>：看存摺每月入帳；不固定就抓近 3 個月平均。</li><li><b>年終、三節</b>：一年加起來除以 12 加進去（年終 12 萬＝每月多 1 萬）。</li><li><b>開銷</b>：吃、住、交通、保費都算；房貸車貸在下面另外填。</li></ul></details>
       <div class="entry-cash-result" id="entryCashResult" aria-live="polite"></div><div id="entryCashVisual"></div>`: `${stepperFld('simpleInc',spOn()?'月收入（家庭，含配偶）':'月收入',S.simpleInc,5000)}${chipsHTML('simpleInc',[40000,65000,100000,150000],v=>({40000:'3～5 萬',65000:'5～8 萬',100000:'8～12 萬',150000:'12 萬以上'})[v])}
     ${stepperFld('simpleExp','每月生活支出（不含貸款）',S.simpleExp,5000)}${chipsHTML('simpleExp',[25000,40000,65000,100000],v=>({25000:'2～3 萬',40000:'3～5 萬',65000:'5～8 萬',100000:'8 萬以上'})[v])}
     <p class="hint" style="margin-top:-6px">不確定精確數字，先點區間就好，之後再慢慢修正。</p>
@@ -1943,7 +1943,7 @@ function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
     el.classList.toggle('entry-detail',st===5);
     if(st===1){
       el.querySelector('h2').textContent=S.entryFull?'基本資料與家庭成員':'每個月，進來多少、出去多少？';
-      el.querySelector('.lead').textContent=S.entryFull?'填寫年齡與家庭資料。採用每月合計時，請在下方輸入收支。':'填完三格，下面馬上算出你每月能留下多少。';
+      el.querySelector('.lead').textContent=S.entryFull?'填寫年齡與家庭資料。採用每月合計時，請在下方輸入收支。':'填完三格，馬上算出每月能留下多少。資料只存在你這台裝置。';
       updateEntryCash();
     }
     if(st===5){el.querySelector('h2').textContent='逐筆收入與支出';el.querySelector('.lead').textContent='填入每筆金額和每年發生次數，系統會換算成每月平均。'}
@@ -2694,15 +2694,11 @@ function retirementRouteHTML(){
 
 function retirementYearsFields(entry){
   const years=Math.max(0,S.retireAge-S.age),max=100-S.age;
+  /* 快速輸入：只問退休年齡和每月花費；還沒填的生活費顯示空白，直接打字或點下面的建議 */
   if(entry)return `<section class="retirement-years">
-    <div class="row2">
       ${fld('retireAge','想在幾歲退休','歲',S.retireAge)}
-      <label class="retirement-years-field">還有幾年準備
-        <input type="number" inputmode="numeric" min="0" max="${max}" step="1" data-retire-years value="${years}">
-      </label>
-    </div>
   </section>
-  ${fld('retire.expM','退休後每月生活費（用今天的物價）','元',S.retire.expM)}
+  ${fld('retire.expM','退休後每月想花多少（用今天的物價）','元',num(S.retire.expM)?S.retire.expM:'',{ph:'例如 40,000'})}
   ${retireBudgetChips()}
   <p class="entry-cash-result" id="entryRetireEstimate" aria-live="polite"></p>
   <details class="entry-disclosure entry-retire-more"><summary>看退休準備進度：目標、已備、還差多少</summary>

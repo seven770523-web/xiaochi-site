@@ -151,11 +151,8 @@
     retirement: ['03', '第 3 站・退休那一天', '把退休那天，先畫出來', '想像每月花多少，我們幫你算要準備多少。'],
     result: ['✓', '終點・你的財務體檢', '這是依你的數字算出的結果', '先看結論，再看每月怎麼分、這個月先做哪一件事。']
   };
-  const TIP = {
-    cash: '很多人第一次算，都會發現開銷比想像中多一點。很正常，先抓大概，之後隨時能改。',
-    assets: '預備金是你的安全網。先確定它夠厚，再談投資，順序不要反過來。',
-    retirement: '退休後時間變多，旅行、醫療、照顧的花費也會跟著增加；建議抓和現在的月收入一樣，甚至更高。'
-  };
+  /* 輸入頁精簡：小漆的提醒先拿掉，畫面只留要填的東西（想加回來，在這裡填文字即可） */
+  const TIP = {};
   function skin() {
     if (!document.body.classList.contains('entry-core')) return;
     const key = document.body.dataset.planTheme, h = HERO[key];
