@@ -862,13 +862,13 @@ body.casesopen{overflow:hidden}
 <link rel="stylesheet" href="tech-blue.css?v=skin16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
-<script src="lead.js?v=10"></script>
+<script src="lead.js?v=11"></script>
 <script src="advice-lib.js?v=r4"></script>
-<script src="entry-fx.js?v=fx7" defer></script>
+<script src="entry-fx.js?v=fx8" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小漆學長">
 <meta property="og:title" content="免費財務體檢｜每個月剩下的錢，能帶你走多遠？">
-<meta property="og:description" content="填幾個大概的數字，當場算出每月能存多少、退休還差多少；做完免費領財務體檢報告。">
+<meta property="og:description" content="填幾個大概的數字，當場算出每月能存多少、退休還差多少；做完免費領財務體檢摘要。">
 <meta property="og:url" content="https://seven770523-web.github.io/xiaochi-site/plan/desk.html">
 <meta property="og:image" content="https://seven770523-web.github.io/xiaochi-site/plan/share-plan.jpg?v=2">
 <meta property="og:image:width" content="1200">
@@ -1075,7 +1075,8 @@ const KEY='aiqfp_blocks_v1';
 const $=id=>document.getElementById(id);
 const num=s=>{const v=parseFloat(String(s).replace(/,/g,''));return isFinite(v)?v:0};
 const fmt=n=>isFinite(n)?Math.round(n).toLocaleString('zh-TW'):'—';
-const fmtUp=n=>isFinite(n)?Math.ceil(n).toLocaleString('zh-TW'):'—';
+/* 每月要多存的金額：一律進位到百元，各處數字才對得起來 */
+const fmtUp=n=>isFinite(n)?(Math.ceil(n/100)*100).toLocaleString('zh-TW'):'—';
 const wan=n=>{if(!isFinite(n))return'—';const a=Math.abs(n);
   if(a>=1e8)return(n/1e8).toLocaleString('zh-TW',{maximumFractionDigits:2})+' 億';
   if(a>=1e4)return(n/1e4).toLocaleString('zh-TW',{maximumFractionDigits:a>=1e6?0:1})+' 萬';
@@ -1581,7 +1582,7 @@ function retirementScenarioPlan(budget){
   try{return calcRetire()}finally{S=original}
 }
 function retirementMonthlyContribution(plan){
-  return plan.n>0&&Number.isFinite(plan.addM)?Math.max(0,Math.ceil(plan.addM)):null;
+  return plan.n>0&&Number.isFinite(plan.addM)?Math.max(0,Math.ceil(plan.addM/100)*100):null;
 }
 function acceleratedRetirementScenario(){
   const base=retirementScenarioPlan(retirementGoalBudget(100));
@@ -1625,7 +1626,7 @@ function retirementImprovementData(){
   const current=retirementImprovementPlan(),delay=Math.min(3,Math.max(0,100-S.retireAge));
   const later=delay?retirementImprovementPlan({retireAge:S.retireAge+delay}):null;
   const lean=retirementImprovementPlan({budget:Math.round(num(S.retire.expM)*.9)});
-  const monthly=plan=>Number.isFinite(plan?.addM)?Math.max(0,Math.ceil(plan.addM)):null;
+  const monthly=plan=>Number.isFinite(plan?.addM)?Math.max(0,Math.ceil(plan.addM/100)*100):null;
   return {current,delay,later,lean,currentMonthly:monthly(current),laterMonthly:monthly(later),leanMonthly:monthly(lean)};
 }
 function retirementCapitalExplanation(r,compare=false){
@@ -1638,7 +1639,7 @@ function retirementCapitalExplanation(r,compare=false){
     <p>② 逐年計算退休支出，加上仍需支付的貸款與保費，扣除當年社保、退休金及其他已填收入。</p>
     <p>③ 將每年淨支出以退休後年報酬率 ${S.retire.rPost}% 折算回退休當年，取最高累計資金缺口，得到目標本金。</p>
     <p class="hint">報酬率與通膨均為試算假設，不代表保證；已填資產與退休專款另用於估算已備金額。</p>
-    ${compare?`<h4>不同退休年齡比較</h4><p class="hint">只改退休年齡，其餘設定不變；以下為各自退休當年的金額，不會修改原規劃。</p>${ages.map(a=>{const p=a===S.retireAge?r:retirementImprovementPlan({retireAge:a});return `<div class="callout"><b>${a} 歲退休${a===S.retireAge?'（目前設定）':''}</b><p>準備 ${p.n} 年・退休生活 ${p.N} 年</p><p>目標本金 <b>${money(p.need)}</b></p><p>額外需存 <b>${p.gap<=0?'不需額外補存':Number.isFinite(p.addM)?money(Math.ceil(p.addM))+'／月':money(p.gap)+'（一次補足）'}</b></p></div>`}).join('')}`:''}
+    ${compare?`<h4>不同退休年齡比較</h4><p class="hint">只改退休年齡，其餘設定不變；以下為各自退休當年的金額，不會修改原規劃。</p>${ages.map(a=>{const p=a===S.retireAge?r:retirementImprovementPlan({retireAge:a});return `<div class="callout"><b>${a} 歲退休${a===S.retireAge?'（目前設定）':''}</b><p>準備 ${p.n} 年・退休生活 ${p.N} 年</p><p>目標本金 <b>${money(p.need)}</b></p><p>額外需存 <b>${p.gap<=0?'不需額外補存':Number.isFinite(p.addM)?money(Math.ceil(p.addM/100)*100)+'／月':money(p.gap)+'（一次補足）'}</b></p></div>`}).join('')}`:''}
   </details>`;
 }
 function retirementOverviewContent(){
@@ -2612,7 +2613,7 @@ function resBox(items){return `<div class="cmp3">${items.map(x=>`<div class="cmp
 function sheetResult(){const el=$('shRes');if(!el||!SH)return;let h='';
   const advEm=t=>{const e=document.querySelector('#sheetBody .gs-adv em');if(e)e.textContent=t};
   if(SH.type==='retire'){const c=calcRetire();advEm(`通膨 ${num(S.retire.infl)}%・報酬 ${num(S.retire.ret)}%`);
-    h=resBox([{l:`到 ${S.retireAge} 歲要準備`,v:wan(c.need),s:`退休第一年每月要 ${fmt(c.first)} 元，勞保勞退等每月 ${fmt(c.ben)} 元`},{l:'照目前會有',v:wan(c.have),s:`其他存款 ${wan(c.gen)}＋已存 ${wan(c.fvP)}＋每月存 ${wan(c.fvM)}（含報酬）`},{l:c.gap>0?'還差':'已經夠了',v:c.gap>0?wan(c.gap):'✓',cls:c.gap>0?'bad':'good',s:c.gap>0?(Number.isFinite(c.addM)?`每月要多存 ${fmt(Math.ceil(c.addM))} 元`:'要一次補足'):`準備了 ${Math.round(c.ready*100)}%`}])+
+    h=resBox([{l:`到 ${S.retireAge} 歲要準備`,v:wan(c.need),s:`退休第一年每月要 ${fmt(c.first)} 元，勞保勞退等每月 ${fmt(c.ben)} 元`},{l:'照目前會有',v:wan(c.have),s:`其他存款 ${wan(c.gen)}＋已存 ${wan(c.fvP)}＋每月存 ${wan(c.fvM)}（含報酬）`},{l:c.gap>0?'還差':'已經夠了',v:c.gap>0?wan(c.gap):'✓',cls:c.gap>0?'bad':'good',s:c.gap>0?(Number.isFinite(c.addM)?`每月要多存 ${fmtUp(c.addM)} 元`:'要一次補足'):`準備了 ${Math.round(c.ready*100)}%`}])+
     `<details class="rc2-how"><summary>這些數字怎麼算的？</summary><p class="hint">「要準備」是把退休後每一年的生活費、扣掉勞保勞退等收入後，以退休後報酬率 ${S.retire.rPost}% 折算回退休那一年。「會有」＝專門存的退休金（已存＋每月存）＋退休那年其他可動用的存款與投資（已先扣掉其他目標要用的錢），和全生涯圖用同一套數字。${c.carry>0?`其中退休後還要繳的房貸、保費，約 <b>${wan(c.carry)}</b>（退休第一年每月 ${fmt(c.carry1)} 元）。`:''}退休第一年每月還差 <b>${fmt(c.netM)}</b> 元。</p></details>${wdNoteHTML()}`}
   else if(SH.type==='goal'){const it=S.goals.find(x=>x.id===SH.id);if(!it)return;const c=calcGoal(it);advEm(`通膨 ${num(it.infl)}%・報酬 ${num(it.ret)}%`);
     h=resBox([{l:`到 ${it.age} 歲要準備`,v:wan(c.need),s:num(it.yrs)>1?`第一年 ${wan(c.first)}，共 ${it.yrs} 年（已加通膨）`:'已加上通膨'},{l:'照目前會有',v:wan(c.have),s:`已存 ${wan(c.fvP)}＋每月存 ${wan(c.fvM)}（含報酬）`},{l:c.gap>0?'還差':'已經夠了',v:c.gap>0?wan(c.gap):'✓',cls:c.gap>0?'bad':'good',s:c.gap>0?(isFinite(c.addM)?`每月要多存 ${fmtUp(c.addM)} 元`:'要一次補足'):`準備了 ${Math.round(c.ready*100)}%`}])}
@@ -4053,7 +4054,7 @@ function socPuzzleHTML(showModelLink=false){
     ${rc.gap<=0?'':`<section class="retire-save-action save-gap">
       <h4><span class="result-icon" aria-hidden="true">＋</span>要補足整個退休期間，每月要多存多少？</h4>
       ${Number.isFinite(rc.addM)
-        ? `<p class="retire-save-amount"><span>約</span> <strong>${fmt(Math.ceil(rc.addM))}</strong> <span>元／月</span></p>
+        ? `<p class="retire-save-amount"><span>約</span> <strong>${fmtUp(rc.addM)}</strong> <span>元／月</span></p>
            <p class="retire-save-basis">從現在存到 ${S.retireAge} 歲，退休時要再多準備約 <b>${wan(rc.gap)}</b>；和「我的退休目標」是同一個算法。</p>`
         : `<p class="retire-save-status">已到退休年齡</p><p class="retire-save-basis">要補足整個退休期間，需要一次再準備約 <b>${wan(rc.gap)}</b>。</p>`}
     </section>`}
@@ -5405,7 +5406,7 @@ function updateContactMethod(){
 /* 沒有表單後台（GitHub Pages）：把 3 行重點帶進 LINE，訪客選小漆、按傳送就好 */
 function lineSummary(){
   const r=calcRetire(),s=surplusM(),one=!Number.isFinite(r.addM),hasBudget=num(S.retire.expM)>0;
-  const gapLine=!hasBudget?'退休生活預算還沒填':r.gap>0?`退休時還差約 ${wan(r.gap)}，${one?'需要一次補足':`每月需多存約 ${fmt(Math.ceil(r.addM))} 元`}`:'依目前設定，退休資金預估可達標';
+  const gapLine=!hasBudget?'退休生活預算還沒填':r.gap>0?`退休時還差約 ${wan(r.gap)}，${one?'需要一次補足':`每月需多存約 ${fmtUp(r.addM)} 元`}`:'依目前設定，退休資金預估可達標';
   return [`現在 ${S.age} 歲，預計 ${S.retireAge} 歲退休`,`每月結餘約 ${fmt(Math.round(s))} 元`,gapLine];
 }
 function showLineShare(){window.LineAsk?.open({source:'財務航線',numbers:lineSummary()})}

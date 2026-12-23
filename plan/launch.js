@@ -20,7 +20,8 @@ start.addEventListener('click', async event => {
       { transform: 'translate(-4px, 6px) rotate(30deg)', offset: 0.2 },
       { transform: 'translate(76px, -54px) rotate(38deg)', opacity: 0.15 }
     ], { duration: 480, easing: 'cubic-bezier(.3,.05,.5,1)', fill: 'forwards' });
-    await flight.finished;
+    /* 畫面沒在繪製時動畫不會跑完，最多等 0.7 秒就直接換頁 */
+    await Promise.race([flight.finished, new Promise(r => setTimeout(r, 700))]);
   } catch {
     // Navigation still works if the animation was interrupted.
   }

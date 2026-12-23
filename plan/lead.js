@@ -57,7 +57,7 @@
         <label class="lf">年齡<input type="number" name="age" min="18" max="100" inputmode="numeric" value="${opts.age ? esc(opts.age) : ''}"></label>
         <label class="lf">方便接電話<select name="time"><option>都可以</option><option>平日白天</option><option>平日晚上</option><option>週末</option></select></label>
       </div>
-      ${sum.length ? `<label class="lf-chk"><input type="checkbox" name="withsum" checked><span>附上這次的試算重點，小漆打來前先看過</span></label><div class="lf-sum">${sum.map(x => '・' + esc(x)).join('<br>')}</div>` : ''}
+      ${sum.length ? `<label class="lf-chk"><input type="checkbox" name="withsum" checked><span>附上這次的試算重點，我打來前先看過</span></label><div class="lf-sum">${sum.map(x => '・' + esc(x)).join('<br>')}</div>` : ''}
       ${opts.data ? `<label class="lf-chk"><input type="checkbox" name="withdata" checked><span>${esc(opts.dataLabel || '把這次填的數字一起存給小漆，他打來前可以先看過完整報告')}</span></label>` : ''}
       <label class="lf-chk"><input type="checkbox" name="agree"><span>我同意小漆學長用${opts.email ? '這支電話或 Email' : '這支電話'}與我聯繫，已閱讀<a href="${opts.privacy || '../privacy.html'}" target="_blank" rel="noopener">資料與隱私說明</a>。</span></label>
       <button class="lf-go" type="submit">${esc(opts.cta || '請小漆打給我')}</button>
