@@ -859,7 +859,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin16">
+<link rel="stylesheet" href="tech-blue.css?v=skin17">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=11"></script>
@@ -2031,12 +2031,12 @@ function renderEntryAssets(el){
   const itemized=S.assets.filter(a=>!a.quick),qv=k=>num(S.assets.find(a=>a.quick===k)?.amt)||'';
   el.innerHTML=`<h2>現在，你手上有多少錢？</h2>
     <p class="lead">填大概的整數就好，不用打開每個 App 對帳；沒有的留空。貸款不用在這裡扣，第 1 頁已經另外算了（還沒填的話，可以按上方「收支」回去補）。</p>
+    ${entryFlowTopHTML()}
     <div class="entry-assets-total"><span>你的資產合計</span><strong id="entryAssetTotal"></strong><small>還沒扣掉貸款。</small><small id="entryAssetCashTotal"></small></div>
     <div class="entry-quick-assets qa4">
       ${QUICK_ASSETS.map(([k,icon,t,sub,ph,m])=>`<div class="qa-row"><span class="qa-ico" aria-hidden="true">${icon}</span><span class="qa-txt"><b>${t}</b><small>${sub}</small></span>
         <div class="qa-in"><label><span>現在有</span><input type="number" inputmode="numeric" min="0" step="1" data-quick-asset="${k}" value="${qv(k)}" placeholder="${ph}" aria-label="${t}・現在有多少"></label>
-        ${typeof m==='object'?`<label><span>每月再存入</span><input type="number" inputmode="numeric" min="0" step="1" data-quick-monthly="${m.alloc}" value="${num(S.alloc[m.alloc])||''}" placeholder="${m.ph}" aria-label="${t}・每月再存入"></label>`:`<p class="qa-note">${m}</p>`}</div></div>`).join('')}
-      <p class="qa-sum" id="entryQuickMonthly"></p>
+        ${typeof m==='object'?`<p class="qa-note">每月要存多少，在最上面「每月結餘怎麼分」設定</p>`:`<p class="qa-note">${m}</p>`}</div></div>`).join('')}
     </div>
     <div id="entryAssetMix"></div>
     <details class="entry-disclosure" data-asset-section="itemized"${open('itemized')||itemized.length?' open':''}><summary>想分開填每一筆？${itemized.length?`（已填 ${itemized.length} 筆）`:'（選填）'}</summary>
@@ -2058,7 +2058,7 @@ function renderEntryAssets(el){
     <details class="entry-disclosure" data-asset-section="invest"${open('invest')}><summary>每月結餘怎麼分、投資報酬率（選填）</summary>
     <section class="entry-invest" aria-labelledby="entryInvestTitle">
       <h3 id="entryInvestTitle">每月結餘：存入、投資、留在戶頭</h3>
-      <p class="hint">每月存入和投資的金額，在上面每一格的「每月再存入」填。</p>
+      <p class="hint">每月存款和定期定額的金額，在這一頁最上面「每月結餘怎麼分」填。</p>
       <div id="entryAssetBudget"></div>
       <div class="row2 entry-invest-inputs">
         <label class="entry-allocation-field">投資每年預估報酬率（%）
@@ -2075,9 +2075,52 @@ function renderEntryAssets(el){
     </section></details>`;
   updateEntryAssets();
 }
+/* 「現在的錢」最上方：每月結餘怎麼分（存起來／定期定額／留在戶頭），並算出照這樣到退休能累積多少 */
+function entryFlowTopHTML(){
+  const v=k=>num(S.alloc[k])||'';
+  return `<section class="eft" aria-labelledby="eftTitle">
+    <p class="eft-kicker">第一件事・先替每個月的錢分好工作</p>
+    <h3 id="eftTitle">每月結餘 <b id="eftSurplus">—</b></h3>
+    <p class="eft-sub" id="eftSub">從第 1 頁的收入減支出算出來。留著不動的錢會被通膨吃掉，分好用途，才會慢慢長大。</p>
+    <div class="eft-grid">
+      <label class="eft-in eft-save"><span class="eft-lab"><i aria-hidden="true">🏦</i><b>每月存起來</b><small>存款、定存</small></span>
+        <span class="eft-box"><input type="number" inputmode="numeric" min="0" step="1000" data-quick-monthly="certain" value="${v('certain')}" placeholder="例如 5000" aria-label="每月存起來（存款、定存）"><em>元</em></span></label>
+      <label class="eft-in eft-dca"><span class="eft-lab"><i aria-hidden="true">📈</i><b>每月定期定額</b><small>股票、基金、ETF</small></span>
+        <span class="eft-box"><input type="number" inputmode="numeric" min="0" step="1000" data-quick-monthly="grow" value="${v('grow')}" placeholder="例如 3000" aria-label="每月定期定額（股票、基金、ETF）"><em>元</em></span></label>
+    </div>
+    <div class="eft-chips" role="group" aria-label="快速帶入定期定額"><span>定期定額快速帶入</span>
+      <button type="button" data-eft-dca="3000">3,000</button><button type="button" data-eft-dca="5000">5,000</button><button type="button" data-eft-dca="10000">10,000</button><button type="button" data-eft-dca="third">結餘的 1/3</button>
+    </div>
+    <div id="eftBody"></div>
+    <p class="eft-note">報酬率是規劃假設（存款每年 ${num(S.assume.rCertain)}%、投資每年 ${num(S.assume.rGrow)}%），不是保證；投資會上下波動，也可能虧損。要買哪一檔，見面時我陪你一起看。</p>
+  </section>`;
+}
+function updateEntryFlowTop(){
+  const box=$('eftBody');if(!box)return;
+  const missing=entryMissing().includes('每月收支'),sur=surplusM(),room=Math.max(0,sur);
+  const save=num(S.alloc.certain),dca=num(S.alloc.grow),inc=num(S.alloc.income),put=save+dca+inc,keep=Math.max(0,room-put);
+  $('eftSurplus').textContent=missing?'先填第 1 頁':`NT$ ${fmt(sur)}／月`;
+  const third=document.querySelector('[data-eft-dca="third"]');if(third)third.hidden=missing||room<3000;
+  if(missing){box.innerHTML=`<p class="eft-msg">先回第 1 頁填收入和支出，這裡就會算出每月能分多少。</p>`;return}
+  if(sur<=0){box.innerHTML=`<p class="eft-msg bad">每月還短少 NT$ ${fmt(-sur)}，目前沒有結餘可以分。先把收支打平，再回來設定定期定額。</p>`;return}
+  const pct=x=>Math.max(0,Math.min(100,x/room*100));
+  const bar=`<div class="eft-bar" aria-hidden="true"><i class="s" style="width:${pct(save)}%"></i><i class="d" style="width:${pct(dca)}%"></i>${inc>0?`<i class="c" style="width:${pct(inc)}%"></i>`:''}</div>
+    <ul class="eft-legend"><li><i class="s"></i>存起來 <b>${fmt(save)}</b></li><li><i class="d"></i>定期定額 <b>${fmt(dca)}</b></li>${inc>0?`<li><i class="c"></i>配息型 <b>${fmt(inc)}</b></li>`:''}<li><i class="k"></i>留在戶頭 <b>${fmt(keep)}</b></li></ul>`;
+  const over=put>room?`<p class="eft-msg bad">設定的 ${fmt(put)} 元比每月結餘多 ${fmt(put-room)} 元，試算會以結餘為上限。</p>`:'';
+  const n=Math.max(0,S.retireAge-S.age),k=n*12,fv=(p,r)=>{const m=r/1200;return m>0?p*((Math.pow(1+m,k)-1)/m):p*k};
+  const sc=put>room&&put>0?room/put:1,rc=num(S.assume.rCertain),rg=num(S.assume.rGrow),ri=num(S.assume.rIncNav)+num(S.assume.rIncY);
+  const F=fv(save*sc,rc)+fv(dca*sc,rg)+fv(inc*sc,ri),P=(save+dca+inc)*sc*k,allSave=fv((save+dca+inc)*sc,rc);
+  let grow='';
+  if(n>0&&put>0)grow=`<div class="eft-grow"><span>照這樣存到 <b>${S.retireAge} 歲</b>（${n} 年），大約累積</span><strong>${wan(F)}</strong>
+      <small>自己放進去 ${wan(P)} ＋ 報酬 ${wan(Math.max(0,F-P))}</small>
+      ${dca>0&&F-allSave>=10000?`<p class="eft-vs">同樣的錢如果全部放存款，大約是 ${wan(allSave)}；定期定額這部分讓你多了約 <b>${wan(F-allSave)}</b>。</p>`:''}</div>`;
+  else if(n>0&&put<=0)grow=`<div class="eft-grow eft-try"><span>還沒設定。每月定期定額 5,000 元、存到 ${S.retireAge} 歲，大約會累積</span><strong>${wan(fv(Math.min(5000,room),rg))}</strong><small>按上面「5,000」試試看，數字會跟著變。</small></div>`;
+  box.innerHTML=bar+over+grow;
+}
 function updateEntryAssets(){
   const total=$('entryAssetTotal');
   if(!total)return;
+  updateEntryFlowTop();
   for(const a of S.assets){const line=document.querySelector(`[data-asset-return-breakdown="${a.id}"]`);if(line)line.textContent=assetReturnBreakdown(a)}
   total.textContent=S.assets.length?'NT$ '+fmt(assetSum()):'待填金額';
   const flowM=divM();$('entryAssetCashTotal').textContent=flowM>0?'每月領到的房租、配息等 NT$ '+fmt(flowM):'';
@@ -4914,6 +4957,19 @@ document.addEventListener('input',e=>{const el=e.target;const d=el.dataset;
   if(el.id==='protChk'){S.withProt=el.checked;save();renderModel()}
 });
 let RS;
+/* 每月結餘怎麼分：打字時就更新長條和累積金額；快速帶入按鈕直接填定期定額 */
+function setEntryMonthly(type,v){
+  S.alloc[type]=Math.max(0,Math.round(num(v)));
+  S.entryFixedInvestment=true;S.assume.sweep=false;S.assume.contribG=false;
+  save();updateEntryAssets();
+}
+document.addEventListener('input',e=>{const t=e.target.dataset?.quickMonthly;if(t)setEntryMonthly(t,e.target.value)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-eft-dca]');if(!b)return;
+  const room=Math.max(0,surplusM()),v=b.dataset.eftDca==='third'?Math.floor(room/3/1000)*1000:num(b.dataset.eftDca);
+  const inp=document.querySelector('[data-quick-monthly="grow"]');if(inp)inp.value=v;
+  setEntryMonthly('grow',v);
+});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
   if(d.socchk){const[k,f]=d.socchk.split('.');socS()[k][f]=el.checked;save();syncSocial();renderSocial();return}
   if(d.debtkind){const it=S.debts.find(x=>x.id===d.debtkind);if(!it)return;const k=el.value,P=LOANPRESET[k];

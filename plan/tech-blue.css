@@ -1023,3 +1023,43 @@ body.guided-entry.entry-core #entryRetireEstimate{font-size:.86rem;font-weight:7
 .loan-table th,.loan-table td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
 .loan-table th:first-child,.loan-table td:first-child{text-align:center}
 .loan-table tr.on td{background:#fff4d6;font-weight:700}
+
+/* 現在的錢・最上方「每月結餘怎麼分」 */
+.eft{margin:14px 0 18px;padding:18px 18px 14px;border-radius:18px;background:linear-gradient(160deg,#fffaf0 0%,#fff 55%);border:1.5px solid #e3c58a;box-shadow:0 10px 26px rgba(16,35,58,.08)}
+.eft-kicker{margin:0 0 4px;font-size:.78rem;font-weight:800;letter-spacing:.06em;color:#a0782f}
+.eft h3{margin:0;font-size:1.15rem;color:#10233a;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.eft h3 b{font-family:Inter,"Noto Sans TC",sans-serif;font-size:1.6rem;color:#1a6b4f;font-variant-numeric:tabular-nums}
+.eft-sub{margin:4px 0 12px;color:#4a5d72;font-size:.88rem;line-height:1.6}
+.eft-grid{display:grid;gap:10px}
+@media(min-width:620px){.eft-grid{grid-template-columns:1fr 1fr}}
+.eft-in{display:grid;gap:8px;padding:12px;border-radius:14px;background:#fff;border:1px solid #dbe7f3;cursor:text}
+.eft-dca{border-color:#9fd5c6;background:#f3fbf8}
+.eft-lab{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.eft-lab i{grid-row:span 2;font-style:normal;font-size:1.35rem}
+.eft-lab b{color:#10233a;font-size:.98rem}
+.eft-lab small{color:#61758a;font-size:.78rem}
+.eft-box{display:flex;align-items:center;gap:6px;border:1px solid #c9d8e8;border-radius:10px;background:#fff;padding:0 10px}
+.eft-box:focus-within{border-color:#c9a24e;box-shadow:0 0 0 3px rgba(227,197,138,.35)}
+.eft-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:1.15rem;font-weight:800;padding:10px 0;color:#10233a;font-variant-numeric:tabular-nums}
+.eft-box em{font-style:normal;color:#61758a}
+.eft-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 4px}
+.eft-chips span{font-size:.8rem;color:#61758a;margin-right:2px}
+.eft-chips button{border:1px solid #9fd5c6;background:#fff;color:#1a6b4f;border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem;cursor:pointer}
+.eft-chips button:hover{background:#e6f6f0}
+.eft-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#e4ebf3;margin:12px 0 8px}
+.eft-bar i{display:block;height:100%;transition:width .35s ease}
+.eft .s{background:#5281d6}.eft .d{background:#1f9e8c}.eft .c{background:#c9a24e}.eft .k{background:#d5dee9}
+.eft-legend{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:.84rem;color:#3e5368}
+.eft-legend li{display:flex;align-items:center;gap:5px}
+.eft-legend li i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.eft-legend b{color:#10233a;font-variant-numeric:tabular-nums}
+.eft-grow{margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#10233a,#173554);color:#d6e4f1;display:grid;gap:2px}
+.eft-grow span{font-size:.86rem}.eft-grow span b{color:#fff}
+.eft-grow strong{font-family:Inter,"Noto Sans TC",sans-serif;font-size:1.9rem;color:#f3dfae;line-height:1.2}
+.eft-grow small{color:#b5d1e4;font-size:.8rem}
+.eft-vs{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.14);font-size:.84rem;line-height:1.6;color:#d6e4f1}
+.eft-vs b{color:#8fe0c6}
+.eft-try{background:linear-gradient(135deg,#173554,#1d4a6e)}
+.eft-msg{margin:10px 0 0;font-size:.86rem;color:#3e5368;line-height:1.6}
+.eft-msg.bad{color:#c0392b;font-weight:700}
+.eft-note{margin:10px 0 0;font-size:.76rem;color:#71849a;line-height:1.55}
