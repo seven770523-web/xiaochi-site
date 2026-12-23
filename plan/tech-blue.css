@@ -1063,3 +1063,11 @@ body.guided-entry.entry-core #entryRetireEstimate{font-size:.86rem;font-weight:7
 .eft-msg{margin:10px 0 0;font-size:.86rem;color:#3e5368;line-height:1.6}
 .eft-msg.bad{color:#c0392b;font-weight:700}
 .eft-note{margin:10px 0 0;font-size:.76rem;color:#71849a;line-height:1.55}
+/* 結果頁「看完整明細」：主畫面只留重點，明細收在這裡 */
+body.guided-entry.entry-core main .entry-disclosure.entry-result-more{background:#fff;border:1.5px solid #c9a24e;border-style:solid;border-radius:14px;padding:2px 14px;margin:16px 0}
+body.guided-entry.entry-core main .entry-disclosure.entry-result-more>summary{padding:14px 0;font-size:1rem;color:#1d3557;text-align:center}
+body.guided-entry.entry-core main .entry-disclosure.entry-result-more[open]>summary{border-bottom:1px solid #eadfc4;margin-bottom:12px}
+body.guided-entry.entry-core main .entry-disclosure.entry-result-more .ia-advice{margin:0 0 14px}
+/* 「現在的錢」的「更多（選填）」裡面，再分小段 */
+.entry-more .entry-quick-assets{margin-top:4px}
+.entry-more .entry-more-income{margin:6px 0 4px}
