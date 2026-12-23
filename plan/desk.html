@@ -859,7 +859,7 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin20">
+<link rel="stylesheet" href="tech-blue.css?v=skin21">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
 <script src="lead.js?v=11"></script>
@@ -2091,19 +2091,24 @@ function entryFlowTopHTML(){
       <label class="eft-in eft-dca"><span class="eft-lab"><i aria-hidden="true">📈</i><b>每月定期定額</b><small>股票、基金、ETF</small></span>
         <span class="eft-box"><input type="number" inputmode="numeric" min="0" step="1000" data-quick-monthly="grow" value="${v('grow')}" placeholder="例如 3000" aria-label="每月定期定額（股票、基金、ETF）"><em>元</em></span></label>
     </div>
-    <div class="eft-chips" role="group" aria-label="快速帶入定期定額"><span>定期定額快速帶入</span>
-      <button type="button" data-eft-dca="3000">3,000</button><button type="button" data-eft-dca="5000">5,000</button><button type="button" data-eft-dca="10000">10,000</button><button type="button" data-eft-dca="third">結餘的 1/3</button>
+    <div class="eft-chips eft-split" role="group" aria-label="用月結餘的百分比帶入定期定額"><span>拿月結餘的幾 % 去定期定額？</span>
+      <button type="button" data-eft-dca="33"><b>33%</b><small></small></button><button type="button" data-eft-dca="50"><b>50%</b><small></small></button><button type="button" data-eft-dca="100"><b>100%</b><small></small></button>
     </div>
     <div id="eftBody"></div>
     <p class="eft-note">報酬率是規劃假設（存款每年 ${num(S.assume.rCertain)}%、投資每年 ${num(S.assume.rGrow)}%），不是保證；投資會上下波動，也可能虧損。要買哪一檔，見面時我陪你一起看。</p>
   </section>`;
 }
+/* 月結餘的百分比，取到千元（33%＝約三分之一） */
+const eftDcaAmt=(pct,room)=>Math.floor(room*Math.min(100,num(pct))/100/1000)*1000;
 function updateEntryFlowTop(){
   const box=$('eftBody');if(!box)return;
   const missing=entryMissing().includes('每月收支'),sur=surplusM(),room=Math.max(0,sur);
   const save=num(S.alloc.certain),dca=num(S.alloc.grow),inc=num(S.alloc.income),put=save+dca+inc,keep=Math.max(0,room-put);
   $('eftSurplus').textContent=missing?'先填第 1 頁':`NT$ ${fmt(sur)}／月`;
-  const third=document.querySelector('[data-eft-dca="third"]');if(third)third.hidden=missing||room<3000;
+  /* 快速帶入：月結餘的 33%、50%、100%，按鈕上直接顯示金額；目前的定期定額剛好等於某一格就標成選取 */
+  const split=document.querySelector('.eft-split');if(split)split.hidden=missing||room<3000;
+  document.querySelectorAll('[data-eft-dca]').forEach(btn=>{const amt=eftDcaAmt(btn.dataset.eftDca,room),on=amt>0&&num(S.alloc.grow)===amt;
+    btn.querySelector('small').textContent=fmt(amt)+' 元';btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on)});
   if(missing){box.innerHTML=`<p class="eft-msg">先回第 1 頁填收入和支出，這裡就會算出每月能分多少。</p>`;return}
   if(sur<=0){box.innerHTML=`<p class="eft-msg bad">每月還短少 NT$ ${fmt(-sur)}，目前沒有結餘可以分。先把收支打平，再回來設定定期定額。</p>`;return}
   const pct=x=>Math.max(0,Math.min(100,x/room*100));
@@ -2117,7 +2122,8 @@ function updateEntryFlowTop(){
   if(n>0&&put>0)grow=`<div class="eft-grow"><span>照這樣存到 <b>${S.retireAge} 歲</b>（${n} 年），大約累積</span><strong>${wan(F)}</strong>
       <small>自己放進去 ${wan(P)} ＋ 報酬 ${wan(Math.max(0,F-P))}（只算每月存的錢，不含現在手上的資產）</small>
       ${dca>0&&F-allSave>=10000?`<p class="eft-vs">同樣的錢如果全部放存款，大約是 ${wan(allSave)}；定期定額這部分讓你多了約 <b>${wan(F-allSave)}</b>。</p>`:''}</div>`;
-  else if(n>0&&put<=0)grow=`<div class="eft-grow eft-try"><span>還沒設定。每月定期定額 5,000 元、存到 ${S.retireAge} 歲，大約會累積</span><strong>${wan(fv(Math.min(5000,room),rg))}</strong><small>按上面「5,000」試試看，數字會跟著變。</small></div>`;
+  else if(n>0&&put<=0){const ex=eftDcaAmt(33,room)||Math.min(5000,room);
+    grow=`<div class="eft-grow eft-try"><span>還沒設定。如果拿月結餘的 33%（${fmt(ex)} 元）定期定額、存到 ${S.retireAge} 歲，大約會累積</span><strong>${wan(fv(ex,rg))}</strong><small>按上面「33%」試試看，數字會跟著變。</small></div>`}
   box.innerHTML=bar+over+grow;
 }
 function updateEntryAssets(){
@@ -4978,7 +4984,7 @@ function setEntryMonthly(type,v){
 document.addEventListener('input',e=>{const t=e.target.dataset?.quickMonthly;if(t)setEntryMonthly(t,e.target.value)});
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-eft-dca]');if(!b)return;
-  const room=Math.max(0,surplusM()),v=b.dataset.eftDca==='third'?Math.floor(room/3/1000)*1000:num(b.dataset.eftDca);
+  const v=eftDcaAmt(b.dataset.eftDca,Math.max(0,surplusM()));
   const inp=document.querySelector('[data-quick-monthly="grow"]');if(inp)inp.value=v;
   setEntryMonthly('grow',v);
 });
