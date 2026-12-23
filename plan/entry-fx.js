@@ -65,7 +65,8 @@
   document.addEventListener('input', e => { if (e.target.matches?.(MONEY)) wanHint(e.target); });
 
   /* ---------- 3. 數字跳動：結果數字從舊值滑到新值 ---------- */
-  const COUNT = ['#entryCashResult', '#entryAssetTotal', '#entryRetireEstimate', '.instant-answer h2', '.retirement-plan-metrics dd', '.plan-legend b'];
+  /* 快速結論的大標是一句話，不跳數字：跳到一半時會和下面的比率卡對不起來 */
+  const COUNT = ['#entryCashResult', '#entryAssetTotal', '#entryRetireEstimate', '.retirement-plan-metrics dd', '.plan-legend b'];
   const lastVal = new Map();
   function tween(el, from, to, key) {
     const text = el.textContent, m = text.replace(/,/g, '').match(/-?\d+(\.\d+)?/);
