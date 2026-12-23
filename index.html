@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小漆學長｜特許財務規劃師 FChFP</title>
+<title>小漆學長｜保單整理・家庭收支・退休規劃｜特許財務規劃師 FChFP</title>
+<link rel="canonical" href="https://seven770523-web.github.io/xiaochi-site/">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="claude:search" content="特許財務規劃師的個人網站，深藍色調，介紹保單整理、家庭收支與退休準備服務，附經歷時間軸、短影片與證書。內含基金觀察紀錄區塊，可切換配息型與指數型，查看漲跌幅橫條圖與可排序明細表。也有財務試算入口與聯絡表單，類似理財顧問個人品牌一頁式網站。">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="小漆學長，特許財務規劃師 FChFP。從保障、收支到退休準備，小漆學長陪你一項一項看明白，把錢的事弄懂，往後的日子更有底。">
@@ -291,6 +294,15 @@ footer .links{margin-top:18px;display:flex;gap:18px}
 .buddy .bubble::before{left:auto;right:-6px;top:auto;bottom:22px;border:6px solid transparent;border-left-color:#fff;border-right:0}
 .buddy .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--muted);cursor:pointer;font-size:12px;line-height:1}
 .buddy.hide{display:none}
+.buddy-go{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.buddy-lbl{font-size:12px;font-weight:700;color:#10233a;background:#e3c58a;border-radius:999px;padding:2px 10px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.svc-go{display:inline-block;margin-top:12px;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none}
+.svc-go:hover{text-decoration:underline}
+@media (max-width:560px){.tw table th:nth-child(1),.tw table td:nth-child(1),.tw table th:nth-child(3),.tw table td:nth-child(3){display:none}}
+.date-old{color:var(--muted);opacity:.7}
+.cur-m{display:none;color:var(--muted);font-size:11px}
+@media (max-width:560px){.cur-m{display:inline}}
+@media (max-width:900px){.nav{transition:transform .25s}.nav.nav-up{transform:translateY(-100%)}}
 @media (max-width:600px){.buddy .bubble{display:none}.buddy .st{width:60px;height:60px}.hero-mascot .bubble{display:none}}
 .bubble{display:none!important}
 .fw-lockwrap{position:relative}
@@ -324,6 +336,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"小漆學長","jobTitle":"財務規劃師","url":"https://seven770523-web.github.io/xiaochi-site/","image":"https://seven770523-web.github.io/xiaochi-site/assets/portrait.webp","hasCredential":{"@type":"EducationalOccupationalCredential","name":"特許財務規劃師 FChFP"},"sameAs":["https://line.me/ti/p/d-mvnD2T2r"]}</script>
 <script src="assets/track.js?v=3"></script>
 </head>
 <body>
@@ -350,16 +363,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <p class="lead">保險、收支、退休，我陪你一項一項看明白。不用先做功課，先花 3 分鐘做一次免費財務體檢，或直接 LINE 問我。</p>
       <div class="actions">
         <a class="btn btn-primary" href="plan/">免費財務體檢・3 分鐘 →</a>
-        <a class="btn btn-ghost" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">LINE 問小漆</a>
+        <a class="btn btn-ghost" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">加 LINE 問小漆</a>
       </div>
-      <p class="hero-gift"><span aria-hidden="true">🎁</span><span>做完體檢，免費拿一份 <b>財務體檢摘要</b>；完整的 10 多頁報告書和規劃建議，小漆當面說明給你</span></p>
+      <p class="hero-gift"><span aria-hidden="true">🎁</span><span>做完體檢，免費拿一份 <b>財務體檢摘要</b>；完整的 10 多頁報告書和規劃建議，我當面說明給你</span></p>
       <p class="xc-count" data-xc-count hidden>✓ 已有 <b></b> 人做過免費財務體檢</p>
       <ul class="proof">
         <li><b>100+</b><span>位服務過的客戶</span></li>
         <li><b>400+</b><span>張整理過的保單</span></li>
         <li><b>MDRT</b><span>2024–2026</span></li>
       </ul>
-      <p class="proof-note">客戶與保單為本人提供的約略數量；獎項依個人紀錄。</p>
+      <p class="proof-note">客戶與保單為本人提供的約略數量；獎項依個人紀錄，MDRT 以會員年度標示。</p>
     </div>
     <div class="portrait">
       <div class="orb"></div>
@@ -391,16 +404,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <img class="st st-md" src="assets/st/think.webp" alt="" loading="lazy">
         <h3>保單整理</h3><div class="q">繳了好幾年，到底保了什麼？</div>
         <p>把保單依保障類型整理成看得懂的樣子，讓你知道哪些已經有了、哪些地方值得再討論。</p>
+        <a class="svc-go" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">LINE 傳保單給我整理 →</a>
       </article>
       <article class="card svc reveal">
         <img class="st st-md" src="assets/st/coffee.webp" alt="" loading="lazy">
         <h3>家庭收支</h3><div class="q">薪水有進來，怎麼月底又見底？</div>
         <p>先分出固定支出和日常花費，看清楚錢的去向，再找出你過得舒服、也做得到的安排。</p>
+        <a class="svc-go" href="plan/">用財務體檢先算算看 →</a>
       </article>
       <article class="card svc reveal">
         <img class="st st-md" src="assets/st/hike.webp" alt="" loading="lazy">
         <h3>退休準備</h3><div class="q">想過的退休生活，現在該準備多少？</div>
         <p>先聊你想過什麼樣的日子，再盤點手上有的，看看還差多少、可以從哪裡開始。</p>
+        <a class="svc-go" href="plan/">用財務體檢先算算看 →</a>
       </article>
     </div>
     <a class="bridge reveal" href="plan/"><span>不確定先從哪一項開始？</span><b>先做 3 分鐘免費財務體檢，看你最該先處理哪一件 →</b></a>
@@ -413,12 +429,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="tools">
       <div class="card reveal">
         <div class="eyebrow" style="color:var(--accent)">財務試算工具</div>
-        <h3 style="font-size:28px;margin-top:8px">財務航線</h3>
-        <p style="color:var(--muted)">不用先準備資料、不用註冊。當場知道每月能存多少、存款夠撐幾個月、退休還差多少，還有這個月先做哪一件事。做完還能免費領一份財務體檢報告。</p>
+        <h3 style="font-size:28px;margin-top:8px">財務航線<small style="display:block;font-size:16px;color:var(--muted);font-weight:500;margin-top:4px">3 分鐘免費財務體檢</small></h3>
+        <p style="color:var(--muted)">不用先準備資料、不用註冊。當場知道每月能存多少、存款夠撐幾個月、退休還差多少，還有這個月先做哪一件事。做完當場拿一份財務體檢摘要。</p>
         <div class="steps">
           <div class="step"><span class="k">01</span><b>填收支存款</b><small>數字抓大概就好</small></div>
           <div class="step"><span class="k">02</span><b>當場看結果</b><small>約 3 分鐘看懂現況</small></div>
-          <div class="step"><span class="k">03</span><b>領體檢報告</b><small>免費，完整版當面說明</small></div>
+          <div class="step"><span class="k">03</span><b>領體檢摘要</b><small>免費，完整報告當面說明</small></div>
         </div>
         <a class="btn btn-primary" href="plan/">開始免費財務體檢 →</a>
         <a class="sample-link" href="plan/desk.html?input=example&amp;report=1">📄 先看一份範例報告（不用填資料）</a>
@@ -446,7 +462,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="eyebrow">About Xiao Chi</div>
       <h2>先聽懂你的狀況<br>再談怎麼安排</h2>
       <p class="lead" style="margin-top:18px">我是小漆。21 歲從傳統保險公司的實習生做起，後來轉到保險經紀通路，一路都在第一線服務客戶。</p>
-      <p class="lead">我習慣先聽、再整理，把專有名詞換成日常的話，後續也會持續追蹤。決定權在你手上，我想做的，是讓你看見每個選項的差別。這些方法，我也樂於分享給同業夥伴。</p>
+      <p class="lead">我習慣先聽、再整理，把專有名詞換成日常的話，後續也會持續追蹤。決定權在你手上，我想做的，是讓你看見每個選項的差別。就算這次聊完你還不想做任何決定，也沒關係，資料整理好了一樣給你。</p>
       <div class="eyebrow" style="margin-top:30px">工作之外的小漆</div>
       <div class="daily">
         <figure><img class="st" src="assets/st/coffee.webp" alt="" loading="lazy"><figcaption>先來杯咖啡</figcaption></figure>
@@ -486,6 +502,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <div class="eyebrow">Professional development</div>
         <h2>把專業學好<br>才能把話說清楚</h2>
         <div class="pills"><span class="pill">FChFP</span><span class="pill">COT 2027</span><span class="pill">MDRT 2024–2026</span><span class="pill">IDA</span></div>
+        <p class="fine" style="margin-top:8px">MDRT／COT 以會員年度標示，資格依前一年度業績取得。</p>
         <p style="color:var(--muted);margin:0">Fellow Chartered Financial Practitioner。證書所載日期為 2026 年 8 月 22 日。</p>
         <p class="fine">隱私保護版本：英文姓名僅保留 Chi，證書編號保留。資格與獎項依本人提供的資料列示，僅供查閱學習與經歷紀錄。</p>
       </div>
@@ -526,7 +543,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="kpis">
       <div class="card kpi"><div class="l">觀察檔數</div><div class="v" id="k-count">—</div></div>
       <div class="card kpi"><div class="l">上漲／下跌</div><div class="v"><span class="up" id="k-up">—</span> / <span class="down" id="k-down">—</span></div></div>
-      <div class="card kpi"><div class="l">平均日漲跌</div><div class="v" id="k-avg">—</div></div>
+      <div class="card kpi"><div class="l">平均日漲跌（簡單平均）</div><div class="v" id="k-avg">—</div><div class="fine" style="margin:4px 0 0;font-size:11px">各基金原幣漲跌直接平均，未換匯、未加權，只是觀察用</div></div>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-g="" aria-selected="true">全部</button>
@@ -537,17 +554,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div class="card"><h3>最新一日漲跌幅（%）</h3><div class="bars" id="bars" role="img" aria-label="各基金最新一日漲跌幅橫條圖"></div></div>
       <div class="card"><h3>明細（點欄位可排序）</h3>
         <div class="tw"><table><thead><tr>
-          <th data-k="code">代碼</th><th data-k="name">基金</th><th data-k="currency">幣別</th><th data-k="nav">淨值</th><th data-k="date">日期</th><th data-k="change_pct">日漲跌</th><th data-k="ytd_pct">今年以來</th>
-        </tr></thead><tbody id="rows"></tbody></table></div>
+          <th data-k="code">代碼</th><th data-k="name">基金</th><th data-k="currency">幣別</th><th data-k="nav">淨值</th><th data-k="date">日期</th><th data-k="change_pct">日漲跌</th><th data-k="ytd_pct">今年以來＊</th>
+        </tr></thead><tbody id="rows"></tbody></table></div>        <p class="fine" style="margin:8px 0 0">＊配息型要加計配息才能正確比較，所以不列；只列累積型（不配息）基金。</p>
       </div>
     </div>
     </div>
-    <form class="card gate" id="gate" name="fund-unlock" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
-      <input type="hidden" name="form-name" value="fund-unlock">
+    <form class="card gate" id="gate" name="fund-unlock" novalidate>
       <p hidden><label>請勿填寫<input name="company" tabindex="-1" autocomplete="off"></label></p>
       <img class="st st-md breathe" src="assets/st/study.webp" alt="" loading="lazy">
       <h3>每天的淨值變化，一頁看完</h3>
-      <p>留下 Email 或電話就能查看，資料每天早上更新。解鎖後，想和小漆交流也可以把聯絡方式傳給他。</p>
+      <p>留下 Email 或電話就能查看，資料每天早上更新。留下的聯絡方式會傳給我本人，不會公開或提供給其他人。</p>
       <div class="seg" role="radiogroup" aria-label="聯絡方式">
         <label><input type="radio" name="gk" value="email" checked>Email</label>
         <label><input type="radio" name="gk" value="phone">電話</label>
@@ -576,13 +592,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="sec-head"><div class="eyebrow">FAQ</div><h2>常見問題</h2></div>
     <div class="faq">
       <details class="reveal"><summary>財務體檢真的免費嗎？之後會一直被推銷嗎？</summary>
-        <p>財務體檢和報告書都免費，也不用註冊。領體檢報告時會請你留下稱呼和電話，小漆會打給你，約時間把完整報告書當面說明給你；要不要往下談由你決定，不想聊直接說就好。</p></details>
+        <p>財務體檢和報告書都免費，也不用註冊。領體檢摘要時會請你留下稱呼和電話，我會打給你，約時間把完整報告書當面說明給你；要不要往下談由你決定，不想聊直接說就好。</p></details>
       <details class="reveal"><summary>我在財務航線填的數字，會被誰看到？</summary>
-        <p>你填的數字只存在你自己的手機或電腦瀏覽器裡。只有在你領體檢報告、並勾選「把這份報告的數字一起存給小漆」時，才會傳給小漆本人，不會公開、出售或提供給其他人。詳細說明在<a href="privacy.html">資料與隱私說明</a>。</p></details>
+        <p>你填的數字只存在你自己的手機或電腦瀏覽器裡。只有在你領體檢摘要、並勾選「把這份報告的數字一起存給小漆」時，才會傳給我本人，不會公開、出售或提供給其他人。詳細說明在<a href="privacy.html">資料與隱私說明</a>。</p></details>
       <details class="reveal"><summary>手邊沒有準確的數字，可以先填大概嗎？</summary>
         <p>可以。收入看存摺入帳金額、存款抓整數就好，不用打開每個 App 對帳。不確定的地方先空著，之後隨時可以回來改。</p></details>
       <details class="reveal"><summary>體檢報告和完整報告書有什麼不同？</summary>
-        <p>留下聯絡方式後，馬上拿到「財務體檢摘要」：健康燈號、重點數字和最該先處理的 3 件事，可以存成 PDF。完整報告書有 10 多頁：資產與負債、每月現金流、保障缺口、目標與退休試算、勞保與退休金、人生時間線，最後是專屬規劃建議；小漆會親自看過、印好，約時間當面說明給你。<a href="plan/desk.html?input=example&amp;report=1">先看一份範例報告 →</a></p></details>
+        <p>留下聯絡方式後，馬上拿到「財務體檢摘要」：健康燈號、重點數字和最該先處理的 3 件事，可以存成 PDF。完整報告書有 10 多頁：資產與負債、每月現金流、保障缺口、目標與退休試算、勞保與退休金、人生時間線，最後是專屬規劃建議；我會親自看過、印好，約時間當面說明給你。<a href="plan/desk.html?input=example&amp;report=1">先看一份範例報告 →</a></p></details>
       <details class="reveal"><summary>試算結果準嗎？可以直接照著做嗎？</summary>
         <p>這是依你填的數字和一般假設（例如報酬率、通膨）算出的情境試算，用來看清方向，不保證未來結果。投保、解約或投資前，建議和專業人員一起看過你的實際狀況再決定。</p></details>
       <details class="reveal"><summary>已經有保險了，還需要找小漆聊嗎？</summary>
@@ -605,12 +621,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     </div>
     <form class="card" id="cform" name="contact" novalidate>
       <div style="font-weight:700;font-size:18px">請小漆打給我</div>
-      <p class="fine" style="margin:-4px 0 0">留下電話，小漆會在你方便的時段打給你。不推銷，要不要再往下談由你決定。</p>
+      <p class="fine" style="margin:-4px 0 0">留下電話，我會在你方便的時段打給你。不推銷，要不要再往下談由你決定。</p>
       <p hidden><label>請勿填寫<input name="company" tabindex="-1" autocomplete="off"></label></p>
       <label>稱呼 *<input name="name" required maxlength="40" autocomplete="name" placeholder="例如：王小姐"></label>
       <label>手機 *<input name="phone" required maxlength="20" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912-345-678"></label>
       <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px">
-        <label>年齡 *<input name="age" required type="number" inputmode="numeric" min="18" max="100" placeholder="例如：40"></label>
+        <label>年齡（選填）<input name="age" type="number" inputmode="numeric" min="18" max="100" placeholder="方便我先準備"></label>
         <label>方便接電話<select name="time"><option>都可以</option><option>平日白天</option><option>平日晚上</option><option>週末</option></select></label>
       </div>
       <label>想了解的主題<select name="topic"><option value="">請選擇（選填）</option><option>保單資料整理</option><option>家庭收支</option><option>退休準備</option><option>財務目標</option><option>其他交流</option></select></label>
@@ -641,7 +657,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <ul style="margin-top:10px">
         <li>蒐集者：小漆學長（本網站經營者）。</li>
         <li>蒐集目的：回覆你的詢問、提供基金觀察紀錄與一般財務知識交流（行銷、客戶管理與服務）。</li>
-        <li>蒐集項目：你填寫的稱呼、電話、年齡、方便接電話的時段、詢問主題與留言；財務航線另含你勾選附上的試算重點；領取完整報告時可選填 Email，並可勾選把這次填的財務數字一併存給小漆學長（存在小漆學長的 Google 雲端硬碟）。另以 Google Analytics 統計匿名瀏覽數據（看了哪些頁面、填到第幾步），不含你填的金額、姓名、電話或 Email。</li>
+        <li>蒐集項目：你填寫的稱呼、電話、年齡、方便接電話的時段、詢問主題與留言；財務航線另含你勾選附上的試算重點；領取「體檢摘要」時可選填 Email，並可勾選把這次填的財務數字一併存給小漆學長（存在小漆學長的 Google 雲端硬碟）。基金觀察解鎖時留下的 Email 或電話，也會存給小漆學長（Google 試算表）。另以 Google Analytics 統計匿名瀏覽數據（看了哪些頁面、填到第幾步），不含你填的金額、姓名、電話或 Email。</li>
         <li>利用期間與方式：自你提供起至你要求刪除，或蒐集目的消失為止；僅由小漆學長本人以 Email、電話或 LINE 與你聯繫，不公開、不出售、不提供給第三人。網站本身不保存你填的內容；小漆學長只會收到你自己用 Email 或 LINE 傳來的資料，以及你按「請小漆打給我」（本頁底部或財務航線）送出、存在小漆學長 Google 試算表的聯絡資料。</li>
         <li>你的權利：可隨時來信 seven770523@gmail.com 要求查詢、更正、停止聯繫或刪除你的資料。</li>
         <li>不提供資料的影響：無法解鎖基金觀察紀錄或收到回覆，但不影響瀏覽網站其他內容。</li>
@@ -827,7 +843,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </script>
 
 <div class="buddy" id="buddy">
-  <div style="position:relative"><img class="st breathe" id="buddy-st" src="assets/st/wink.webp" alt="小漆學長小幫手"><button class="x" id="buddy-x" type="button" aria-label="收起小幫手">✕</button></div>
+  <div style="position:relative"><button class="buddy-go" id="buddy-go" type="button" aria-label="前往與我聯絡"><img class="st breathe" id="buddy-st" src="assets/st/wink.webp" alt=""><span class="buddy-lbl">問小漆</span></button><button class="x" id="buddy-x" type="button" aria-label="收起小幫手">✕</button></div>
   <span class="bubble" id="buddy-bubble">往下滑，我帶你逛逛</span>
 </div>
 
@@ -845,7 +861,9 @@ let FUND_DATA = [];
   function render() {
     if (!FUND_DATA.length) { $('#fw-summary').textContent = '資料讀取中，請稍候。'; return; }
     const latest = FUND_DATA.reduce((m, d) => d.date > m ? d.date : m, '');
-    $('#fw-date').textContent = '資料日期 ' + latest;
+    const oldest = FUND_DATA.reduce((m, d) => d.date < m ? d.date : m, latest);
+    const md = (s) => s.slice(5).replace('-', '/');
+    $('#fw-date').textContent = '資料日期 ' + (oldest < latest ? md(latest) + '（境外基金為 ' + md(oldest) + '）' : latest);
     const rows = FUND_DATA.filter(d => !group || d.group === group);
     const up = rows.filter(d => d.change_pct > 0).length, down = rows.filter(d => d.change_pct < 0).length;
     const a = avg(rows, 'change_pct');
@@ -854,7 +872,7 @@ let FUND_DATA = [];
     const ka = $('#k-avg'); ka.textContent = pct(a); ka.className = 'v ' + cls(a);
     const s = $('#fw-summary'); s.replaceChildren();
     const add = (t, c) => { const e = document.createElement(c ? 'b' : 'span'); e.textContent = t; if (c) e.className = c; s.append(e); };
-    add(`最新一日${group ? '「' + group + '」' : ''} ${rows.length} 檔中 `); add(up + ' 檔上漲', 'up'); add('、'); add(down + ' 檔下跌', 'down'); add('，平均 '); add(pct(a), cls(a)); add('。');
+    add(`各基金最新一筆${group ? '「' + group + '」' : ''} ${rows.length} 檔中 `); add(up + ' 檔上漲', 'up'); add('、'); add(down + ' 檔下跌', 'down'); add('，平均 '); add(pct(a), cls(a)); add('。');
 
     // bars
     const sorted = rows.slice().sort((p, q) => p.change_pct - q.change_pct);
@@ -882,14 +900,18 @@ let FUND_DATA = [];
       [d.code, d.name, d.currency, d.nav.toLocaleString('zh-TW', {maximumFractionDigits: 4}), d.date, pct(d.change_pct), d.ytd_pct === null ? '—' : pct(d.ytd_pct)].forEach((c, i) => {
         const td = document.createElement('td');
         td.textContent = c;
+        if (i === 1) { const cur = document.createElement('small'); cur.className = 'cur-m'; cur.textContent = ' ' + d.currency; td.append(cur); }
+        if (i === 4 && d.date < latest) td.className = 'date-old';
         if (i === 5) td.className = cls(d.change_pct); if (i === 6) td.className = cls(d.ytd_pct);
+        if (i === 6 && group === '配息型') td.hidden = true;
         tr.append(td);
       });
       tb.append(tr);
     }
-    document.querySelectorAll('th').forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.k === sortK ? (sortDir > 0 ? ' ▲' : ' ▼') : ''));
-    // 小漆依當日整體漲跌換表情（只描述，不給建議）
-    const mood = a <= -3 ? ['sweat', '今天整體跌得比較多，記錄下來慢慢觀察'] : a < 0 ? ['think', '今天小幅回檔，看看是哪些在動'] : a < 2 ? ['ok', '今天整體偏穩'] : ['growth', '今天整體走高，一樣先記錄就好'];
+    document.querySelectorAll('th').forEach(th => { th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.k === sortK ? (sortDir > 0 ? ' ▲' : ' ▼') : ''); if (th.dataset.k === 'ytd_pct') th.hidden = group === '配息型'; });
+    // 小漆依上漲／下跌檔數換表情（只描述，不給建議）
+    const n = rows.length || 1;
+    const mood = down / n >= .75 ? ['sweat', '今天下跌的比較多，記錄下來慢慢觀察'] : down > up ? ['think', '今天下跌的稍微多一點，看看是哪些在動'] : up / n >= .75 ? ['growth', '今天上漲的比較多，一樣先記錄就好'] : ['ok', '今天漲跌互見'];
     swap($('#fw-st'), mood[0]); $('#fw-bubble').textContent = mood[1];
   }
   function swap(img, name) {
@@ -919,7 +941,6 @@ let FUND_DATA = [];
   near.observe($('#fund-watch'));
 
   // 基金區塊解鎖：留下 Email 或電話
-  const OWNER_EMAILS = ['seven770523@gmail.com'];
   const body = $('#fw-body'), gate = $('#gate'), gv = $('#gate-v'), gm = $('#gate-msg');
   const unlock = () => { body.classList.remove('locked'); body.removeAttribute('inert'); body.removeAttribute('aria-hidden'); gate.hidden = true; };
   try { if (localStorage.getItem('fw-unlocked') === '1') unlock(); } catch {}
@@ -928,54 +949,24 @@ let FUND_DATA = [];
     gv.type = ph ? 'tel' : 'email'; gv.inputMode = ph ? 'tel' : 'email'; gv.autocomplete = ph ? 'tel' : 'email';
     gv.placeholder = ph ? '0912-345-678' : 'you@example.com'; gv.value = '';
   }));
-  // 送到 Netlify Forms（表單資料存在 Netlify 後台，並寄 Email 通知）；GitHub Pages 等沒有表單後台的網址不送出
-  const HAS_FORMS = /(^|\.)netlify\.app$/.test(location.hostname);
-  // 沒有表單後台時：把內容整理好，讓訪客自己用 Email 或 LINE 傳給小漆
-  function handOff(where, intro, subject, text) {
-    const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'margin-top:14px;display:grid;gap:10px';
-    const p = document.createElement('p'); p.style.margin = '0'; p.textContent = intro + '網站不會自動送出，請寄到 seven770523@gmail.com 或用 LINE 傳給小漆，小漆收到後才會回覆。';
-    const pre = document.createElement('pre'); pre.textContent = text; pre.style.cssText = 'white-space:pre-wrap;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--fg);font:inherit;font-size:14px';
-    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap';
-    const ml = document.createElement('a'); ml.className = 'btn btn-primary'; ml.textContent = '用 Email 寄出'; ml.href = 'mailto:seven770523@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
-    const ln = document.createElement('a'); ln.className = 'btn btn-ghost'; ln.textContent = '加 LINE 傳給小漆'; ln.href = 'https://line.me/ti/p/d-mvnD2T2r'; ln.target = '_blank'; ln.rel = 'noopener';
-    const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn btn-ghost'; cp.textContent = '複製內容';
-    cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text); cp.textContent = '已複製'; } catch { cp.textContent = '請手動選取複製'; } });
-    row.append(ml, ln, cp); box.append(p, pre, row); where.replaceChildren(box);
-  }
-  async function sendForm(form) {
-    if (!HAS_FORMS) return false;
-    try {
-      const r = await fetch('/', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams(new FormData(form)).toString()});
-      return r.ok;
-    } catch { return false; }
-  }
+  // 解鎖時把聯絡方式送到小漆的試算表（和「請小漆打給我」同一個 Apps Script 網址，來源寫「基金解鎖」）
   gate.addEventListener('submit', async (e) => {
     e.preventDefault();
     const kind = gate.querySelector('input[name=gk]:checked').value, v = gv.value.trim();
     const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), okPhone = /^\+?[\d\s-]{8,15}$/.test(v);
     if (kind === 'email' ? !okEmail : !okPhone) { gm.textContent = kind === 'email' ? '請輸入正確的 Email' : '請輸入正確的電話號碼'; return; }
-    // 站主自己的 Email：直接解鎖，不用勾選、不送出表單
-    if (kind === 'email' && OWNER_EMAILS.includes(v.toLowerCase())) {
-      try { localStorage.setItem('fw-unlocked', '1'); } catch {}
-      unlock(); gm.textContent = '';
-      const n = document.createElement('p'); n.className = 'fine'; n.textContent = '歡迎回來，小漆！（站主 Email，直接解鎖，不會送出表單）';
-      $('#fund-watch .disc').before(n); swap(bst, 'thumbs'); return;
-    }
     if (!$('#gate-ok').checked) { gm.textContent = '請勾選同意後再解鎖'; return; }
-    if (!HAS_FORMS) {
-      try { localStorage.setItem('fw-unlocked', '1'); } catch {}
-      unlock(); gm.textContent = '';
-      const w = document.createElement('div'); $('#fund-watch .disc').before(w);
-      handOff(w, '已解鎖！想讓小漆收到你的聯絡方式，', '【網站】基金觀察解鎖', `小漆你好，我想收到基金觀察與財務交流資訊。\n我的${kind === 'email' ? 'Email' : '電話'}：${v}`);
-      swap(bst, 'thumbs'); return;
-    }
+    if (gate.elements.namedItem('company').value) { unlock(); return; }
     const btn = gate.querySelector('button[type=submit]'); btn.disabled = true; gm.textContent = '解鎖中⋯';
-    const ok = await sendForm(gate);
+    const data = { name: '基金觀察訪客', source: '基金解鎖', note: '基金觀察解鎖｜' + (kind === 'email' ? 'Email：' : '電話：') + v };
+    if (kind === 'email') data.email = v; else data.phone = v;
+    let ok = true;
+    try { await fetch(GF, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(data) }); window.xcTrack && window.xcTrack('generate_lead', { source: '基金解鎖' }); } catch { ok = false; }
     btn.disabled = false;
     try { localStorage.setItem('fw-unlocked', '1'); } catch {}
-    unlock();
+    unlock(); gm.textContent = '';
     const n = document.createElement('p'); n.className = 'fine';
-    n.textContent = ok ? '已解鎖，小漆也收到你的聯絡方式了，謝謝！' : '已解鎖！不過聯絡方式這次沒送出，想交流的話可以直接加 LINE。';
+    n.textContent = ok ? '已解鎖，我也收到你的聯絡方式了，謝謝！' : '已解鎖！不過聯絡方式這次沒送出，想交流的話可以直接加 LINE 問小漆。';
     $('#fund-watch .disc').before(n);
     swap(bst, 'thumbs');
   });
@@ -1023,7 +1014,10 @@ let FUND_DATA = [];
   let hidden = false; try { hidden = sessionStorage.getItem('buddy') === 'off'; } catch {}
   if (hidden) buddy.classList.add('hide');
   $('#buddy-x').addEventListener('click', () => { buddy.classList.add('hide'); try { sessionStorage.setItem('buddy', 'off'); } catch {} });
-  bst.addEventListener('click', () => { const c = document.getElementById('contact'); c.scrollIntoView(); });
+  $('#buddy-go').addEventListener('click', () => { const c = document.getElementById('contact'); c.scrollIntoView(); });
+  // 手機版：往下滑收起上方選單，往上滑再出現
+  { const nav = $('.nav'); let y0 = scrollY;
+    addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - y0) < 8) return; nav.classList.toggle('nav-up', y > y0 && y > 120); y0 = y; }, { passive: true }); }
   const bio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && lines[e.target.id]) { swap(bst, lines[e.target.id][0]); bb.textContent = lines[e.target.id][1]; } }), {rootMargin: '-45% 0px -50% 0px'});
   document.querySelectorAll('#top, section[id]').forEach(s => bio.observe(s));
 
@@ -1037,16 +1031,18 @@ let FUND_DATA = [];
     e.preventDefault();
     const m = $('#fmsg'), el = n => f.elements.namedItem(n);
     const name = el('name').value.trim(), phone = el('phone').value.trim(), age = +el('age').value;
-    const bad = !name ? '請填寫稱呼。' : (phone.replace(/\D/g, '').length < 8 ? '請輸入正確的手機號碼。' : (!(age >= 18 && age <= 100) ? '請填寫年齡（18–100）。' : (!el('agree').checked ? '請勾選同意後再送出。' : '')));
+    const bad = !name ? '請填寫稱呼。' : (phone.replace(/\D/g, '').length < 8 ? '請輸入正確的手機號碼。' : (el('age').value && !(age >= 18 && age <= 100) ? '年齡請填 18–100，或留空。' : (!el('agree').checked ? '請勾選同意後再送出。' : '')));
     if (bad) { m.className = 'warn'; m.textContent = bad; return; }
     if (el('company').value) { m.className = 'ok-msg'; m.textContent = '已送出，謝謝你！'; return; }
     const note = [el('topic').value, el('msg').value.trim()].filter(Boolean).join('｜');
-    const body = new URLSearchParams({ name, phone, age: String(age), time: el('time').value, source: '首頁', note });
+    const body = new URLSearchParams({ name, phone, age: age ? String(age) : '', time: el('time').value, source: '首頁', note });
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; m.className = 'fine'; m.textContent = '送出中⋯';
     try {
       await fetch(GF, { method: 'POST', mode: 'no-cors', body });
       window.xcTrack && window.xcTrack('generate_lead', { source: '首頁' });
-      m.className = 'ok-msg'; m.textContent = `收到了，${name}！小漆會在你方便的時段（${el('time').value}）打給你。`; f.reset(); swap(bst, 'thumbs');
+      m.className = 'ok-msg'; m.textContent = `收到了，${name}！我通常 1 個工作天內，在你方便的時段（${el('time').value}）打給你。等不及的話，也可以先加 LINE 傳一句「我剛留了電話」。`;
+      const ln = document.createElement('a'); ln.className = 'btn btn-ghost'; ln.style.cssText = 'display:inline-flex;margin-top:10px'; ln.textContent = '加 LINE 問小漆'; ln.href = 'https://line.me/ti/p/d-mvnD2T2r'; ln.target = '_blank'; ln.rel = 'noopener';
+      m.append(document.createElement('br'), ln); f.reset(); swap(bst, 'thumbs');
     } catch { m.className = 'warn'; m.textContent = '送出失敗，請稍後再試，或直接加 LINE 聯絡小漆。'; }
     btn.disabled = false;
   });

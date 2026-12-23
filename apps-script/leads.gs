@@ -40,11 +40,13 @@ function doPost(e) {
   if (p.company) return ok_(); // 防機器人欄位，有填就當作垃圾訊息丟掉
   const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const name = clip(p.name, 40), phone = clip(p.phone, 20);
-  if (!name || phone.replace(/\D/g, '').length < 8) return ok_();
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clip(p.email, 120)) ? clip(p.email, 120) : '';
+  // 電話或 Email 至少要有一個（基金解鎖、所得稅試算可以只留 Email）
+  if (!name || (phone.replace(/\D/g, '').length < 8 && !email)) return ok_();
   const age = parseInt(p.age, 10);
   const row = {
-    name: name, phone: phone, age: age >= 18 && age <= 100 ? age : '',
-    time: clip(p.time, 20), source: clip(p.source, 20), note: clip(p.note, 1200)
+    name: name, phone: phone || ('Email：' + email), age: age >= 18 && age <= 100 ? age : '',
+    time: clip(p.time, 20), source: clip(p.source, 20), note: clip((email && phone ? 'Email：' + email + '｜' : '') + clip(p.note, 1200), 1300)
   };
 
   let reportUrl = '';

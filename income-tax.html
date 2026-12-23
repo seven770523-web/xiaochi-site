@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>所得稅試算｜小漆學長</title>
+<link rel="canonical" href="https://seven770523-web.github.io/xiaochi-site/income-tax.html">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小漆學長">
+<meta property="og:title" content="所得稅試算｜3 分鐘算出今年大概要繳多少稅">
+<meta property="og:description" content="輸入薪資、扶養人數和扣除額，馬上看到預估稅額和適用稅率。免費、不用註冊。">
+<meta property="og:url" content="https://seven770523-web.github.io/xiaochi-site/income-tax.html">
+<meta property="og:image" content="https://seven770523-web.github.io/xiaochi-site/assets/share-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="綜合所得稅簡易試算：輸入薪資、扶養人數與扣除額，立即看到預估應納稅額、適用稅率與計算明細。支援民國 114、115 年度。">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -142,10 +155,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div>
     <div class="who"><b>所得稅試算</b><span>民國 114、115 年度</span></div>
     <h1>看懂你的所得稅<br><em>把每一步</em>算清楚</h1>
-    <p class="lead">輸入全年薪資、扶養人數與扣除額，馬上看到預估應納稅額和每一步怎麼算。資料只在你的瀏覽器計算，不會自動送出；想請小漆幫忙看，再自己寄給他。</p>
+    <p class="lead">輸入全年薪資、扶養人數與扣除額，馬上看到預估應納稅額和每一步怎麼算。資料只在你的瀏覽器計算，不會自動送出；想請我幫忙看，按下方「寄給小漆」就好。</p>
     <div class="actions">
       <button class="btn p" type="button" data-own>自己輸入數字 →</button>
-      <button class="btn" type="button" id="hero-demo">看小漆學長範例</button>
+      <button class="btn" type="button" id="hero-demo">看上班族範例</button>
     </div>
   </div>
   <div class="portrait">
@@ -164,10 +177,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <main id="calc"><div class="wrap">
   <div class="demo">
     <button class="btn p" type="button" data-own>自己輸入</button>
-    <button class="btn" type="button" id="demo">套用範例</button>
-    <span class="demo-tip">每一格都能直接打數字，稅額會馬上重算；沒有的項目留空就好。想先看別人怎麼算，按「套用範例」帶入小漆學長的 2026 年度試算。</span>
+    <button class="btn" type="button" id="demo">看業務員（9A 佣金）範例</button>
+    <span class="demo-tip">每一格都能直接打數字，稅額會馬上重算；沒有的項目留空就好。想先看別人怎麼算，可以點上面三種情境，或看業務員（9A 佣金）範例（示意數字）。</span>
   </div>
-  <div class="demo-tag" id="demo-tag" hidden><b>小漆學長範例</b><span>保險業務主管｜9A 執行業務所得 5,694,691｜費用率 20%｜單身、扶養父母 2 人｜捐款 100 萬｜已預扣 569,469</span></div>
+  <div class="demo-tag" id="demo-tag" hidden><b>業務員（9A 佣金）範例</b><span>示意數字｜9A 執行業務所得 500 萬｜費用率 20%｜單身、扶養父母 2 人｜捐款 50 萬｜已預扣 50 萬</span></div>
   <form class="card" id="f" autocomplete="off">
     <a class="live" href="#result"><span><small>預估要繳的稅</small><b id="live-tax">0 元</b><small id="live-settle" hidden></small></span><em>看明細 ↓</em></a>
     <fieldset>
@@ -182,10 +195,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       </div>
       <div class="row">
         <label>本人與配偶中，滿 70 歲的人數<select name="old70"><option>0</option><option>1</option><option>2</option></select></label>
-        <label>扶養親屬人數（未滿 70 歲，含子女）<input name="dep" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
+        <label>扶養親屬人數（未滿 70 歲，含子女）<input name="dep" type="number" min="0" max="20" value="0" inputmode="numeric"><span class="hint" id="dep-auto" hidden></span></label>
         <label>其中未滿 18 歲子女人數<input name="minors" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">115 年度起每人免稅額 151,500</span></label>
+        <label>其中 6 歲以下子女人數<input name="kids" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">填了會自動算進上面的扶養人數</span></label>
         <label>扶養直系尊親屬滿 70 歲人數<input name="depOld" type="number" min="0" max="10" value="0" inputmode="numeric"></label>
-        <label>6 歲以下子女人數<input name="kids" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">也要算進扶養與未成年子女人數</span></label>
       </div>
     </fieldset>
 
@@ -206,7 +219,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <legend>扣除額</legend>
       <div class="row">
         <label>捐贈（教育、文化、公益、慈善團體）<input name="don" type="text" inputmode="numeric" placeholder="0"><span class="hint">上限為綜合所得總額 20%，超過部分不能扣</span></label>
-        <label>其他列舉扣除額（不含捐贈）<input name="item" type="text" inputmode="numeric" placeholder="0"><span class="hint">保險費、醫藥、房貸利息等；列舉合計會自動與標準扣除額取高</span></label>
+        <label>其他列舉扣除額（不含捐贈）<input name="item" type="text" inputmode="numeric" placeholder="0"><span class="hint">保險費每人每年上限 24,000（全民健保費不受限）；房貸利息每戶上限 300,000，且要先減掉儲蓄投資特別扣除額；醫藥費沒有上限。填加總後的金額，列舉合計會自動和標準扣除額比高。</span></label>
         <label>身心障礙人數<input name="dis" type="number" min="0" max="10" value="0" inputmode="numeric"></label>
       </div>
       <details>
@@ -242,18 +255,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <table><tbody id="detail"></tbody></table>
     <p class="note" id="rich" hidden></p>
     <p class="note">已計入基本生活費差額，以及幼兒學前、長期照顧、房屋租金特別扣除額的排富規定（扣除後適用稅率 20% 以上即不適用）。未計入股利可抵減稅額、分開計稅與最低稅負制，實際以財政部報稅系統及核定結果為準。<br>依據：115 年度免稅額、扣除額與級距依財政部 114.11.27 台財稅字第 11404664070 號公告；未成年子女免稅額依 115.9.11 修正公布之所得稅法第 17 條（115 年度起適用）；基本生活費 115 年度 220,000、114 年度 213,000 依財政部公告；執行業務必要費用率依財政部 115.3.27 台財稅字第 11404667891 號令「114 年度執行業務者費用標準」（保險經紀人 26%、一般經紀人 20%；保險業務員佣金依國稅局說明適用一般經紀人費用率），115 年度標準公布後以新標準為準；捐贈依所得稅法第 17 條，以綜合所得總額 20% 為限。</p>
-    <form class="send" id="send" name="tax-result" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
+    <form class="send" id="send" name="tax-result" novalidate>
       <h2>把試算結果寄給小漆</h2>
-      <p class="sub" style="margin:0 0 12px">留下 Email，小漆會看過你的試算，再回信跟你聊聊節稅與規劃方向。</p>
-      <input type="hidden" name="form-name" value="tax-result">
-      <input type="hidden" name="result" id="send-result">
+      <p class="sub" style="margin:0 0 12px">留下 Email，我會看過你的試算，再回信跟你聊聊節稅與規劃方向。</p>
+     <input type="hidden" name="result" id="send-result">
       <p hidden><label>公司<input name="company" tabindex="-1" autocomplete="off"></label></p>
       <div class="row">
         <label>你的 Email<input name="email" id="send-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required></label>
         <label>怎麼稱呼你（選填）<input name="name" autocomplete="name" placeholder="例如：王先生"></label>
       </div>
       <label class="consent"><input type="checkbox" name="consent" id="send-ok" value="同意"> 我同意小漆學長依<a href="./#privacy-notice">個人資料蒐集告知</a>使用我的 Email 與試算內容回覆我</label>
-      <div class="cta" style="margin-top:12px"><button class="btn p" type="submit">寄給小漆</button><a class="btn" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">加 LINE 聊聊</a><button class="btn" type="button" id="copy">複製試算結果</button></div>
+      <div class="cta" style="margin-top:12px"><button class="btn p" type="submit">寄給小漆</button><a class="btn" href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">加 LINE 問小漆</a><button class="btn" type="button" id="copy">複製試算結果</button></div>
       <p class="sub" id="send-msg" role="status" style="margin:10px 0 0"></p>
     </form>
   </section>
@@ -365,43 +377,46 @@ function calc() {
 
   lastText = `【所得稅試算 ${v.yr} 年度】\n` + rows.map(([k, val]) => k + (val === null ? '' : '：' + fmt(Math.abs(val)))).join('\n') + `\n適用稅率 ${b[1] * 100}%，有效稅率 ${$('eff').textContent}（簡化估算，僅供參考）`;
 }
-// 表單後端：'netlify' = 送進 Netlify Forms；'mailto' = 沒有後端的主機，直接開寄信程式
-// 只有 Netlify 網址有表單後台；GitHub Pages 等其他網址自動改成寄信／複製
-const FORM_BACKEND = /(^|\.)netlify\.app$/.test(location.hostname) ? 'netlify' : 'mailto';
-// 把試算結果寄給小漆：Netlify 上直接送進表單後台並寄通知信；沒有表單後端的主機（例如預覽）改開寄信程式
+// 子女人數大於扶養人數時，自動把扶養人數補上（子女也算扶養親屬）
+f.addEventListener('input', (e) => {
+  if (!['minors', 'kids'].includes(e.target.name)) return;
+  const dep = f.elements.dep, need = Math.max(+f.elements.minors.value || 0, +f.elements.kids.value || 0), note = $('dep-auto');
+  if (need > (+dep.value || 0)) { dep.value = need; note.textContent = `已自動把扶養人數改成 ${need} 人`; note.hidden = false; calc(); }
+});
+// 把試算結果寄給小漆：送到小漆的試算表（和首頁「請小漆打給我」同一個 Apps Script 網址，來源寫「所得稅試算」）
+const GF = 'https://script.google.com/macros/s/AKfycbwP0f82UYWS9idu-5KcwbTJZ6UQV1zyQgwOFXtE-WaQT70vclimJVR4aB6rHL9rH9mNrA/exec';
 $('send').addEventListener('submit', async (e) => {
   e.preventDefault();
   const sf = e.target, em = $('send-email').value.trim(), msg = $('send-msg');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { msg.textContent = '請輸入正確的 Email'; return; }
   if (!$('send-ok').checked) { msg.textContent = '請勾選同意後再寄出'; return; }
   calc(); $('send-result').value = lastText;
+  if (sf.elements.company.value) { msg.textContent = '已送出，謝謝你！'; return; }
   const btn = sf.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '寄送中⋯';
-  let ok = false;
-  if (FORM_BACKEND === 'netlify' && location.protocol.startsWith('http')) {
-    try {
-      const r = await fetch('/', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams(new FormData(sf)).toString()});
-      ok = r.ok;
-    } catch {}
-  }
-  btn.disabled = false;
-  if (ok) { msg.textContent = '已寄給小漆！會盡快回信給你。'; sf.reset(); return; }
   const name = sf.elements.name.value.trim();
+  let ok = false;
+  try {
+    await fetch(GF, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ name: name || '所得稅試算訪客', email: em, source: '所得稅試算', note: lastText }) });
+    ok = true; window.xcTrack && window.xcTrack('generate_lead', { source: '所得稅試算' });
+  } catch {}
+  btn.disabled = false;
+  if (ok) { msg.textContent = `收到了！我會在看完你的試算後回信到 ${em}。也可以先加 LINE 問小漆。`; sf.reset(); return; }
   const body = `小漆你好，這是我的所得稅試算結果，想請你幫我看看。\n稱呼：${name || '（未填）'}\nEmail：${em}\n\n${lastText}`;
   let copied = false; try { await navigator.clipboard.writeText(body); copied = true; } catch {}
   try { location.href = 'mailto:seven770523@gmail.com?subject=' + encodeURIComponent('【網站】所得稅試算結果') + '&body=' + encodeURIComponent(body); } catch {}
   msg.textContent = (copied ? '試算內容已複製。' : '') + '如果有跳出寄信程式，按「傳送」就會寄給小漆；沒有跳出來的話，請' + (copied ? '把內容貼到' : '按「複製試算結果」，再貼到') + ' Email（seven770523@gmail.com）或 LINE 傳給小漆。你送出後小漆才會收到。';
 });
-// 範例：三個常見情境（示意數字）＋小漆學長自己的 2026 年度預估
+// 範例：三個常見情境＋業務員範例（都是示意數字）
 const CASES = {
   work: {t: '上班族範例', d: '單身｜年薪 60 萬', v: {w1: '600,000'}},
   family: {t: '養家範例', d: '夫妻合併申報｜年薪 80 萬＋60 萬｜扶養 2 個未成年子女', v: {mar: '1', dep: '2', minors: '2', w1: '800,000', w2: '600,000'}},
   rent: {t: '租屋族範例', d: '單身｜年薪 80 萬｜房租每月 1.5 萬（全年 18 萬）', v: {w1: '800,000', rent: '180,000'}},
-  demo: {t: '小漆學長範例', d: '保險業務主管｜9A 執行業務所得 5,694,691｜費用率 20%｜單身、扶養父母 2 人｜捐款 100 萬｜已預扣 569,469', v: {dep: '2', biz: '5,694,691', bizRate: '20', don: '1,000,000', wh: '569,469'}},
+  demo: {t: '業務員（9A 佣金）範例', d: '示意數字｜9A 執行業務所得 500 萬｜費用率 20%｜單身、扶養父母 2 人｜捐款 50 萬｜已預扣 50 萬', v: {dep: '2', biz: '5,000,000', bizRate: '20', don: '500,000', wh: '500,000'}},
 };
 const tags = [$('demo-tag'), $('case-tag')];
 const hideTags = () => tags.forEach(t => { t.hidden = true; });
 f.addEventListener('input', hideTags);
-f.addEventListener('reset', hideTags);
+f.addEventListener('reset', () => { hideTags(); $('dep-auto').hidden = true; });
 function applyCase(key) {
   const c = CASES[key]; if (!c) return;
   f.reset();
@@ -414,7 +429,7 @@ function applyCase(key) {
   calc(); document.querySelector('.result').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 $('demo').addEventListener('click', () => applyCase('demo'));
-$('hero-demo').addEventListener('click', () => applyCase('demo'));
+$('hero-demo').addEventListener('click', () => applyCase('work'));
 document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => applyCase(b.dataset.case)));
 // 自己輸入：目前是範例就先清空；已經是訪客自己填的數字則保留
 document.querySelectorAll('[data-own]').forEach(b => b.addEventListener('click', (e) => {

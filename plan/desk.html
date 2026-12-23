@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>財務航線｜小漆學長</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
@@ -857,10 +859,10 @@ body.casesopen{overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="tech-blue.css?v=skin15">
+<link rel="stylesheet" href="tech-blue.css?v=skin16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <script src="line-ask.js?v=ask1"></script>
-<script src="lead.js?v=9"></script>
+<script src="lead.js?v=10"></script>
 <script src="advice-lib.js?v=r4"></script>
 <script src="entry-fx.js?v=fx6" defer></script>
 <meta property="og:type" content="website">
@@ -922,7 +924,8 @@ body.casesopen{overflow:hidden}
       <div><span class="erc-tag">免費領取</span><h2 id="entryReportTitle">你的完整財務報告書</h2><p id="entryReportDesc">把剛剛填的數字，整理成 10 多頁的報告，可以存成 PDF 留著看。</p></div>
     </div>
     <div class="erc-peek" id="ercPeek" aria-hidden="true"></div>
-    <ul class="erc-list"><li>財務健康檢查</li><li>每月現金流</li><li>資產與負債</li><li>保障缺口</li><li>目標與退休</li><li>人生時間線</li><li>傳承與稅務</li><li class="erc-star">專屬規劃建議</li></ul>
+    <p class="erc-note" id="ercListHead" hidden style="margin:10px 0 4px">完整報告書包含（✓ 摘要當場就有，其他我當面說明）</p>
+    <ul class="erc-list"><li id="ercLiHealth">財務健康檢查</li><li>每月現金流</li><li>資產與負債</li><li>保障缺口</li><li>目標與退休</li><li>人生時間線</li><li>傳承與稅務</li><li class="erc-star">專屬規劃建議</li></ul>
     <div class="erc-act"><button type="button" class="erc-go" id="entryFullReport">免費領取完整報告</button><button type="button" class="erc-alt" id="entrySummary">先看一頁摘要</button></div>
     <p id="entryReportAccess" class="erc-note"></p>
   </section>
@@ -1033,7 +1036,7 @@ body.casesopen{overflow:hidden}
     <h2 id="reportEmailTitle">查看完整財務報告</h2>
     <p id="reportEmailIntro">完整報告包含逐年資產變化、退休資金試算與計算假設，開啟後可存成 PDF。</p>
     <label>Email<input name="email" id="reportEmailAddress" type="email" required maxlength="254" autocomplete="email"></label>
-    <p class="hint" id="reportEmailUse">Email 用於記錄這次申請。想請小漆一起看，可以加 LINE 把報告傳給他。</p>
+    <p class="hint" id="reportEmailUse">Email 用來記錄這次申請。想讓我一起看，可以加 LINE 把報告傳給我。</p>
     <p id="reportEmailStatus" role="status"></p>
     <div class="entry-report-actions"><button class="tbtn" id="reportEmailCancel" type="button">返回</button><button class="btn" id="reportEmailSubmit" type="submit">開啟報告</button></div>
   </form>
@@ -1871,7 +1874,7 @@ function renderBoardSide(){const st=S.step,el=$('boardSide');let h='';
     <div class="entry-simple-fields">${entryMode&&!S.entryFull?`
       ${ageBlank()?fld('age','你今年幾歲','歲','',{ph:`例如 ${S.age}`,hint:'請填你的實際年齡，退休倒數從這裡開始算。'}):fld('age','你今年幾歲','歲',S.age,{hint:'退休倒數，從這裡開始算。'})}
       <div class="row2">${fld('simpleInc','每月實際入帳的收入','元',S.simpleInc)}${fld('simpleExp','每月生活開銷（貸款先不算）','元',S.simpleExp)}</div>
-      <p class="hint">看存摺入帳金額就好，收入不固定就抓近 3 個月平均。開銷包含吃、住、交通、保費；房貸車貸在下面另外填。</p>
+      <p class="hint">看存摺每月入帳就好；收入不固定就抓近 3 個月平均。有年終、三節獎金的，把一年加起來除以 12 加進去（例如年終 12 萬＝每月多 1 萬）。開銷包含吃、住、交通、保費；房貸車貸在下面另外填。</p>
       <div class="entry-cash-result" id="entryCashResult" aria-live="polite"></div><div id="entryCashVisual"></div>`: `${stepperFld('simpleInc',spOn()?'月收入（家庭，含配偶）':'月收入',S.simpleInc,5000)}${chipsHTML('simpleInc',[40000,65000,100000,150000],v=>({40000:'3～5 萬',65000:'5～8 萬',100000:'8～12 萬',150000:'12 萬以上'})[v])}
     ${stepperFld('simpleExp','每月生活支出（不含貸款）',S.simpleExp,5000)}${chipsHTML('simpleExp',[25000,40000,65000,100000],v=>({25000:'2～3 萬',40000:'3～5 萬',65000:'5～8 萬',100000:'8 萬以上'})[v])}
     <p class="hint" style="margin-top:-6px">不確定精確數字，先點區間就好，之後再慢慢修正。</p>
@@ -2026,7 +2029,7 @@ function renderEntryAssets(el){
   el.classList.remove('entry-basics','entry-detail');
   const itemized=S.assets.filter(a=>!a.quick),qv=k=>num(S.assets.find(a=>a.quick===k)?.amt)||'';
   el.innerHTML=`<h2>現在，你手上有多少錢？</h2>
-    <p class="lead">填大概的整數就好，不用打開每個 App 對帳；沒有的留空。貸款不用在這裡扣，下一步另外算。</p>
+    <p class="lead">填大概的整數就好，不用打開每個 App 對帳；沒有的留空。貸款不用在這裡扣，第 1 頁已經另外算了（還沒填的話，可以按上方「收支」回去補）。</p>
     <div class="entry-assets-total"><span>你的資產合計</span><strong id="entryAssetTotal"></strong><small>還沒扣掉貸款。</small><small id="entryAssetCashTotal"></small></div>
     <div class="entry-quick-assets qa4">
       ${QUICK_ASSETS.map(([k,icon,t,sub,ph,m])=>`<div class="qa-row"><span class="qa-ico" aria-hidden="true">${icon}</span><span class="qa-txt"><b>${t}</b><small>${sub}</small></span>
@@ -2694,8 +2697,8 @@ function retireBudgetChips(){
   const inc=incM(),r1000=v=>Math.round(v/1000)*1000;
   /* 高收入的人月收入裡含房貸和原本在存的錢，另外給一個「和現在生活費一樣」（不含貸款）當實際參考 */
   const live=r1000(nonLoanExpM());
-  const opts=[...(inc>0?[['和現在月收入一樣',r1000(inc)],['月收入的 1.2 倍',r1000(inc*1.2)]]:[]),...(live>0&&live<r1000(inc)?[['和現在生活費一樣',live]]:[]),['每月 5 萬',50000],['每月 8 萬',80000]];
-  return `<div class="entry-budget-chips" role="group" aria-label="快速帶入退休生活費"><span>不確定？點一個先算</span>${opts.map(([l,v])=>`<button class="tbtn sm${num(S.retire.expM)===v?' on':''}" type="button" data-setp="retire.expM" data-val="${v}">${l}${l.startsWith('每月')?'':`（${fmt(v)}）`}</button>`).join('')}</div>`;
+  const opts=[...(live>0&&live<r1000(inc)?[['和現在生活費一樣',live]]:[]),...(inc>0?[['和現在月收入一樣',r1000(inc)],['想過得寬裕一點：月收入 1.2 倍',r1000(inc*1.2)]]:[]),['每月 5 萬',50000],['每月 8 萬',80000]];
+  return `<div class="entry-budget-chips" role="group" aria-label="快速帶入退休生活費"><span>不確定？點一個先算。多數人先用「${live>0&&live<r1000(inc)?'和現在生活費一樣':'和現在月收入一樣'}」就好，之後隨時可以改。</span>${opts.map(([l,v])=>`<button class="tbtn sm${num(S.retire.expM)===v?' on':''}" type="button" data-setp="retire.expM" data-val="${v}">${l}${l.startsWith('每月')?'':`（${fmt(v)}）`}</button>`).join('')}</div>`;
 }
 function renderTlSide(){const el=$('tlSide');
   if(entryMode&&!S.entryFull){
@@ -3021,27 +3024,28 @@ const pc100=x=>Math.round(x*100)+"%";
 function healthItems(){const inc=incM(),exp=expM(),em=calcEmerg(),L=[];
   const months=exp>0?em.have/exp:0;
   L.push({k:'emerg',icon:'🛟',t:'緊急預備金',lv:em.need<=0?'n':em.gap<=0?'g':em.have>=em.need*.5?'y':'r',big:exp>0?`估計 ${months.toFixed(1)} 個月`:'待填支出',
-    txt:exp<=0?'先輸入每月支出':em.gap>0?`目標 ${S.emerg.months} 個月，還缺 ${wan(em.gap)}`:`已達 ${S.emerg.months} 個月的目標`,go:'board',step:2});
+    txt:exp<=0?(ADVISOR?'先輸入每月支出':'回到財務航線第 1 站填每月開銷，就能算出來'):em.gap>0?`目標 ${S.emerg.months} 個月，還缺 ${wan(em.gap)}`:`已達 ${S.emerg.months} 個月的目標`,go:'board',step:2});
   let nd=0,cv=0;const weak=[];for(const k of ['life','ci','med','ltc']){const n=protNeed(k),v=protValue(k);if(n>0){nd+=n;cv+=Math.min(v,n);if(v<n*.9)weak.push(PROT[k].name)}}
   const pr=nd?cv/nd:0;
   /* 客戶自己填、還沒填任何保單：不顯示 0% 和缺口（沒問就說不夠，像在推銷），改成見面一起看 */
   const noPol=!ADVISOR&&!['life','ci','med','acc','ltc'].some(k=>S.prot?.[k]?.on&&protValue(k)>0);
   if(noPol)L.push({k:'prot',icon:'☂️',t:'保障',lv:'n',big:'還沒填保單',txt:'見面時帶保單，一起看',go:'board',step:3});
-  else L.push({k:'prot',icon:'☂️',t:'保障',lv:nd<=0?'n':pr>=.9?'g':pr>=.6?'y':'r',big:nd?`到位 ${pc100(pr)}`:'待填需求',txt:!nd?'先確認保障需求':weak.length?`還不夠：${weak.join('、')}`:'主要保障都到位',go:'board',step:3});
+  else L.push({k:'prot',icon:'☂️',t:'保障',lv:nd<=0?'n':pr>=.9?'g':pr>=.6?'y':'r',big:nd?`到位 ${pc100(pr)}`:'待填需求',txt:!nd?(ADVISOR?'先確認保障需求':'見面時依家庭狀況一起估'):weak.length?`還不夠：${weak.join('、')}`:'主要保障都到位',go:'board',step:3});
   let gn=0,gh=0,gg=0,gc=0;for(const g of S.goals){const c=calcGoal(g);gn+=c.need;gh+=Math.min(c.have,c.need);gg+=c.gap;if(c.gap>0)gc++}
   const gr=gn?gh/gn:1;
   L.push({k:'goal',icon:'🎯',t:'財務目標',lv:!S.goals.length?'n':gg<=0?'g':gr>=.7?'y':'r',big:S.goals.length?`準備 ${pc100(gr)}`:'還沒設定',
-    txt:!S.goals.length?'到時間線加入買房、教育金等目標':gg>0?`${gc} 個目標還缺 ${wan(gg)}`:`${S.goals.length} 個目標都準備好了`,go:'timeline'});
+    txt:!S.goals.length?(ADVISOR?'到時間線加入買房、教育金等目標':'買房、教育金這些目標，見面時一起排進來'):gg>0?`${gc} 個目標還缺 ${wan(gg)}`:`${S.goals.length} 個目標都準備好了`,go:'timeline'});
   const rc=calcRetire(),sim=lifeSim(),wd=S.retire.wd==='rate'?calcWd(sim):null;
   const rl=num(S.retire.expM)<=0?'n':rc.gap<=0&&sim.depleted==null&&!(wd&&wd.short>0)?'g':rc.ready>=.7&&sim.depleted==null?'y':'r';
   L.push({k:'retire',icon:'🏖',t:'退休',lv:rl,big:rl==='n'?'還沒設定':`準備 ${pc100(rc.ready)}`,
-    txt:rl==='n'?'到時間線設定退休後每月生活費':sim.depleted!=null?`${sim.depleted} 歲資產就用完了`:wd&&wd.short>0?`提領率 ${wd.rate}%：${wd.from} 歲起生活費不夠`:rc.gap>0?`還缺 ${wan(rc.gap)}，每月要加碼 ${fmtUp(rc.addM)}`:`撐到 ${S.lifeEnd} 歲還剩 ${wan(sim.astT[sim.astT.length-1])}`,go:'model'});
+    txt:rl==='n'?(ADVISOR?'到時間線設定退休後每月生活費':'退休後想過什麼生活，見面時一起算'):sim.depleted!=null?`${sim.depleted} 歲資產就用完了`:wd&&wd.short>0?`提領率 ${wd.rate}%：${wd.from} 歲起生活費不夠`:rc.gap>0?`還缺 ${wan(rc.gap)}，每月要加碼 ${fmtUp(rc.addM)}`:`撐到 ${S.lifeEnd} 歲還剩 ${wan(sim.astT[sim.astT.length-1])}`,go:'model'});
   const dp=debtPay(),dT=debtSum(),ta=assetSum(),bur=inc>0?dp/inc:0,dr=ta>0?dT/ta:(dT>0?1:0);
   L.push({k:'debt',icon:'🏠',t:'負債',lv:dT<=0?'g':inc<=0?'n':bur<=.3&&dr<=.4?'g':bur<=.4&&dr<=.7?'y':'r',big:dT<=0?'沒有負債':inc>0?`還款占收入 ${pc100(bur)}`:'待填收入',
     txt:dT<=0?'不用擔心還款壓力':`負債 ${wan(dT)}，占總資產 ${pc100(dr)}`,go:'board',step:4});
   const E=calcEstate(),cash=E.liq+E.lifeOut+(E.insOut||0);
-  L.push({k:'legacy',icon:'🌳',t:'傳承',lv:E.tax<=0?'g':cash>=E.tax?'y':'r',big:E.tax?`遺產稅約 ${wan(E.tax)}`:'不用繳遺產稅',
-    txt:E.tax?(cash>=E.tax?`${E.A} 歲發生時，家人有現金可以繳`:`${E.A} 歲發生時現金不夠繳稅，可能要賣房`):'目前資產在免稅額以內',go:'legacy'});
+  /* 客戶模式：傳承燈用中性說法，敏感話題見面再談 */
+  L.push({k:'legacy',icon:'🌳',t:'傳承',lv:E.tax<=0?'g':cash>=E.tax?'y':ADVISOR?'r':'y',big:E.tax?(ADVISOR?`遺產稅約 ${wan(E.tax)}`:'超過免稅額'):'不用繳遺產稅',
+    txt:E.tax?(ADVISOR?(cash>=E.tax?`${E.A} 歲發生時，家人有現金可以繳`:`${E.A} 歲發生時現金不夠繳稅，可能要賣房`):'資產超過遺產稅免稅額，留給家人的現金夠不夠繳稅，見面時一起看'):'目前資產在免稅額以內',go:'legacy'});
   return L}
 
 /* 財務比率 */
@@ -3388,7 +3392,7 @@ function overviewSnapshot(){
         <strong class="${attention?'snapshot-attention':''}">${value}</strong><small>${note}</small>
       </button>`;
     }).join('')}</div>
-    <div class="snapshot-priority"><div><small>建議先看</small><b>${priority[0]}</b><p>${priority[1]}</p></div><button class="btn" type="button" ${target(priority[2],priority[3])}>查看細節</button></div>
+    ${ADVISOR?`<div class="snapshot-priority"><div><small>建議先看</small><b>${priority[0]}</b><p>${priority[1]}</p></div><button class="btn" type="button" ${target(priority[2],priority[3])}>查看細節</button></div>`:''}
     <details><summary>試算依據與使用範圍</summary><p>預備金以扣除已分配專款後的流動資產估算，變現時仍需考慮價格波動。退休、保障及稅負結果依輸入與假設而變動，稅務估算未涵蓋全部申報選項。</p>
     <p><a href="https://www.bli.gov.tw/0109187.htm" target="_blank" rel="noopener">勞保局官方試算</a> · <a href="https://www.ntbt.gov.tw/multiplehtml/1b82b380e1a34de9afd204d39b007db2" target="_blank" rel="noopener">國稅局所得稅級距</a></p></details>
   </section>`;
@@ -3556,12 +3560,14 @@ function leadCTAHTML(a){
       <p class="ia-cta-q">${L.q}</p>
       <p class="ia-cta-t">${L.t}要不要再往下談，由你決定。</p>
       <p class="ia-cta-who">小漆學長・特許財務規劃師 FChFP・MDRT 2024–2026</p>
-      <div class="ia-cta-act">${window.LeadForm&&LeadForm.on?'<button type="button" class="ia-cta-go" data-lead>請小漆打給我</button><button type="button" class="ia-cta-line" data-line>用 LINE 問</button>':'<button type="button" class="ia-cta-go" data-line>傳到 LINE 問小漆</button>'}</div>
+      <div class="ia-cta-act">${window.LeadForm&&LeadForm.on?(reportLeadDone()?'<span class="ia-cta-done">✓ 已收到你的聯絡方式，我會打給你</span><button type="button" class="ia-cta-line" data-line>加 LINE 問小漆</button>':'<button type="button" class="ia-cta-go" data-lead>請小漆打給我</button><button type="button" class="ia-cta-line" data-line>加 LINE 問小漆</button>'):'<button type="button" class="ia-cta-go" data-line>把結果傳到 LINE</button>'}</div>
     </div>
   </div>`;
 }
 function openLead(){const a=instantAnswer(),L=leadTopic(a);
-  window.LeadForm?.open({source:'財務航線',topic:L.t.replace('把結果交給小漆，',''),age:S.age,numbers:lineSummary()})}
+  /* 從這裡留過資料，也算領過體檢摘要：報告卡直接解鎖，不用再留一次 */
+  window.LeadForm?.open({source:'財務航線',topic:L.t.replace('把結果交給小漆，',''),age:S.age,numbers:lineSummary(),doneCta:'回到結果 →',
+    onDone(){try{localStorage.setItem(REPORT_LEAD_KEY,'1')}catch{}unlockedReportCases.add(CS.cur);try{updateEntryNav();fillReportPeek();refresh()}catch{}}})}
 document.addEventListener('click',e=>{const b=e.target.closest('.ia-cta [data-lead],.ia-cta [data-line]');if(!b)return;
   if(b.hasAttribute('data-lead'))openLead();else showLineShare()});
 function retirementPlanHTML(){
@@ -3601,7 +3607,7 @@ function retirementPlanHTML(){
     <dl class="retirement-plan-metrics">
       ${enough?`<div><dt>${S.retireAge} 歲退休時，預估會有</dt><dd>${wan(r.have)}</dd></div>
       <div><dt>退休生活需要準備</dt><dd>${wan(r.need)}</dd></div>`
-      :`<div><dt>${oneTime?'需一次補足的資金':'從現在起每月需多存'}</dt><dd>NT$ ${fmt(extra)}${oneTime?'':'／月'}</dd></div>
+      :`<div><dt>${oneTime?'需一次補足的資金':'從現在起每月約需多存'}</dt><dd>NT$ ${fmt(oneTime?extra:Math.ceil(extra/100)*100)}${oneTime?'':'／月'}</dd></div>
       <div><dt>目前每月結餘</dt><dd>${cashKnown?'NT$ '+fmt(surplus)+'／月':'待填收支'}</dd></div>`}
     </dl>
     ${enough&&r.need>0?`<p class="retirement-plan-ok">不用再額外多存。照你現在填的存款、投資和每月結餘繼續下去，退休時預估還多出約 <b>${wan(r.have-r.need)}</b>。</p>`:''}
@@ -4374,7 +4380,8 @@ function reportHTML(o={}){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=h
   /* 1 健康檢查 */
   const steps=nextSteps(H);
   page('一、財務健康檢查','六個燈號一眼看出哪裡健康、哪裡要補強。',`${entryScopeNote()}${lightsHTML(H,false)}
-    ${rCards([{l:'每月結餘',v:fmt(sur)+' 元',c:sur<0?'bad':'good'},{l:'儲蓄率',v:inc>0?rPct(sur/inc):'—',s:'建議 20% 以上'},{l:'淨值',v:wan(net),c:net<0?'bad':''},{l:sim.depleted!=null?'資產用完的年齡':`${S.lifeEnd} 歲時資產`,v:sim.depleted!=null?sim.depleted+' 歲':wan(last),c:sim.depleted!=null?'bad':'good'}])}
+    ${rCards([{l:'每月結餘',v:fmt(sur)+' 元',c:sur<0?'bad':'good'},{l:'儲蓄率',v:inc>0?rPct(sur/inc):'—',s:'建議 20% 以上'},{l:'淨值',v:wan(net),c:net<0?'bad':''},{l:sim.depleted!=null?'資產用完的年齡':`${S.lifeEnd} 歲時資產（未來的錢）`,v:sim.depleted!=null?sim.depleted+' 歲':wan(last),c:sim.depleted!=null?'bad':'good'}])}
+    <p class="note">以上依你填的數字試算；假設通膨 ${S.assume.infl}%，投資報酬依假設值估算，未來金額沒有換算成今天的錢。僅供規劃討論，不構成投資建議。</p>
     <h3 class="rh3">最優先要做的事</h3>${steps.length?`<div class="nsteps">${steps.map((n,i)=>`<div><span class="nn">${i+1}</span><div><b>${n.icon} ${esc(n.t)}</b><small>${esc(n.d)}</small></div></div>`).join('')}</div>`:H.some(h=>h.lv==='n')?'<p class="rbig good">目前沒有要馬上處理的；還沒填的項目，見面時一起看。</p>':'<p class="rbig good">六個燈都很健康，建議每年檢查一次。</p>'}`);
 
   /* 2 每月收支 */
@@ -4445,12 +4452,15 @@ function reportHTML(o={}){const sim=lifeSim(),rc=calcRetire(),em=calcEmerg(),H=h
     <div class="rsign"><div><span>客戶簽名</span><i></i></div><div><span>規劃顧問</span><i></i>${adv?`<small>${adv}</small>`:''}</div><div><span>日期</span><i></i></div></div>`);
   /* 客戶模式：只給封面＋財務健康檢查，最後一頁列出完整報告的章節，完整報告書由小漆見面時當面說明 */
   if(!o.full&&summaryOnlyReport()){
-    const titles=pages.slice(2).map(p=>(p.match(/<h2 class="rh2">([\s\S]*?)<\/h2>/)||[])[1]).filter(Boolean);
+    /* 只列主要章節（不列附錄、假設聲明、續頁），每章後面加一句對客戶的好處 */
+    const why=[[/資產與負債/,'你的錢放得穩不穩'],[/現金流|從哪來/,'每個月的錢流到哪裡'],[/稅務/,'每年的稅可以怎麼安排'],[/保障/,'萬一發生事情，家裡撐不撐得住'],[/退休/,'退休那天錢夠不夠用'],[/目標/,'想做的事什麼時候做得到'],[/勞保|國保|年金/,'政府給的退休金大概有多少'],[/人生道路|時間線|資產走勢/,'一路走下去，每一站的變化'],[/傳承/,'留給家人的安排'],[/規劃建議/,'依你的狀況排出先後順序']];
+    const titles=[...new Set(pages.slice(2).map(p=>(p.match(/<h2 class="rh2">([\s\S]*?)<\/h2>/)||[])[1]).filter(t=>t&&!/附錄|假設與聲明|（續）|之[二三四]/.test(t)))];
     pages.length=2;pn=2;
-    page('完整報告書：見面時當面給你',`這份是你的財務體檢摘要。依你填的數字，你的完整報告書共 <b>${titles.length+2} 頁</b>，小漆會親自看過、印好，約時間當面說明給你聽。`,
-      `<h3 class="rh3">完整報告書還包括</h3><ol class="rtoc">${titles.map(t=>`<li>${t}</li>`).join('')}</ol>
-      ${rSay('報告能告訴你缺口在哪裡；怎麼補、有哪幾種做法，小漆會依你的狀況並排給你看，決定權在你手上。')}
-      <p class="note">小漆通常 1 個工作天內聯絡你，約一個你方便的時間。等不及的話，可以先加 LINE：<a href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">line.me/ti/p/d-mvnD2T2r</a></p>`);
+    page('完整報告書：見面時當面給你',`這份是你的財務體檢摘要。依你填的數字，你的完整報告書有 <b>10 多頁</b>，我會親自看過、印好，約時間當面說明給你聽。`,
+      `<h3 class="rh3">完整報告書還包括</h3><ol class="rtoc">${titles.map(t=>{const w=why.find(([re])=>re.test(t));return`<li>${t}${w?`——${w[1]}`:''}</li>`}).join('')}</ol>
+      ${rSay('報告能告訴你缺口在哪裡；怎麼補、有哪幾種做法，我會依你的狀況並排給你看，決定權在你手上。')}
+      <p class="note">我通常 1 個工作天內聯絡你，約一個你方便的時間。等不及的話，可以先加 LINE：<a href="https://line.me/ti/p/d-mvnD2T2r" target="_blank" rel="noopener">line.me/ti/p/d-mvnD2T2r</a></p>
+      <p class="note">以上依你填的數字試算；假設通膨 ${S.assume.infl}%、投資報酬依你選的配置估算，未來金額沒有換算成今天的錢。僅供規劃討論，不構成投資建議。</p>`);
   }
   return pages.join('')}
 /* 客戶模式只給摘要；顧問模式（?advisor=1）和範例家庭給完整版 */
@@ -4490,10 +4500,10 @@ function reportLeadData({name,phone,email}){
 }
 function askReportLead(){
   window.xcTrack?.('report_gate',{},true);
-  LeadForm.open({title:'免費領取財務體檢報告',
-    promise:'留下稱呼和電話，馬上打開你的財務體檢摘要（可存成 PDF）。完整的 10 多頁報告書和規劃建議，小漆會親自看過、印好，約時間當面說明給你；要不要往下談，由你決定。',
-    cta:'打開我的體檢摘要',doneCta:'打開我的體檢摘要 →',doneNote:'完整的 10 多頁報告書，小漆會印好，約時間當面說明給你。',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
-    data:reportLeadData,dataLabel:'把這份報告的數字一起存給小漆，他會用這些數字準備你的完整報告書',
+  LeadForm.open({title:'免費領取財務體檢摘要',
+    promise:'留下稱呼和電話，馬上打開你的財務體檢摘要（可存成 PDF）。完整的 10 多頁報告書和規劃建議，我會親自看過、印好，約時間當面說明給你；要不要往下談，由你決定。',
+    cta:'打開我的體檢摘要',doneCta:'打開我的體檢摘要 →',doneNote:'完整的 10 多頁報告書，我會印好，約時間當面說明給你。',email:true,source:'完整報告',topic:'索取完整報告',age:S.age,numbers:lineSummary(),
+    data:reportLeadData,dataLabel:'把這份報告的數字一起存給小漆，我會用這些數字準備你的完整報告書',
     onDone(r){try{localStorage.setItem(REPORT_LEAD_KEY,'1')}catch{}
       /* 報告封面改用客戶留下的稱呼，不再顯示「我的財務規劃」 */
       if(r?.name&&(!S.client||S.client==='我的財務規劃')){S.client=r.name;const c=curCase();if(c)c.name=r.name;try{save()}catch{}}unlockedReportCases.add(CS.cur);try{updateEntryNav();fillReportPeek()}catch{}openReport()}});
@@ -5052,7 +5062,7 @@ function entryPages(){
   if(!S.entryFull)return [
     ['board',1,'每月收支','先填現在年齡與每月收支。'],
     ...(S.detail?[['board',5,'逐筆收入與支出','填入每次金額與頻率。']]:[]),
-    ['board',2,'現在的錢','填今天的餘額或市值。未來每月想存多少，可以稍後再設定。'],
+    ['board',2,'現在的錢','填今天的餘額或市值就好；旁邊的「每月再存入」有在定期存、定期定額的再填，沒有就留空。'],
     ['timeline',null,'退休生活','想一想退休後每月要花多少。不確定，可以先看結果。'],
     ['overview',null,'查看財務結果','依已填資料查看財務總覽或輸出報表。']
   ];
@@ -5088,6 +5098,8 @@ function updateEntryNav(){
   $('entryCashMode').value=S.detail?'detail':'simple';
   $('entryPrevious').hidden=S.entryFull;
   $('entryPrevious').disabled=index===0;
+  /* 結果頁：上一頁縮成小按鈕，底部只留一個主要動作 */
+  $('entryPrevious').textContent=page[0]==='overview'?'‹':'上一頁';$('entryPrevious').setAttribute('aria-label','上一頁');
   $('entryNext').hidden=index===pages.length-1;
   const next=pages[index+1];
   $('entryNext').textContent=S.entryFull?'完成並回到結果':next?.[0]==='overview'?'查看財務結果'
@@ -5101,10 +5113,11 @@ function updateEntryNav(){
   const leadLocked=reportLeadLocked();
   $('entryStickyReport').hidden=page[0]!=='overview';
   const sumOnly=summaryOnlyReport();
-  $('entryReportTitle').textContent=example?'範例家庭的完整報告書':sumOnly?'你的財務體檢報告':'你的完整財務報告書';
-  $('entryReportDesc').textContent=example?'這就是完整報告書的樣子，10 多頁，可以存成 PDF。':sumOnly?'留下聯絡方式，馬上拿到體檢摘要；完整的 10 多頁報告書，小漆當面說明給你。':'把剛剛填的數字，整理成 10 多頁的報告，可以存成 PDF 留著看。';
-  $('entryStickyReport').textContent=example?'📄 看範例報告':sumOnly?(leadLocked?'📄 免費領體檢報告':'📄 打開體檢摘要'):leadLocked?'📄 免費領完整報告':'📄 打開完整報告';
-  $('entryFullReport').textContent=locked?'填 Email，查看完整報告':example?'打開範例報告 →':sumOnly?(leadLocked?'免費領取體檢報告 →':'打開我的體檢摘要 →'):leadLocked?'免費領取完整報告 →':'打開完整報告 →';
+  $('entryReportTitle').textContent=example?'範例家庭的完整報告書':sumOnly?'你的財務體檢摘要':'你的完整財務報告書';
+  $('ercListHead').hidden=!(sumOnly&&!example);$('ercLiHealth').textContent=(sumOnly&&!example?'✓ ':'')+'財務健康檢查';
+  $('entryReportDesc').textContent=example?'這就是完整報告書的樣子，10 多頁，可以存成 PDF。':sumOnly?'留下聯絡方式，馬上拿到體檢摘要；完整的 10 多頁報告書，我當面說明給你。':'把剛剛填的數字，整理成 10 多頁的報告，可以存成 PDF 留著看。';
+  $('entryStickyReport').textContent=example?'📄 看範例報告':sumOnly?(leadLocked?'📄 免費領體檢摘要':'📄 打開體檢摘要'):leadLocked?'📄 免費領完整報告':'📄 打開完整報告';
+  $('entryFullReport').textContent=locked?'填 Email，查看完整報告':example?'打開範例報告 →':sumOnly?(leadLocked?'免費領取體檢摘要 →':'打開我的體檢摘要 →'):leadLocked?'免費領取完整報告 →':'打開完整報告 →';
   $('entryReportAccess').textContent=example?'這是範例家庭的報告，可以直接打開看。想要你自己的，按上方「填我自己的數字」，做完一樣免費領。':locked?'一頁摘要可直接查看。完整報告填寫 Email 後會在此頁開啟。':sumOnly?(leadLocked?'留下稱呼和電話就能打開，不收任何費用；資料只給小漆本人看。':'完整報告書小漆會印好，約時間當面說明給你。'):leadLocked?'留下稱呼和電話就能打開，不收任何費用；資料只給小漆本人看。':'已可直接打開，按報告上方「列印／存成 PDF」就能保存。';
   $('entryExamplePrompt').hidden=example||page[0]==='overview';
   $('entryExampleActive').hidden=!example;
@@ -5428,7 +5441,7 @@ async function submitReportContact(event){
     const p=document.createElement('p');p.textContent=(copied?'內容已複製。':'')+'網站不會自動送出，請用 Email 或 LINE 傳給小漆，小漆收到後才會回覆。';
     const pre=document.createElement('pre');pre.textContent=text;pre.style.cssText='white-space:pre-wrap;font:inherit;font-size:13px;margin:6px 0;padding:8px;border:1px solid #d0d7e2;border-radius:8px;user-select:all';
     const ml=document.createElement('a');ml.href='mailto:seven770523@gmail.com?subject='+encodeURIComponent('【財務航線】想請顧問一起看')+'&body='+encodeURIComponent(text);ml.textContent='用 Email 寄出';
-    const ln=document.createElement('a');ln.href='https://line.me/ti/p/d-mvnD2T2r';ln.target='_blank';ln.rel='noopener';ln.textContent='加 LINE 傳給小漆';
+    const ln=document.createElement('a');ln.href='https://line.me/ti/p/d-mvnD2T2r';ln.target='_blank';ln.rel='noopener';ln.textContent='加 LINE 問小漆';
     const row=document.createElement('p');row.style.cssText='display:flex;gap:14px;flex-wrap:wrap;margin:0';row.append(ml,ln);
     status.append(p,pre,row);submit.disabled=false;$('reportContactCancel').disabled=false;return;
   }

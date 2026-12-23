@@ -6,15 +6,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="免費財務體檢：填幾個大概的數字，當場知道每月能存多少、存款夠撐幾個月、退休還差多少，還有這個月該先做哪一件事。">
-<title>財務航線｜小漆學長</title>
+<title>財務航線｜3 分鐘免費財務體檢｜小漆學長</title>
 <link rel="stylesheet" href="landing.css?v=5">
 <script src="launch.js?v=rocket-start" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小漆學長">
 <meta property="og:title" content="免費財務體檢｜每個月剩下的錢，能帶你走多遠？">
-<meta property="og:description" content="填幾個大概的數字，當場算出每月能存多少、退休還差多少；做完免費領財務體檢報告。">
+<meta property="og:description" content="填幾個大概的數字，當場算出每月能存多少、退休還差多少；做完免費拿一份財務體檢摘要。">
 <meta property="og:url" content="https://seven770523-web.github.io/xiaochi-site/plan/">
-<meta property="og:image" content="https://seven770523-web.github.io/xiaochi-site/plan/share-plan.jpg?v=2">
+<meta property="og:image" content="https://seven770523-web.github.io/xiaochi-site/plan/share-plan.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_TW">
@@ -34,10 +34,10 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="kicker">免費財務體檢・約 3 分鐘</p>
+        <p class="kicker">財務航線・免費財務體檢・約 3 分鐘</p>
         <h1 id="hero-title">每個月剩下的錢，<span>能帶你走多遠？</span></h1>
         <p class="lead">填幾個大概的數字，當場告訴你：每月能存多少、存款夠撐幾個月、退休還差多少，還有<strong>這個月該先做哪一件事</strong>。</p>
-        <p class="gift"><span aria-hidden="true">🎁</span><span>做完馬上免費拿一份 <b>財務體檢摘要</b>（可存成 PDF）；完整的 10 多頁報告書和規劃建議，小漆印好、當面說明給你。</span></p>
+        <p class="gift"><span aria-hidden="true">🎁</span><span>做完馬上免費拿一份 <b>財務體檢摘要</b>（可存成 PDF）；完整的 10 多頁報告書和規劃建議，我印好、當面說明給你。</span></p>
         <p class="xc-count" data-xc-count hidden>✓ 已有 <b></b> 人做過免費財務體檢</p>
 
         <a class="go" id="launchStart" href="desk.html?input=new">
@@ -58,7 +58,7 @@
           <img src="../assets/me/head.webp" alt="小漆學長" width="52" height="52">
           <div><b>小漆學長</b><span>特許財務規劃師 FChFP・MDRT 2024–2026</span></div>
         </div>
-        <p class="again">上次填到一半？<a href="desk.html?input=continue">繼續我的規劃 →</a></p>
+        <p class="again" id="again" hidden>上次填到一半？<a href="desk.html?input=continue">繼續我的規劃 →</a>（資料還在這台裝置上）</p>
       </div>
 
       <!-- 結果預覽：讓客戶先看到會拿到什麼 -->
@@ -96,7 +96,7 @@
       <p class="eyebrow">航線</p>
       <h2 id="route-title">三站填完，第四站就是你的結果</h2>
       <ol class="route">
-        <li><span class="no">01</span><div><b>每月現金流</b><p>年齡、收入、開銷，3 個數字。</p></div><em>約 1 分鐘</em></li>
+        <li><span class="no">01</span><div><b>每月現金流</b><p>年齡、收入、開銷，有貸款再加月付。</p></div><em>約 1 分鐘</em></li>
         <li><span class="no">02</span><div><b>你的安全網</b><p>存款和投資，抓整數就好。</p></div><em>約 30 秒</em></li>
         <li><span class="no">03</span><div><b>退休那一天</b><p>想幾歲退休、每月想花多少。</p></div><em>約 1 分鐘</em></li>
         <li class="end"><span class="no">✓</span><div><b>你的財務體檢</b><p>當場看結論，也可以存成 PDF。</p></div><em>馬上</em></li>
@@ -128,9 +128,9 @@
     <h2 id="faq-title">你可能會想問</h2>
     <div class="faq">
       <details><summary>數字一定要很準嗎？</summary><p>不用。先抓大概就能算出方向，之後隨時可以回來改。收入不固定的話，抓近 3 個月平均。</p></details>
-      <details><summary>我的資料會被看到嗎？</summary><p>資料只存在你這台裝置的瀏覽器裡。除非你自己按「傳給小漆」，我才會看到。</p></details>
+      <details><summary>我的資料會被看到嗎？</summary><p>資料只存在你這台裝置的瀏覽器裡。除非你自己按「傳給小漆」，我才會看到。詳細請看<a href="../privacy.html">資料與隱私說明</a>。</p></details>
       <details><summary>想算得更完整，要準備什麼？</summary><p>月收入與生活費、存款和投資市值、貸款剩餘本金與月付、保單保額與保費、想要的退休生活費。沒有也沒關係，先填有的就好。</p></details>
-      <details><summary>算完看不懂怎麼辦？</summary><p>結果頁可以直接傳給小漆，或用 LINE 問我，我陪你一項一項看。</p></details>
+      <details><summary>算完看不懂怎麼辦？</summary><p>結果頁可以直接傳給我，或用 LINE 問我，我陪你一項一項看。</p></details>
     </div>
   </section>
 
@@ -150,6 +150,6 @@
   </section>
 </main>
 
-<footer class="foot"><div class="wrap">本工具為財務概算，不構成投資建議。© 小漆學長</div></footer>
+<footer class="foot"><div class="wrap">本工具為財務概算，不構成投資建議。｜<a href="../privacy.html">資料與隱私說明</a>｜<a href="../terms.html">網站使用說明</a>｜© 小漆學長</div></footer>
 </body>
 </html>
