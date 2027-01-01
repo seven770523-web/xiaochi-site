@@ -1142,7 +1142,7 @@ function demo(){return{
     life:{on:true,amt:3000000,toAge:65,prem:24000,payTo:55},ci:{on:false,amt:0,prem:0,payTo:65},med:{on:true,daily:2000,real:100000,surg:50000,prem:18000,payTo:65},
     acc:{on:true,amt:2000000,prem:6000,payTo:65},ltc:{on:false,monthly:0,years:0,prem:0,payTo:65}},
   refs:{lifeYears:10,ltcMonthly:30000,ltcYears:7.9,medNeed:600000,ciYears:3},
-  assume:{incG:1.5,infl:2,rCertain:0,rcNew:true,rGrow:6,rIncNav:1,rIncY:5,rCash:0,socialCPI:false,contribG:false,sweep:true,autoTax:false,wdOrder:'prop'},
+  assume:{incG:1.5,infl:2,rCertain:0,rc0:true,rGrow:6,rIncNav:1,rIncY:5,rCash:0,socialCPI:false,contribG:false,sweep:true,autoTax:false,wdOrder:'prop'},
   retire:{expM:45000,infl:2,prepared:300000,dca:8000,ret:5,rPost:3,wd:'need',wdRate:4,wdFix:true},
   goals:[{id:uid(),kind:'car',name:'換車',age:40,amt:1000000,yrs:1,infl:2,prepared:100000,dca:3000,ret:3},{id:uid(),kind:'edu',name:'子女大學',age:50,amt:500000,yrs:4,infl:3,prepared:200000,dca:2000,ret:5}],
   risks:[{id:uid(),kind:'med',name:'重大醫療',age:55,amt:600000,yrs:1,infl:3,fund:'ins',prem0:6000,premG:5}],
@@ -1184,11 +1184,13 @@ const FREE_GROWTH_RATE_MAX=8;
 const GROWTH_RATE_MAX=30;
 const INVESTMENT_RATE_MIN=-99.9;
 const cappedInvestmentRate=value=>Math.min(GROWTH_RATE_MAX,Math.max(INVESTMENT_RATE_MIN,num(value)));
+function zeroDeposit(A){if(num(A.rCertain)===2)A.rCertain=0;if(num(A.rCash)===0.5)A.rCash=0;A.rc0=true;delete A.rcNew}
+function advisorOn(){const q=new URLSearchParams(location.search).get('advisor');try{return q==='1'||q!=='0'&&localStorage.getItem('xcAdvisor')==='1'}catch(e){return q==='1'}}
 function normalize(){S.assume.rGrow=cappedInvestmentRate(S.assume.rGrow);if(Array.isArray(S._dh)){S.debts=S._dh.concat(S.debts||[]);delete S._dh}if(!S.simpleExpExcludesLoans){S.simpleExp=Math.max(0,num(S.simpleExp)-S.debts.reduce((sum,d)=>sum+num(d.pay),0));S.simpleExpExcludesLoans=true}if(!S.retire)S.retire={expM:Math.round(num(S.simpleExp)*0.8/1000)*1000,infl:2,prepared:0,dca:0,ret:5,rPost:3};
   for(const [key,fallback] of Object.entries(retirementRateDefaults)){
     S.retire[key]=retirementRateValue(S.retire[key])??fallback;
   }
-  /* 2027/1 起，放在戶頭的錢不算利息（原本存款 2%、現金 0.5%）：客戶版舊資料只換一次，之後自己改的數字不動 */if(!S.assume.rcNew){if(S.entryFixedInvestment){if(num(S.assume.rCertain)===2)S.assume.rCertain=0;if(num(S.assume.rCash)===0.5)S.assume.rCash=0}S.assume.rcNew=true}
+  /* 2027/1 起，放在戶頭的錢不算利息（原本存款 2%、現金 0.5%）：客戶版舊資料只換一次，之後自己改的數字不動；顧問自己建的舊案件不動 */if(!S.assume.rc0&&(S.entryFixedInvestment||!advisorOn()))zeroDeposit(S.assume);
   for(const x of S.inc){if(x.g==null)x.g=S.assume.incG;if(x.n==null)x.n=12}for(const x of S.exp){if(x.g==null)x.g=S.assume.infl;if(x.n==null)x.n=12}
   if(S.retire.wd==null)S.retire.wd='need';if(S.retire.wdRate==null)S.retire.wdRate=4;if(S.retire.wdFix==null)S.retire.wdFix=true;
   if(S.assume.socialCPI==null)S.assume.socialCPI=false;if(S.assume.sweep==null)S.assume.sweep=true;if(S.assume.autoTax==null)S.assume.autoTax=false;if(!S.assume.wdOrder)S.assume.wdOrder='prop';if(S.simplePassive==null)S.simplePassive=0;if(S.assume.rIncNav==null)S.assume.rIncNav=1;if(S.assume.rIncY==null)S.assume.rIncY=5;if(S.alloc&&S.alloc.income==null)S.alloc.income=0;
@@ -4699,7 +4701,7 @@ function caseOpen(id){const c=CS.list.find(x=>x.id===id);if(!c)return;if(id!==CS
   S=clone(c.data);normalize();S.tab=S.tab||tab;CS.cur=id;if(!caseLocked(c))c.data=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}csSave();
   if($('present')&&!$('present').hidden)closePresent();init();casesClose();caseLockBar();toast(`已開啟 ${c.name}${caseLocked(c)?'（只能查看）':''}`)}
 function caseCreate(f){caseFlush();const from=f.from;let d=from==='guided-example'?householdExample():from==='demo'?demo():from==='copy'?clone(S):blank();
-  if(from!=='copy'&&from!=='guided-example'){d.assume=clone(S.assume)}
+  if(from!=='copy'&&from!=='guided-example'){d.assume=clone(S.assume);if(!d.assume.rc0)zeroDeposit(d.assume)}
   d.client=f.name;if(f.age){d.age=f.age;d.ageSet=true;if(d.retireAge<=f.age)d.retireAge=Math.min(f.age+5,100);if(d.lifeEnd<=d.retireAge)d.lifeEnd=Math.min(d.retireAge+20,110)}
   d.tab='board';d.step=1;
   if(entryMode&&(from==='blank'||from==='guided-example')){d.detail=false;d.entryFull=false;d.entryCash??={};d.entryFixedInvestment=true;d.assume.sweep=false;d.assume.contribG=false}
