@@ -2078,7 +2078,7 @@ function renderEntryAssets(el){
   el.innerHTML=`<h2>現在，你手上有多少錢？</h2>
     <p class="lead">填大概的整數就好，沒有的留空。貸款第 1 頁已經算過，這裡不用扣。</p>
     ${entryFlowTopHTML()}
-    <div class="entry-assets-total"><span>你的資產合計</span><strong id="entryAssetTotal"></strong><small>還沒扣掉貸款。</small><small id="entryAssetCashTotal"></small></div>
+    <div class="entry-assets-total"><span>你的資產合計</span><strong id="entryAssetTotal"></strong><small id="entryAssetNet"></small><small id="entryAssetCashTotal"></small></div>
     <div class="entry-quick-assets qa4">
       ${QUICK_ASSETS.slice(0,2).map(qaRow).join('')}
     </div>
@@ -2165,12 +2165,23 @@ function updateEntryFlowTop(){
     grow=`<div class="eft-grow eft-try"><span>還沒設定。如果拿月結餘的 33%（${fmt(ex)} 元）定期定額、存到 ${S.retireAge} 歲，大約會累積</span><strong>${wan(fv(ex,rg))}</strong><small>按上面「33%」試試看，數字會跟著變。</small></div>`}
   box.innerHTML=bar+over+grow;
 }
+/* 「現在的錢」合計下面的一行：有貸款才顯示；有房貸沒填房子時只提醒補填，不秀會嚇到人的負數 */
+function assetNetNote(){
+  const debt=debtSum(),net=assetSum()-debt,est=debtAnyEst()?'（估算）':'';
+  if(!(debt>0))return '';
+  const house=S.assets.some(a=>a.type==='other'&&num(a.amt)>0&&!/車/.test(a.quick?'':a.name||''));
+  if(!house&&S.debts.some(d=>/房/.test(d.name||'')&&debtBal(d)>0))return '你有填房貸，記得把房子的價值也填進來，扣掉貸款後的淨資產才會準。';
+  if(!(assetSum()>0))return '';
+  const m=v=>v<10000?fmt(v)+' 元':wan(v);
+  return net>=0?`扣掉貸款約 ${m(debt)}${est}，淨資產約 ${m(net)}。`:`目前貸款${est}比資產多約 ${m(-net)}。`;
+}
 function updateEntryAssets(){
   const total=$('entryAssetTotal');
   if(!total)return;
   updateEntryFlowTop();
   for(const a of S.assets){const line=document.querySelector(`[data-asset-return-breakdown="${a.id}"]`);if(line)line.textContent=assetReturnBreakdown(a)}
   total.textContent=S.assets.length?'NT$ '+fmt(assetSum()):'待填金額';
+  $('entryAssetNet').textContent=assetNetNote();
   const flowM=divM();$('entryAssetCashTotal').textContent=flowM>0?'每月領到的房租、配息等 NT$ '+fmt(flowM):'';
   const qm=$('entryQuickMonthly');
   if(qm){const put=num(S.alloc.certain)+num(S.alloc.grow)+num(S.alloc.income),sur=surplusM(),cashOk=!entryMissing().includes('每月收支');
