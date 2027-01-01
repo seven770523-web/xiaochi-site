@@ -194,10 +194,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <label><input type="radio" name="mar" value="1">有配偶（合併申報）</label>
       </div>
       <div class="row">
-        <label>本人與配偶中，滿 70 歲的人數<select name="old70"><option>0</option><option>1</option><option>2</option></select></label>
+        <label>本人與配偶中，滿 70 歲的人數<select name="old70"><option value="0">0</option><option value="1">1（本人）</option><option value="sp">1（配偶）</option><option value="2">2</option></select></label>
         <label>扶養親屬人數（未滿 70 歲，含子女）<input name="dep" type="number" min="0" max="20" value="0" inputmode="numeric"><span class="hint" id="dep-auto" hidden></span></label>
         <label>其中未滿 18 歲子女人數<input name="minors" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">115 年度起每人免稅額 151,500</span></label>
-        <label>其中 6 歲以下子女人數<input name="kids" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">填了會自動算進上面的扶養人數</span></label>
+        <label>其中 6 歲以下子女人數<input name="kids" type="number" min="0" max="10" value="0" inputmode="numeric"><span class="hint">填了會自動算進扶養人數和未滿 18 歲人數</span></label>
         <label>扶養直系尊親屬滿 70 歲人數<input name="depOld" type="number" min="0" max="10" value="0" inputmode="numeric"></label>
       </div>
     </fieldset>
@@ -254,7 +254,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="brk"><div class="bar" id="bar" role="img" aria-label="所得淨額落在各稅率級距的金額"></div><div class="legend" id="leg"></div></div>
     <table><tbody id="detail"></tbody></table>
     <p class="note" id="rich" hidden></p>
-    <p class="note">已計入基本生活費差額，以及幼兒學前、長期照顧、房屋租金特別扣除額的排富規定（扣除後適用稅率 20% 以上即不適用）。未計入股利可抵減稅額、分開計稅與最低稅負制，實際以財政部報稅系統及核定結果為準。<br>依據：115 年度免稅額、扣除額與級距依財政部 114.11.27 台財稅字第 11404664070 號公告；未成年子女免稅額依 115.9.11 修正公布之所得稅法第 17 條（115 年度起適用）；基本生活費 115 年度 220,000、114 年度 213,000 依財政部公告；執行業務必要費用率依財政部 115.3.27 台財稅字第 11404667891 號令「114 年度執行業務者費用標準」（保險經紀人 26%、一般經紀人 20%；保險業務員佣金依國稅局說明適用一般經紀人費用率），115 年度標準公布後以新標準為準；捐贈依所得稅法第 17 條，以綜合所得總額 20% 為限。</p>
+    <p class="note">已計入基本生活費差額，以及長期照顧、房屋租金特別扣除額的排富規定（扣除後適用稅率 20% 以上即不適用；幼兒學前特別扣除額自 113 年度起取消排富）。有配偶時，會比較全部合併和其中一人薪資分開計稅，採用稅較少的。未計入股利可抵減稅額、各類所得分開計稅與最低稅負制，實際以財政部報稅系統及核定結果為準。<br>依據：115 年度免稅額、扣除額與級距依財政部 114.11.27 台財稅字第 11404664070 號公告；未成年子女免稅額依 115.9.11 修正公布之所得稅法第 17 條（115 年度起適用）；基本生活費 115 年度 220,000、114 年度 213,000 依財政部公告；執行業務必要費用率依財政部 115.3.27 台財稅字第 11404667891 號令「114 年度執行業務者費用標準」（保險經紀人 26%、一般經紀人 20%；保險業務員佣金依國稅局說明適用一般經紀人費用率），115 年度標準公布後以新標準為準；捐贈依所得稅法第 17 條，以綜合所得總額 20% 為限。</p>
     <form class="send" id="send" name="tax-result" novalidate>
       <h2>把試算結果寄給小漆</h2>
       <p class="sub" style="margin:0 0 12px">留下 Email，我會看過你的試算，再回信跟你聊聊節稅與規劃方向。</p>
@@ -290,8 +290,8 @@ let lastText = '';
 // 純計算：v 是表單值
 function compute(v) {
   const y = Y[v.yr], mar = v.mar === '1';
-  const people = (mar ? 2 : 1), old = Math.min(+v.old70 || 0, people);
-  const dep = num(v.dep), depOld = num(v.depOld), minors = Math.min(num(v.minors), dep), kids = Math.min(num(v.kids), dep);
+  const people = (mar ? 2 : 1), old = v.old70 === 'sp' ? people - 1 : Math.min(+v.old70 || 0, people);
+  const dep = num(v.dep), depOld = num(v.depOld), kids = Math.min(num(v.kids), dep), minors = Math.max(kids, Math.min(num(v.minors), dep)); // 6 歲以下也是未成年
   const w1 = num(v.w1), w2 = mar ? num(v.w2) : 0, w3 = num(v.w3), it = num(v.int), oth = num(v.oth);
   // 執行業務所得 = 收入 × (1 − 必要費用率)
   const bizRev = num(v.biz), bizRate = (+v.bizRate || 20) / 100;
@@ -312,18 +312,30 @@ function compute(v) {
   const kid0 = kids > 0 ? SP.kid1 + (kids - 1) * SP.kidN : 0;
   const rent0 = Math.min(num(v.rent), SP.rent), ltc0 = num(v.ltc) * SP.ltc;
   // 基本生活費差額：基本生活費總額 − (免稅額＋一般扣除額＋儲蓄投資＋身障＋教育學費＋幼兒學前＋長照＋房屋租金)，不含薪資特別扣除額
-  const run = (kid, rent, ltc) => {
+  // 夫妻：全部合併，或其中一人的薪資分開計稅（所得稅法第 15 條；分開的人只減自己的免稅額和薪資特別扣除額），取稅最少的
+  const taxOf = (n) => { const x = y.br.find(z => n <= z[0]); return Math.max(0, n * x[1] - x[2]); };
+  const rateOf = (n) => y.br.find(z => n <= z[0])[1];
+  const is70 = (who) => old === 2 || (old === 1 && (v.old70 === 'sp' ? '配偶' : '本人') === who);
+  const sepOf = (w, who) => ({ w, out: w - (is70(who) ? y.ex70 : y.ex) - Math.min(w, y.sal) });
+  const run = (kid, rent, ltc, sep) => {
     const basicDiff = Math.max(0, (people + dep + depOld) * y.basic - (exempt + general + save + dis + edu + kid + rent + ltc));
-    const net = Math.max(0, gross - exempt - general - sal - save - dis - edu - kid - rent - ltc - basicDiff);
-    return {kid, rent, ltc, basicDiff, net};
+    const net = Math.max(0, gross - exempt - general - sal - save - dis - edu - kid - rent - ltc - basicDiff - (sep ? sep.out : 0));
+    const sepNet = sep ? Math.max(0, sep.out) : 0;
+    return {kid, rent, ltc, basicDiff, restNet: net, sepNet, net: net + sepNet, rate: Math.max(rateOf(net), sep ? rateOf(sepNet) : 0), tax: Math.round(taxOf(net) + (sep ? taxOf(sepNet) : 0))};
   };
-  // 排富：幼兒學前、長期照顧、房屋租金特別扣除額，減除後適用稅率仍在 20% 以上者不適用
-  let r = run(kid0, rent0, ltc0), rich = false;
-  if (r.net > y.br[1][0] && (kid0 || rent0 || ltc0)) { r = run(0, 0, 0); rich = true; }
-  const b = y.br.find(x => r.net <= x[0]);
-  const tax = Math.round(Math.max(0, r.net * b[1] - b[2]));
+  // 排富：長期照顧、房屋租金特別扣除額，減除後適用稅率仍在 20% 以上者不適用；幼兒學前自 113 年度起取消排富
+  const pick = (who, sep) => {
+    let r = run(kid0, rent0, ltc0, sep), rich = false;
+    if (r.rate >= .2 && (rent0 || ltc0)) { r = run(kid0, 0, 0, sep); rich = true; }
+    return {...r, rich, sepWho: who};
+  };
+  const whole = pick('', null);
+  let r = whole;
+  if (mar) for (const [who, w] of [['本人', w1], ['配偶', w2]]) { const c = pick(who, sepOf(w, who)); if (w > 0 && c.tax < r.tax) r = c; }
+  const saved = whole.tax - r.tax, rich = r.rich;
+  const b = y.br.find(x => x[1] === r.rate), tax = r.tax;
   const wh = num(v.wh);
-  return {y, v, revenue, bizRev, bizRate, bizExp, bizInc, gross, exempt, std, don, donCap, donDed, general, useItem, sal, save, dis, edu, ...r, rich, b, tax, wh, settle: tax - wh};
+  return {y, v, revenue, bizRev, bizRate, bizExp, bizInc, gross, exempt, std, don, donCap, donDed, general, useItem, sal, save, dis, edu, ...r, rich, b, tax, saved, wh, settle: tax - wh};
 }
 
 function calc() {
@@ -331,14 +343,14 @@ function calc() {
   $('w2l').hidden = v.mar !== '1';
   const R = compute(v), {y, b, tax, net, gross, revenue} = R;
   $('rich').hidden = !R.rich;
-  $('rich').textContent = R.rich ? '扣除後適用稅率仍在 20% 以上，依排富規定不能減除幼兒學前、長期照顧、房屋租金特別扣除額，已從計算中移除。' : '';
+  $('rich').textContent = R.rich ? '扣除後適用稅率仍在 20% 以上，依排富規定不能減除長期照顧、房屋租金特別扣除額，已從計算中移除。' : '';
   $('tax').textContent = $('live-tax').textContent = fmt(tax) + ' 元';
   $('live-settle').hidden = !R.wh;
   $('live-settle').textContent = R.wh ? `扣除已預扣，${R.settle >= 0 ? '應補繳' : '可退稅'} ${fmt(Math.abs(R.settle))} 元` : '';
   $('rate').textContent = (b[1] * 100) + '%';
   $('eff').textContent = revenue ? (tax / revenue * 100).toFixed(2) + '%' : '0%';
   $('net').textContent = fmt(net);
-  $('sum').textContent = revenue ? `${v.yr} 年度・稅前收入 ${fmt(revenue)} 元，${tax === 0 ? '在免稅門檻內' : '適用 ' + b[1] * 100 + '% 級距'}` : '輸入所得後會自動計算';
+  $('sum').textContent = revenue ? `${v.yr} 年度・稅前收入 ${fmt(revenue)} 元，${tax === 0 ? '在免稅門檻內' : '適用 ' + b[1] * 100 + '% 級距'}${R.sepWho ? `；${R.sepWho}薪資分開計稅，比全部合併少 ${fmt(R.saved)} 元` : ''}` : '輸入所得後會自動計算';
 
   // 應補繳／退稅
   const st = $('settle'); st.hidden = !R.wh;
@@ -353,7 +365,7 @@ function calc() {
   const bar = $('bar'), leg = $('leg'); bar.replaceChildren(); leg.replaceChildren();
   let prev = 0;
   y.br.forEach((x, i) => {
-    const part = Math.max(0, Math.min(net, x[0]) - prev); prev = x[0];
+    const lo = prev, part = [R.restNet, R.sepNet].reduce((a, n) => a + Math.max(0, Math.min(n, x[0]) - lo), 0); prev = x[0];
     if (part > 0) { const s = document.createElement('i'); s.style.width = (part / net * 100) + '%'; s.style.background = COL[i]; bar.append(s); }
     const l = document.createElement('span'); const e = document.createElement('em'); e.style.background = COL[i];
     l.append(e, `${x[1] * 100}%${part ? '：' + fmt(part) : ''}`); leg.append(l);
@@ -365,7 +377,8 @@ function calc() {
     [R.useItem ? `－ 列舉扣除額${R.donDed ? `（含捐贈 ${fmt(R.donDed)}${R.don > R.donDed ? '，已達 20% 上限' : ''}）` : ''}` : '－ 標準扣除額', -R.general],
     ['－ 薪資所得特別扣除額', -R.sal], ['－ 儲蓄投資特別扣除額', -R.save], ['－ 身心障礙特別扣除額', -R.dis],
     ['－ 幼兒學前特別扣除額', -R.kid], ['－ 房屋租金支出特別扣除額', -R.rent], ['－ 教育學費特別扣除額', -R.edu], ['－ 長期照顧特別扣除額', -R.ltc], ['－ 基本生活費差額', -R.basicDiff],
-    ['＝ 綜合所得淨額', net], [`× ${b[1] * 100}% － 累進差額 ${fmt(b[2])}`, null], ['＝ 應納稅額', tax],
+    ['＝ 綜合所得淨額', net], ...(R.sepWho ? [[`${R.sepWho}薪資分開計稅的淨額`, R.sepNet], ['其餘合併計算的淨額', R.restNet]] : []),
+    ...(R.sepWho ? [R.sepNet, R.restNet] : [net]).map(n => { const x = y.br.find(z => n <= z[0]); return [`${R.sepWho ? fmt(n) + ' ' : ''}× ${Math.round(x[1] * 100)}% － 累進差額 ${fmt(x[2])}`, null]; }), ['＝ 應納稅額', tax],
     ...(R.wh ? [['－ 已預扣所得稅', -R.wh], [R.settle >= 0 ? '＝ 應補繳' : '＝ 可退稅', Math.abs(R.settle)]] : [])
   ].filter(x => x[1] !== 0 || x[0].startsWith('＝'));
   const tb = $('detail'); tb.replaceChildren();
@@ -377,11 +390,20 @@ function calc() {
 
   lastText = `【所得稅試算 ${v.yr} 年度】\n` + rows.map(([k, val]) => k + (val === null ? '' : '：' + fmt(Math.abs(val)))).join('\n') + `\n適用稅率 ${b[1] * 100}%，有效稅率 ${$('eff').textContent}（簡化估算，僅供參考）`;
 }
+const autoNum = {}; // 由程式帶入的欄位，記住原本的數字，改小時一起改回來
 // 子女人數大於扶養人數時，自動把扶養人數補上（子女也算扶養親屬）
 f.addEventListener('input', (e) => {
+  /* 自己改過的欄位就不再自動改 */
+  if (['minors', 'dep'].includes(e.target.name)) delete autoNum[e.target.name];
   if (!['minors', 'kids'].includes(e.target.name)) return;
+  const raise = (el, need) => { const cur = +el.value || 0, was = autoNum[el.name];
+    if (need > cur) { autoNum[el.name] ??= cur; el.value = need; return true; }
+    if (was !== undefined && need < cur) { el.value = Math.max(was, need); if (+el.value === was) delete autoNum[el.name]; return true; }
+    return false; };
+  const m0 = e.target.name === 'kids' && raise(f.elements.minors, +e.target.value || 0);
   const dep = f.elements.dep, need = Math.max(+f.elements.minors.value || 0, +f.elements.kids.value || 0), note = $('dep-auto');
-  if (need > (+dep.value || 0)) { dep.value = need; note.textContent = `已自動把扶養人數改成 ${need} 人`; note.hidden = false; calc(); }
+  const d0 = raise(dep, need);
+  if (m0 || d0) { note.textContent = `已自動把${[d0 && `扶養人數改成 ${dep.value} 人`, m0 && `未滿 18 歲人數改成 ${f.elements.minors.value} 人`].filter(Boolean).join('、')}，不對請直接修改`; note.hidden = false; calc(); }
 });
 // 把試算結果寄給小漆：送到小漆的試算表（和首頁「請小漆打給我」同一個 Apps Script 網址，來源寫「所得稅試算」）
 const GF = 'https://script.google.com/macros/s/AKfycbwP0f82UYWS9idu-5KcwbTJZ6UQV1zyQgwOFXtE-WaQT70vclimJVR4aB6rHL9rH9mNrA/exec';
@@ -416,7 +438,7 @@ const CASES = {
 const tags = [$('demo-tag'), $('case-tag')];
 const hideTags = () => tags.forEach(t => { t.hidden = true; });
 f.addEventListener('input', hideTags);
-f.addEventListener('reset', () => { hideTags(); $('dep-auto').hidden = true; });
+f.addEventListener('reset', () => { for (const k in autoNum) delete autoNum[k]; hideTags(); $('dep-auto').hidden = true; });
 function applyCase(key) {
   const c = CASES[key]; if (!c) return;
   f.reset();

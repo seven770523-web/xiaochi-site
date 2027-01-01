@@ -858,8 +858,12 @@ let FUND_DATA = [];
   const avg = (a, k) => a.reduce((s, d) => s + d[k], 0) / (a.length || 1);
   let group = '', sortK = 'change_pct', sortDir = 1;
 
+  // 換年後還沒抓到新年度淨值的基金：手上是去年整年的績效，不能標成「今年以來」
+  const taipeiYear = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 4);
+  const ytdOf = (d) => d.ytd_pct == null || d.date.slice(0, 4) < taipeiYear ? null : d.ytd_pct;
   function render() {
     if (!FUND_DATA.length) { $('#fw-summary').textContent = '資料讀取中，請稍候。'; return; }
+    for (const d of FUND_DATA) d.ytd_pct = ytdOf(d);
     const latest = FUND_DATA.reduce((m, d) => d.date > m ? d.date : m, '');
     const oldest = FUND_DATA.reduce((m, d) => d.date < m ? d.date : m, latest);
     const md = (s) => s.slice(5).replace('-', '/');

@@ -22,7 +22,7 @@
 #lineAsk pre{white-space:pre-wrap;margin:0 0 12px;padding:11px 13px;border:1px solid #d6e2ee;border-radius:12px;background:#f5f8fb;font:inherit;font-size:.9rem;line-height:1.6}
 #lineAsk .la-steps{margin:0 0 10px;padding-left:1.3em;font-size:.9rem;line-height:1.7}
 #lineAsk .la-steps a{color:#06873c;font-weight:700}
-#lineAsk .la-go{display:flex;justify-content:center;align-items:center;min-height:50px;border-radius:12px;background:#06c755;color:#fff;font-weight:750;font-size:1.05rem;text-decoration:none}
+#lineAsk .la-go{display:flex;justify-content:center;align-items:center;min-height:50px;border-radius:12px;background:#06c755;color:#fff;font-weight:750;font-size:1.05rem;text-decoration:none;width:100%;border:0;font-family:inherit;cursor:pointer}
 #lineAsk .la-go:hover{background:#05a948}
 #lineAsk details{margin:12px 0 0;font-size:.9rem}
 #lineAsk summary{cursor:pointer;color:#1d4f86;font-weight:650}
@@ -47,15 +47,23 @@
       <label class="la-chk"><input type="checkbox" id="laNums" checked><span>附上這次的試算數字（不勾就只問問題，不帶任何數字）</span></label>
       <pre id="laText" aria-label="會傳出的訊息"></pre>
       <ol class="la-steps"><li>還沒加好友？<a href="${LINE_ADD}" target="_blank" rel="noopener">先加小漆的 LINE</a>，加完回到這頁</li><li>按下面的按鈕，在 LINE 選「小漆學長」傳送</li></ol>
-      <a class="la-go" id="laGo" target="_blank" rel="noopener">傳到 LINE 問小漆</a>
+      <button class="la-go" id="laGo" type="button">傳到 LINE 問小漆</button>
       <details><summary>看看小漆會怎麼回（範例）</summary><p class="la-sample">你好，謝謝你傳來！依你填的數字，每月結餘約 1.6 萬，退休資金預估是夠的。我會建議先確認兩件事：① 緊急預備金有沒有留到 6 個月生活費；② 退休預算有沒有算進醫療和長照。想再細聊可以約時間，不想也沒關係，有問題隨時傳訊息給我。<small>示意範例，實際回覆依你的狀況而定。</small></p></details>
       <p class="la-msg" id="laMsg" role="status"></p>
-      <div class="la-act"><a id="laMail">改用 Email</a><button type="button" id="laClose">返回結果</button></div>`;
+      <div class="la-act"><button type="button" id="laMail">改用 Email</button><button type="button" id="laClose">返回結果</button></div>`;
     document.body.append(d);
     d.querySelector('#laClose').addEventListener('click', () => d.close());
     d.addEventListener('change', update);
+    d.querySelector('#laMail').addEventListener('click', () => { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('【' + (opts.source || '財務航線') + '】想請小漆一起看') + '&body=' + encodeURIComponent(text()); });
+    /* 試算數字不放在連結網址裡：統計工具會記錄被點的連結，所以按下去才組網址、直接開 LINE */
     d.querySelector('#laGo').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(text()); d.querySelector('#laMsg').textContent = '訊息也已複製；LINE 沒帶入文字的話，直接貼上即可。'; } catch {}
+      const t = text(), url = 'https://line.me/R/share?text=' + encodeURIComponent(t);
+      window.xcTrack?.('line_click', { page: location.pathname });
+      /* 先複製再開 LINE：新視窗被擋、改在原頁開時，也有文字可以貼 */
+      let copied = null; try { copied = navigator.clipboard.writeText(t); copied.catch(() => {}); } catch {}
+      const w = window.open(url, '_blank');
+      if (w) { try { w.opener = null; } catch {} } else location.href = url;
+      try { if (!copied) return; await copied; d.querySelector('#laMsg').textContent = '訊息也已複製；LINE 沒帶入文字的話，直接貼上即可。'; } catch {}
     });
   }
   function text() {
@@ -69,8 +77,6 @@
   function update() {
     const t = text();
     d.querySelector('#laText').textContent = t;
-    d.querySelector('#laGo').href = 'https://line.me/R/share?text=' + encodeURIComponent(t);
-    d.querySelector('#laMail').href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('【' + (opts.source || '財務航線') + '】想請小漆一起看') + '&body=' + encodeURIComponent(t);
     d.querySelector('#laMsg').textContent = '';
   }
   window.LineAsk = {

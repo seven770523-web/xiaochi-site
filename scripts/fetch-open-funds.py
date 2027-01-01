@@ -10,6 +10,7 @@
 配息型要加計全年配息才正確，開放資料不足，一律留空。讀不到的沿用上一次的官方資料並列出；讀到少於一半就失敗，不寫檔。
 """
 import csv
+import datetime
 import io
 import json
 import pathlib
@@ -82,6 +83,16 @@ def domestic_rows():
     return data
 
 
+def last_weekday(year, domestic=False):
+    """該年最後一個平日，用來判斷手上的舊淨值是不是真的年底淨值。"""
+    d = datetime.date(int(year), 12, 31)
+    if domestic and d.weekday() == 4:  # 隔年元旦是星期六，臺灣 12/31（五）補假，最後交易日是 12/30
+        d -= datetime.timedelta(days=1)
+    while d.weekday() > 4:
+        d -= datetime.timedelta(days=1)
+    return d.isoformat()
+
+
 def main(out):
     funds = json.loads((HERE / 'funds-list.json').read_text(encoding='utf-8'))
     old = {r['code']: r for r in json.loads((HERE.parent / 'funds.json').read_text(encoding='utf-8-sig'))['rows']}
@@ -96,7 +107,7 @@ def main(out):
             data[key] = []
             print(f'{key} 讀取失敗：{e!r}')
     print(f"境外資料 {len(data['tdcc'])} 筆、國內資料 {len(data['sitca'])} 筆")
-    rows, failed = [], []
+    rows, failed, no_base = [], [], []
     for f in funds:
         row = {k: f[k] for k in ('group', 'code', 'name', 'currency')}
         prev = old.get(f['code'])
@@ -112,12 +123,14 @@ def main(out):
                 last = str(int(new['date'][:4]) - 1)
                 # 換年後第一次抓到新年度淨值：記下去年最後一筆當基準
                 if f['code'] not in base.get(last, {}) and prev and prev['date'][:4] == last:
-                    base.setdefault(last, {})[f['code']] = year_end or prev['nav']
+                    # 沒有去年最後一筆、手上的舊淨值又不是年底那天的，就不要記：記錯會讓整年的績效都錯
+                    if year_end or prev['date'] >= last_weekday(last, f['source'] == 'sitca'):
+                        base.setdefault(last, {})[f['code']] = year_end or prev['nav']
                 b = base.get(last, {}).get(f['code'])
                 if b:
                     new['ytd_pct'] = round((new['nav'] / b - 1) * 100, 2)
                 else:
-                    print(f"  注意：{f['name']} 沒有 {last} 年底淨值，今年以來留空")
+                    no_base.append(f"{f['code']} {f['name']}（{last} 年底）")
             rows.append({**row, **new})
             print(f"{new['date']} 淨值 {new['nav']} 日 {new['change_pct']}% 今年 {new['ytd_pct']}% {f['name']}")
         except Exception as e:
@@ -126,6 +139,8 @@ def main(out):
             if prev:
                 rows.append(prev)
     print(f"成功 {len(funds) - len(failed)} / {len(funds)} 檔；讀不到：{'、'.join(failed) or '無'}")
+    if no_base:
+        print('缺年底淨值，今年以來先留空，請查官方年底淨值補進 scripts/ytd-base.json：' + '、'.join(no_base))
     if len(failed) * 2 > len(funds):
         sys.exit('讀到的基金少於一半，不寫檔。')
     if json.dumps(base) != base_before:
